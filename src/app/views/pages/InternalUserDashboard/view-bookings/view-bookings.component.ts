@@ -655,49 +655,7 @@ export class ViewBookingsComponent implements OnInit {
   }
 
   downloadFile(remoteUrl: string): void {
-    swal.fire({
-      title: 'Downloading...',
-      didOpen: () => {
-        swal.showLoading(null);
-      },
-    });
-
-    this.CIFwebService.downloadFile(remoteUrl).subscribe({
-      next: (blob: Blob) => {
-        const downloadUrl = window.URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = downloadUrl;
-
-        const fileName = remoteUrl.split('/').pop() || 'Document.pdf';
-        link.download = fileName;
-
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        window.URL.revokeObjectURL(downloadUrl);
-
-        swal.close();
-      },
-      error: async (err) => {
-        swal.close();
-        let message = 'Download failed';
-        if (err.error instanceof Blob) {
-          try {
-            const errorMsg = JSON.parse(await err.error.text());
-            message = errorMsg.message || message;
-          } catch {
-            message = 'Failed to download file from server';
-          }
-          swal.fire('Error', message, 'error');
-        } else {
-          swal.fire(
-            'Error',
-            err?.error?.message || 'Could not connect to the server',
-            'error',
-          );
-        }
-      },
-    });
+    this.CIFwebService.downloadCifDocument(remoteUrl, this.serverUrl);
   }
   ToGetSampleforId: any;
   ToGetSampleforInstrumentId: any;

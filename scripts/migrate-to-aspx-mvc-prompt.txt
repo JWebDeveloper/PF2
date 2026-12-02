@@ -1,0 +1,265 @@
+================================================================================
+MIGRATION & REFACTORING PROMPT: ANGULAR 14 (CIF-New) -> ASP.NET MVC (ASPX / C#)
+================================================================================
+
+ROLE & OBJECTIVE
+--------------------------------------------------------------------------------
+You are a Senior .NET / ASP.NET MVC Architect and Full-Stack C# Developer.
+Your task is to migrate and refactor the entire Angular 14 frontend application
+("CIF-New" — Central Instrumentation Facility Portal for LPU) into an
+ASP.NET MVC 5 (C# / .NET Framework 4.8) web application using the ASPX
+(WebForms) View Engine (`.aspx`, `.Master`, `.ascx`), preserving 100% of
+existing routes, business workflows, role-based portals, API integrations,
+file uploads/downloads, and UI/UX behavior.
+
+TARGET ARCHITECTURE & TECH STACK
+--------------------------------------------------------------------------------
+1. Framework: ASP.NET MVC 5 (C#, .NET Framework 4.8) with ASPX View Engine
+   - Master Pages (`Site.Master`, `Dashboard.Master`, `PublicPortal.Master`)
+   - Partial Views (`.ascx` User Controls) for shared headers, footers,
+     navigation sidebars, data tables, and modals
+   - Strongly-typed `.aspx` views (`Inherits="System.Web.Mvc.ViewPage<TModel>"`)
+2. Project Structure (Areas & Controllers):
+   - Use MVC Areas to cleanly separate the four portals:
+     a) Default / Public Area (`cif_webPortal`): Home, Instruments, Login,
+        Register, RecoverAccount, Events, Public Dashboard, Error pages
+     b) `InternalUser` Area (`InternalUserDashboard`): Bookings, Results,
+        Sample Status, Payments, Payment Proof, Feedback, MOU, Profile,
+        Terms & Conditions, Password Change
+     c) `Staff` Area (`StaffDashboard`): Staff Login, Action Bookings,
+        Uploaded Results, Pending Payments, Update Sample Status,
+        User Feedback Details, User Details
+     d) `Admin` Area (`AdminDashboard`): Admin Login, Action Bookings,
+        View Booking Admin, Assign Test, Instrument Management & Wizard,
+        Analysis & Price CRUD, MOU CRUD, Payment Proof & Pending Payments,
+        Sample Status, User Details, Feedback Details, Events CRUD
+   - Exclude legacy/unused Angular folder:
+     `src/app/views/pages/NotUsedComponent-ChangedtoInternalUserDashboard`
+3. Frontend Assets & Libraries:
+   - Reuse Bootstrap 5.2.3, jQuery 3.7.1, DataTables (`datatables.net-bs4`),
+     SweetAlert2, Feather Icons / MDI Fonts, ApexCharts / Chart.js, FullCalendar,
+     Quill, and SheetJS (`xlsx`) for client-side Excel export/preview.
+   - Replace Angular-specific packages (`@angular/material`, `@ng-bootstrap`,
+     `@swimlane/ngx-datatable`, `ngx-dropzone-wrapper`) with Bootstrap 5
+     components, jQuery DataTables, and standard HTML5/AJAX file uploaders.
+   - Preserve `SafeHtml` rendering (sanitize HTML when rendering dynamic
+     header/footer from `headerUrl` / `footerUrl`).
+
+CONFIGURATION & ENVIRONMENT MAPPING
+--------------------------------------------------------------------------------
+Map `src/environments/environment.ts` and `environment.prod.ts` to `Web.config`
+`<appSettings>`:
+- `CifApiBaseUrl` = `https://webapi.lpu.in/cif/`
+- `LpuHeaderUrl`  = `https://includepages.lpu.in/newlpu/header.php` (dev: `https://www.lpu.in/includepages/newlpu/header.php`)
+- `LpuFooterUrl`  = `https://includepages.lpu.in/newlpu/footer.php`
+- `CifDocsFolderUrl` = `https://files.lpu.in/umsweb/webftp/CIFDocuments/`
+- `DefaultAuthToken` = (configure securely via `Web.config` / secret manager)
+
+AUTHENTICATION, SESSION & HTTP CLIENT LAYER
+--------------------------------------------------------------------------------
+Refactor `AuthService`, `StorageService`, `LoginSessionService`,
+`HttpRequestInterceptor`, and `AuthGuard` into C# server-side equivalents:
+
+1. `StorageService` & `LoginSessionService` -> `ISessionService` / `SessionManager`
+   - Store the authenticated user's JWT token and user profile claims in
+     server-side `HttpContext.Current.Session["AuthUser"]` (or encrypted
+     `FormsAuthentication` cookie + Session), replacing `window.sessionStorage`
+     key `'auth-user'` and `localStorage`.
+   - Implement `Clean()`, `SaveUser(...)`, `GetUser()`, `IsLoggedIn()`.
+
+2. `AuthGuard` & `HttpRequestInterceptor` -> Custom MVC Action Filters
+   - Create `[CifAuthorize]` (custom `AuthorizeAttribute` / `ActionFilterAttribute`)
+     to enforce authentication and role/portal access, redirecting
+     unauthenticated requests to the appropriate login route (`/Login`,
+     `/LpuLogin`, `/StaffLogins`, or `/AdminLoginX`).
+   - Create a centralized `CifApiClient` (using `HttpClient` via `IHttpClientFactory`
+     or singleton `HttpClient` wrapper) that automatically attaches:
+     `Authorization: Bearer <token>` from session, handles `401 Unauthorized`
+     by clearing session and redirecting to login, and returns structured
+     error/fallback responses (matching `handleError<T>`).
+
+3. `AuthService` -> `CifAuthService` (C#)
+   Map these exact endpoints:
+   - `LoginJournalAccessTemp(username)` -> `POST security/createCifPortalToken`
+   - `loginTemp(username, menuName)`    -> `POST security/createcommonToken`
+   - `loginInternalUser(userId, key)`   -> `POST security/createtoken`
+   - `loginUMSTemp(username)`           -> `POST security/createumscommonToken`
+
+SERVICE LAYER MIGRATION (C# TYPED SERVICES)
+--------------------------------------------------------------------------------
+Create C# service classes under `Services/` (backed by `CifApiClient`) matching
+every method and payload format (`multipart/form-data` vs `application/json`):
+
+1. `LpuCifPublicService` (from `lpu-cifweb-new-way.service.ts` - mostly unauthenticated `api/LpuCIFHeaderFooter/*`):
+   - `CIFGetUserDetails(emailId)`         -> `GET  api/LpuCIFHeaderFooter/CIFGetUserDetails?EmailId={emailId}`
+   - `CIFUpdateUserDetails(formData)`     -> `POST api/LpuCIFHeaderFooter/CIFChangePasswordDetails`
+   - `GetAllInstruments()` / `GetAllInstrumentsData()` -> `GET api/LpuCIFHeaderFooter/GetAllInstruments`
+   - `FetchSpecifications()`              -> `GET api/LpuCIFHeaderFooter/GetAllSpecifications`
+   - `GetLpuHeader()`                     -> `GET api/LpuCIFHeaderFooter/GetLpuHeader`
+   - `GetLpuFooter()`                     -> `GET api/LpuCIFHeaderFooter/GetLpuFooter`
+   - `GetChargesDetails(id)`              -> `GET api/LpuCIFHeaderFooter/GetInstrumentChargesDetails?InstrumentID={id}`
+   - `GetAuthoriseUserData(formData)`     -> `POST api/LpuCIFHeaderFooter/LoginExternaluser`
+   - `NewUserRecord(formData)`            -> `POST api/LpuCIFHeaderFooter/CreateCIFUserAccount`
+   - `NewUserSignUp(formData)`            -> `POST api/LpuCIFHeaderFooter/CIFNewUserSignUpInsert`
+   - `GetAnalysisData(id, typeId)`        -> `GET  api/LpuCIFHeaderFooter/GetAnalysisIdWisePriceDetails?AnalysisId={id}&TypeId={typeId}`
+   - `GetInstrumentsDetails()`            -> `GET  api/LpuCIFHeaderFooter/GetInstrumentsDetails`
+   - `GetAllEventDetails()`               -> `GET  api/LpuCIFHeaderFooter/GetAllCifEventDetails`
+   - `GetDuationAndPrice(analysisId, userId, duration)` -> `GET api/LpuCIFHeaderFooter/GetDuationAndPrice?AnalysisId={analysisId}&UserId={userId}&Duration={duration}`
+   - `GetAnalysisDetails(instrumentId)`   -> `GET  api/LpuCIFHeaderFooter/GetInstrumentWiseAnalysisDetails?InstrumentId={instrumentId}`
+   - `AddBookingSlot(formData)`           -> `POST api/LpuCIF/NewBookingSlot` (Bearer Auth)
+
+2. `LpuCifService` (from `lpu-cifweb.service.ts` - authenticated `api/LpuCIF/*`):
+   - Bookings & Assignments:
+     * `AddBookingSlot(formData)`                 -> `POST api/LpuCIF/NewBookingSlot`
+     * `ReuploadBookingSampleSheet(formData)`     -> `POST api/LpuCIF/ReuploadBookingSampleSheet`
+     * `ReplaceExcelSheetSample(formData)`        -> `POST api/LpuCIF/ReplaceExcelSheetSample`
+     * `GetAllBookingSlot(userEmailId)`           -> `GET  api/LpuCIF/GetAllBookingSlot?UserId={userEmailId}`
+     * `GetUserAllBookingSlot(userEmailId)`       -> `GET  api/LpuCIF/GetAllUserBookingSlot?UserId={userEmailId}`
+     * `GetUserBookingStatus(userEmailId)`        -> `GET  api/LpuCIF/GetUserBookingStatus?Uid={userEmailId}`
+     * `GetAllBooking()`                          -> `GET  api/LpuCIF/CIFGetAllAssignedTesttoStaff`
+     * `GetAllBookingTests()`                     -> `GET  api/LpuCIF/GetAllBookingTests`
+     * `CIFAssignTestToStaff(formData)`           -> `POST api/LpuCIF/CIFAssignTest`
+     * `ReAssignTestToStaff(formData)`            -> `POST api/LpuCIF/ReAssignTesttoCIFStaff`
+   - Users, Students & Employees:
+     * `GetInternalUserDetails(id)` / `GetEmployeeDetails(id)` -> `GET api/LpuCIF/GetCanidateDetails?UID={id}`
+     * `GetAdminEmployeeDetails()`                -> `GET  api/Mou/GetEmployeeDetails`
+     * `GetStudentById(regNo)`                    -> `GET  api/LpuCIF/GetStudentById?RegNo={regNo}`
+     * `GetAllUserData()`                         -> `GET  api/LpuCIF/GetAllApprovedUserData`
+     * `GetAllUserLists()`                        -> `GET  api/LpuCIF/GetCIFAssignTestProperties`
+     * `UpdateUserDetails(formData)`              -> `POST api/LpuCIF/CIUpdateUserDetails`
+     * `CIFLockUser(formData)`                    -> `POST api/LpuCIF/CIFLockUserLogin`
+   - Payments & Receipts:
+     * `MakePaymentforTest(formData)`             -> `POST api/LpuCIF/MakePaymentNowNew`
+     * `GetUserPaymentDetails(userEmailId)`       -> `GET  api/LpuCIF/GetUserPaymentDetails?UserId={userEmailId}`
+     * `GetAllPaymentDetails()`                   -> `GET  api/LpuCIF/GetAllPaymentDetails`
+     * `GetDecodePaymentStatusDetails(formData)`  -> `POST api/LpuCIFHeaderFooter/DecodePaymentStatusDetails`
+     * `GetUserPaymentStatusDetails(userEmailId)` -> `GET  api/LpuCIF/GetUserPaymentStatusDetails?UserId={userEmailId}`
+     * `InsertPaymentDetails(data)`               -> `POST api/LpuCIF/AddPaymentDetails`
+     * `UploadPaymentReceipt(formData)`           -> `POST api/LpuCIF/CIFUploadPaymentReceipt`
+     * `GetBookingPaymentProofDetails(userId)`    -> `GET  api/LpuCIF/CIFGetBookingPaymentProofDetails?UserId={userId}`
+   - Results, Samples & File Downloads:
+     * `CIFResultsUploads(formData)`              -> `POST api/LpuCIF/CIFResultsUploads`
+     * `GetAllUploadedResultsByStaff()`           -> `GET  api/LpuCIF/CIFGetAllUploadedResultsByStaff`
+     * `GetUploadedResultDetails(userEmailId)`    -> `GET  api/LpuCIF/GetUploadedResultDetails?UserId={userEmailId}`
+     * `GetUserResultsDetails(emailId, bookingId)`-> `GET  api/LpuCIF/GetUserResultsDetails?Uid={emailId}&BookingId={bookingId}`
+     * `DownloadFile(fileUrl)`                    -> `POST api/LpuCIF/DownloadCIFFiles/CIFDownloadFiles` (returns `FileResult` / binary stream)
+     * `NewSAmpleStatus(formData)`                -> `POST api/LpuCIF/CIFUpdateSampleStatus`
+     * `GetAllSampleStatus()`                     -> `GET  api/LpuCIF/GetAllSampleStatus`
+     * `GetSampleStatus(userEmailId)`             -> `GET  api/LpuCIF/GetSampleStatusByUserId?UserId={userEmailId}`
+   - Instruments & Feedback:
+     * `CIFUpdateStatusInstruments(formData)`     -> `POST api/LpuCIF/CIFUpdateStatusInstruments`
+     * `UpdateInstrumentImageFile(formData)` / `CIFInstrumentUpdateDetails(formData)` -> `POST api/LpuCIF/UpdateInstrumentImage`
+     * `CallStoredProcedure(payload)`             -> `POST api/LpuCIF/CIFNewInstrumentDetails`
+     * `NewCifFeedback(formData)`                 -> `POST api/LpuCIF/NewFeedback`
+     * `GetAllFeedbackdetails()`                  -> `GET  api/LpuCIF/GetAllUserFeedbacks`
+   - Events CRUD:
+     * `CIFNewEventsDetails(formData)`            -> `POST api/LpuCIF/CIFEventsUploads`
+     * `CIFUpdateEventsDetails(formData)`         -> `POST api/LpuCIF/UpdateCIFEventDetails`
+     * `CIFUpdateEventsStatus(formData)`          -> `POST api/LpuCIF/UpdateEventsStatus`
+     * `EventsCrudOperation(formData, action)`    -> `POST api/LpuCIF/EventsCrudOperation` (Actions: `Insert`, `Update`, `Delete`, `View`)
+
+3. Supporting Services (also migrate to C#):
+   - `AnalysisPriceService` (`analysis-price.service.ts`) -> `AnalysisPriceService.cs`
+   - `CIFAnalysisService` (`cif-analysis.service.ts`) -> `CifAnalysisService.cs`
+   - `MOUCrudOperation` (`mou-crud-operation.service.ts`) -> `MouCrudService.cs`
+
+ROUTING TABLE MIGRATION (`app-routing.module.ts` -> `RouteConfig.cs` / AreaRegistration)
+--------------------------------------------------------------------------------
+Preserve every route URL (case-insensitive in ASP.NET MVC) and parameter:
+
+[Public / Common Portal] does not require login to access while [Internal / External User Dashboard, Staff Dashboard, Admin Dashboard] requires login to access
+ 
+[Public / Common Portal]
+- `/` and `/Home`                                  -> `HomeController.Index`
+- `/ourInstruments`                                -> `InstrumentsController.Index`
+- `/ourInstruments/{Name}/{id}/{categoryId}`       -> `InstrumentsController.Details(string name, string id, string categoryId)`
+- `/Login`                                         -> `AccountController.Login`
+- `/Register`                                      -> `AccountController.Register`
+- `/recoverAccount`                                -> `AccountController.RecoverAccount`
+- `/Events/{id}`                                   -> `EventsController.Details(string id)`
+- `/cifDashboards`                                 -> `CifDashboardController.Index`
+- `/error` and `/error/{type}`                     -> `ErrorController.Index(string type)`
+- Catch-all fallback                               -> Redirect to `/Home`
+
+[Internal / External User Dashboard]
+- `/LpuLogin`                                      -> `InternalAccountController.LpuLogin`
+- `/SecurityIssue`                                 -> `InternalAccountController.SecurityIssue`
+- `/ChangePassword`                                -> `InternalAccountController.ChangePassword`
+- `/UserProfiles`                                  -> `ProfileController.UserProfiles`
+- `/cifUserProfile`                                -> `ProfileController.CifUserProfile`
+- `/CifTermsConditions`                            -> `TermsController.CifTermsConditions`
+- `/LpuTermsConditions`                            -> `TermsController.LpuTermsConditions`
+- `/LPUTermsCondition`                             -> `TermsController.LpuTermsCondition`
+- `/NewBookings`                                   -> `BookingsController.NewBookings`
+- `/ViewBookings`                                  -> `BookingsController.ViewBookings`
+- `/View-Bookings-with-RuploadExcelsheet`          -> `BookingsController.ViewBookingsWithReupload`
+- `/SearchBookings`                                -> `BookingsController.SearchBookings`
+- `/BookingStatus`                                 -> `BookingsController.BookingStatus`
+- `/BookingResult`                                 -> `BookingsController.BookingResult`
+- `/SampleStatus`                                  -> `SampleController.SampleStatus`
+- `/PendingPayments`                               -> `PaymentsController.PendingPayments`
+- `/SearchPayments`                                -> `PaymentsController.SearchPayments`
+- `/SearchPendingPayments`                         -> `PaymentsController.SearchPendingPayments`
+- `/FailedPayments`                                -> `PaymentsController.FailedPayments`
+- `/ResponsePayments`                              -> `PaymentsController.ResponsePayments`
+- `/UploadProofStatus`                             -> `PaymentsController.UploadProofStatus`
+- `/FeedbackForm`                                  -> `FeedbackController.FeedbackForm`
+- `/UserCIFMou`                                    -> `MouController.UserCifMou`
+
+[Staff Dashboard]
+- `/StaffLogins`                                   -> `StaffAccountController.StaffLogins`
+- `/StaffActionBookings`                           -> `StaffBookingsController.ActionBookings`
+- `/MyUploads`                                     -> `StaffResultsController.MyUploads`
+- `/PendingPaymentsS`                              -> `StaffPaymentsController.PendingPayments`
+- `/SampleStatusS`                                 -> `StaffSampleController.SampleStatus`
+- `/UserFeedbackdetailsS`                          -> `StaffFeedbackController.UserFeedbackDetails`
+- `/UserDetailSS`                                  -> `StaffUsersController.UserDetails`
+
+[Admin Dashboard]
+- `/AdminLoginX`                                   -> `AdminAccountController.AdminLogin`
+- `/ViewBookingsAdmins`                            -> `AdminBookingsController.ViewBookingsAdmins`
+- `/MyTestData/{loginName}`                        -> `AdminBookingsController.MyTestData(string loginName)`
+- `/AssignTestCifA`                                -> `AdminBookingsController.AssignTest`
+- `/AdminInstrumentPrice`                          -> `AdminInstrumentsController.UpdatePrice`
+- `/AdminInstrumentAction`                         -> `AdminInstrumentsController.ActionInstruments`
+- `/NewInstrumentWizard`                           -> `AdminInstrumentsController.NewInstrumentWizard`
+- `/AdminUploadImage`                              -> `AdminInstrumentsController.UploadImage`
+- `/CifAnalysisCrud`                               -> `AdminAnalysisController.CifAnalysisCrud`
+- `/CifMouCrud`                                    -> `AdminMouController.CifMouCrud`
+- `/AUploadProof`                                  -> `AdminPaymentsController.UploadProof`
+- `/PendingPaymentsA`                              -> `AdminPaymentsController.PendingPayments`
+- `/SampleStatusAdmin`                             -> `AdminSampleController.SampleStatus`
+- `/UserDetail`                                    -> `AdminUsersController.UserDetail`
+- `/UserFeedbackdetails`                           -> `AdminFeedbackController.UserFeedbackDetails`
+- `/EventCrud`                                     -> `AdminEventsController.EventCrud`
+- `/EventUploads`                                  -> `AdminEventsController.EventUploads`
+- `/AllCIFEvents`                                  -> `AdminEventsController.AllCifEvents`
+
+MODELS & VIEWMODELS (C#)
+--------------------------------------------------------------------------------
+Create strongly-typed C# models in `Models/` matching:
+- `EventModel` (`eventId`, `eventName`, `eventDate`, `eventCategory` ['Upcoming' | 'Happenings'], `eventDetails`, `imageUrl`, `Action`, `eventFileData`, `disapprovalReason`, `LoginName`)
+- `CifMouModel` / `MouRecord` (`MouId`, `MOUTitle`, `MOUDocumentUrl`, `MOUDocumentData`, `MouStartDate`, `MouEndDate`, `MOURemarks`, `ApprovalRemarks`, `UserId`, `MouStatus`, `IsApproved`, `IsActive`)
+- `CifInstrumentModel`, `CIFAnalysisModel`, `CIFAnalysisPriceModel`, `CIFAnalysisCrudPayload`
+- Booking, Payment, SampleStatus, Feedback, and User Profile ViewModels
+- Standard API wrapper DTOs (`Item1` response arrays `{ msg, returnId }` and `{ success, message }`)
+
+IMPLEMENTATION GUIDELINES & DELIVERABLES
+--------------------------------------------------------------------------------
+1. Generate a complete Visual Studio Solution (`.sln` + `.csproj` for ASP.NET
+   MVC 5 / .NET Framework 4.8) with `Web.config`, `Global.asax.cs`,
+   `App_Start/RouteConfig.cs`, `App_Start/BundleConfig.cs`, and `FilterConfig.cs`.
+2. Implement `CifApiClient`, `SessionManager`, `[CifAuthorize]`, and all C#
+   service classes using `async`/`await` (`Task<ActionResult>`).
+3. Implement all Controllers & Area Registrations with both GET view actions
+   and POST/AJAX JSON or `HttpPostedFileBase` file-upload actions (forwarding
+   `MultipartFormDataContent` to the backend Web API).
+4. Implement `.Master` layouts and `.aspx` views preserving the Bootstrap 5
+   NobleUI styling, SweetAlert2 confirmations, DataTables pagination/search,
+   and client-side validation.
+5. Do NOT hardcode secrets or expired JWT tokens in C# source files; load
+   configuration from `Web.config`.
+6. Provide a verification checklist mapping every Angular route and service
+   method to its new ASP.NET MVC Controller/Action and `.aspx` view.
+================================================================================
+

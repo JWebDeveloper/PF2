@@ -300,11 +300,15 @@ export class AdminAssignTestComponent implements OnInit {
     });
   }
 
-  downloadFile(fileName: string): void {
+  downloadFiles(fileName: string): void {
     const url = this.serverUrl + fileName;
     window.open(url, '_blank');
   }
 
+
+    downloadFile(remoteUrl: string): void {
+      this.CIFwebService.downloadCifDocument(remoteUrl, this.serverUrl);
+    }
   applyFilter(event: Event): void {
     const filterValue = (event.target as HTMLInputElement).value;
     if (this.dataSource) {

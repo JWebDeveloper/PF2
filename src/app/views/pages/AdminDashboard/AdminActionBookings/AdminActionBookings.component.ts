@@ -1,5 +1,13 @@
 import { FormBuilder } from '@angular/forms';
-import { ChangeDetectorRef, Component, ElementRef, Inject, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  Inject,
+  OnInit,
+  TemplateRef,
+  ViewChild,
+} from '@angular/core';
 import { CookieService } from 'ngx-cookie-service';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -17,21 +25,19 @@ import { MatTableDataSource } from '@angular/material/table';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { DOCUMENT } from '@angular/common';
 
-
 @Component({
   selector: 'app-AdminActionBookings',
   templateUrl: './AdminActionBookings.component.html',
-  styleUrls: ['./AdminActionBookings.component.scss']
+  styleUrls: ['./AdminActionBookings.component.scss'],
 })
 export class AdminActionBookingsComponent implements OnInit {
   @ViewChild('ngSelectComponent') ngSelectComponent: NgSelectComponent;
-  @ViewChild('ngSelectComponentStream') ngSelectComponentStream: NgSelectComponent;
+  @ViewChild('ngSelectComponentStream')
+  ngSelectComponentStream: NgSelectComponent;
   @ViewChild('verticalCenteredModal') verticalCenteredModal: TemplateRef<any>;
   @ViewChild('viewDescModal') viewDescModal: TemplateRef<any>;
   @ViewChild('viewDescModal2') viewDescModal2: TemplateRef<any>;
   dataSource: MatTableDataSource<any>;
-
-
 
   AllBookingTestsData: any[] = [];
   tmpsAllBookingTestsData: any[] = []; // Not strictly needed, but keeping for compatibility/export
@@ -49,11 +55,14 @@ export class AdminActionBookingsComponent implements OnInit {
   UserRole: string = '';
   user_Email: string = '';
   candidateName: string = '';
-  serverUrl: string = 'https://files.lpu.in/umsweb/CIFDocuments/'; 
+  serverUrl: string = 'https://files.lpu.in/umsweb/CIFDocuments/';
   supervisorName: any;
   departmentName: any;
 
-  FileData: any; array: any[] = []; fileData: File; fileStatus: boolean = false;
+  FileData: any;
+  array: any[] = [];
+  fileData: File;
+  fileStatus: boolean = false;
   fileName: string;
   selectedId: number;
   ColumnMode = ColumnMode;
@@ -63,8 +72,13 @@ export class AdminActionBookingsComponent implements OnInit {
   perPage: any = 15;
   @ViewChild('table') table: ElementRef;
   displayedColumns: string[] = [
-    'instrumentName', 'analysisType', 'analysisCharges', 'noOfSamples',
-    'totalCharges', 'remarks', 'bookingRequestDate', 
+    'instrumentName',
+    'analysisType',
+    'analysisCharges',
+    'noOfSamples',
+    'totalCharges',
+    'remarks',
+    'bookingRequestDate',
   ];
   BookingData: any[] = []; // Unused after initial load, originalData is better
   tmpsBookingData: any[] = []; // <--- THIS is the main array used for display/pagination/search
@@ -73,31 +87,33 @@ export class AdminActionBookingsComponent implements OnInit {
   Remarks: any;
   originalData: any[] = []; // Loaded from API and remains unchanged
   selectedStatus: string;
-Modal: any;
+  Modal: any;
 
   constructor(
     private CIFwebService: LpuCIFWebService,
     private storageService: StorageService,
     private authService: AuthService,
-    private fb: FormBuilder, private cdRef: ChangeDetectorRef,
+    private fb: FormBuilder,
+    private cdRef: ChangeDetectorRef,
     @Inject(DOCUMENT) document: Document,
     private modalService: NgbModal,
     private AuthSession: LoginSessionService,
-    private router: Router, private route: ActivatedRoute,
-    private cookieService: CookieService) { }
+    private router: Router,
+    private route: ActivatedRoute,
+    private cookieService: CookieService,
+  ) {}
   sessionData: any[] = [];
   getSessionDetails() {
     this.sessionData = this.AuthSession.getSession();
     for (const session of this.sessionData) {
-      this.user_Email = session[0]['userEmail']
+      this.user_Email = session[0]['userEmail'];
     }
   }
   ngOnInit(): void {
-  this.LoadPageDetailss();
+    this.LoadPageDetailss();
   }
   LoadPageDetailss(): void {
-
-  this.serverUrl = 'https://files.lpu.in/umsweb/CIFDocuments/';//'http://172.19.2.52/umsweb/webftp/CIFDocuments/';
+    this.serverUrl = 'https://files.lpu.in/umsweb/CIFDocuments/'; //'http://172.19.2.52/umsweb/webftp/CIFDocuments/';
     const GetCookieData = this.cookieService.get('authData');
     const retrievedCookies = JSON.parse(GetCookieData);
     this.UserRole = retrievedCookies.UserRole;
@@ -107,30 +123,28 @@ Modal: any;
     this.getAllAssignedTest();
   }
 
-
   // FIX: This search logic should apply to the currently visible data set, which might be filtered by advanced search.
   search() {
     this.currentPage = 1; // Reset to first page on new search
     const query = this.searchQuery.toLowerCase();
-    
+
     // Determine the base data to filter from: either the original data or the data filtered by advanced search (if active).
     let baseData = this.originalData;
 
     // If advanced filters are applied, filter from the advanced-filtered result set.
     if (this.showAdvancedSearch && (this.selectedStatus || this.IsAssigned)) {
-        baseData = this.getAdvancedFilteredData();
+      baseData = this.getAdvancedFilteredData();
     }
-    
-    this.tmpsBookingData = baseData.filter(item => {
+
+    this.tmpsBookingData = baseData.filter((item) => {
       // The search should only apply if the searchQuery is not empty. If it is empty, tmpsBookingData should just be the baseData.
-      if (!query) return true; 
+      if (!query) return true;
 
       return Object.values(item).some((val: any) =>
-        String(val).toLowerCase().includes(query)
+        String(val).toLowerCase().includes(query),
       );
     });
   }
-
 
   get filteredBookingData(): any[] {
     // This function is not used in the final display logic, kept for reference.
@@ -138,8 +152,10 @@ Modal: any;
       return this.BookingData;
     }
     const searchTerm = this.searchQuery.toLowerCase();
-    return this.BookingData.filter((booking: { instrumentName: string; analysisType: string; }) =>
-      booking.instrumentName.toLowerCase().includes(searchTerm) || booking.analysisType.toLowerCase().includes(searchTerm)
+    return this.BookingData.filter(
+      (booking: { instrumentName: string; analysisType: string }) =>
+        booking.instrumentName.toLowerCase().includes(searchTerm) ||
+        booking.analysisType.toLowerCase().includes(searchTerm),
     );
   }
 
@@ -147,7 +163,7 @@ Modal: any;
     { label: 'All', value: '' },
     { label: 'Success', value: 'success' },
     { label: 'Failure', value: 'failure' },
-    { label: 'Pending', value: 'null' }
+    { label: 'Pending', value: 'null' },
   ];
 
   getTotalRecords(): number {
@@ -160,7 +176,7 @@ Modal: any;
     { label: '10', value: 10 },
     { label: '15', value: 15 },
     { label: '20', value: 20 },
-    { label: 'All', value: 'all' }
+    { label: 'All', value: 'all' },
   ];
 
   // Track if 'all' is selected
@@ -179,11 +195,10 @@ Modal: any;
     this.currentPage = 1; // Reset to first page when items per page changes
   }
 
-
   exportToExcel(): void {
     const fileName = 'AssignedResults_report.xlsx';
     // FIX: Export should use the currently displayed data, which is tmpsBookingData
-    const exportedData = this.tmpsBookingData.map(item => ({ 
+    const exportedData = this.tmpsBookingData.map((item) => ({
       BookingId: item.bookingId,
       InstrumentName: item.instrumentName,
       EmailId: item.userEmailId,
@@ -193,14 +208,37 @@ Modal: any;
       Samplecount: item.noOfSamples,
       PaymentAmount: item.totalCharges,
       RequestDate: item.bookingRequestDate,
-      PaymentStatus: item?.paymentStatus === 'success' ? 'Paid' : item?.paymentStatus === 'failure' ? 'Failed' : 'Pending',
+      PaymentStatus:
+        item?.paymentStatus === 'success'
+          ? 'Paid'
+          : item?.paymentStatus === 'failure'
+            ? 'Failed'
+            : 'Pending',
       BookingDate: item.paymentDate,
     }));
 
     const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(exportedData);
 
     const wscols = [
-      { wpx: 280 }, { wpx: 280 }, { wpx: 280 }, { wpx: 280 }, { wpx: 280 }, { wpx: 280 }, { wpx: 280 }, { wpx: 280 }, { wpx: 280 }, { wpx: 280 }, { wpx: 280 }, { wpx: 280 }, { wpx: 280 }, { wpx: 280 }, { wpx: 280 }, { wpx: 280 }, { wpx: 280 }, { wpx: 280 }, { wpx: 280 }
+      { wpx: 280 },
+      { wpx: 280 },
+      { wpx: 280 },
+      { wpx: 280 },
+      { wpx: 280 },
+      { wpx: 280 },
+      { wpx: 280 },
+      { wpx: 280 },
+      { wpx: 280 },
+      { wpx: 280 },
+      { wpx: 280 },
+      { wpx: 280 },
+      { wpx: 280 },
+      { wpx: 280 },
+      { wpx: 280 },
+      { wpx: 280 },
+      { wpx: 280 },
+      { wpx: 280 },
+      { wpx: 280 },
     ];
     ws['!cols'] = wscols;
 
@@ -208,29 +246,76 @@ Modal: any;
     XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
     const blobData = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
     const link = document.createElement('a');
-    link.href = URL.createObjectURL(new Blob([blobData], { type: 'application/octet-stream' }));
+    link.href = URL.createObjectURL(
+      new Blob([blobData], { type: 'application/octet-stream' }),
+    );
     link.download = fileName;
     link.click();
   }
-
 
   applyFilter(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value;
     this.dataSource.filter = filterValue.trim().toLowerCase();
   }
 
-  downloadFile(fileName: string): void {
+  downloadFiles(fileName: string): void {
     const url = this.serverUrl + fileName;
     window.open(url, '_blank');
   }
+
+  downloadFile(remoteUrl: string): void {
+    swal.fire({
+      title: 'Downloading...',
+      didOpen: () => {
+        swal.showLoading(null);
+      },
+    });
+
+    this.CIFwebService.downloadFile(this.serverUrl + remoteUrl).subscribe({
+      next: (blob: Blob) => {
+        const downloadUrl = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = downloadUrl;
+
+        const fileName = remoteUrl.split('/').pop() || 'Document.pdf';
+        link.download = fileName;
+
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(downloadUrl);
+
+        swal.close();
+      },
+      error: async (err) => {
+        swal.close();
+        let message = 'Download failed';
+        if (err.error instanceof Blob) {
+          try {
+            const errorMsg = JSON.parse(await err.error.text());
+            message = errorMsg.message || message;
+          } catch {
+            message = 'Failed to download file from server';
+          }
+          swal.fire('Error', message, 'error');
+        } else {
+          swal.fire(
+            'Error',
+            err?.error?.message || 'Could not connect to the server',
+            'error',
+          );
+        }
+      },
+    });
+  }
   openPaymentModal(a: any) {
     this.BookingCase = a;
-    this.modalService.open(this.viewDescModal2, { size: 'xl' }).result.then(
-      (result: string) => {
-        console.log("Modal closed" + result);
-      }
-    ).catch((res: any) => { });
-
+    this.modalService
+      .open(this.viewDescModal2, { size: 'xl' })
+      .result.then((result: string) => {
+        console.log('Modal closed' + result);
+      })
+      .catch((res: any) => {});
   }
 
   VerifyData(BookingData: any, Modal: any) {
@@ -246,30 +331,30 @@ Modal: any;
       formData.append('File', this.FileData);
       this.CIFwebService.CIFResultsUploads(formData).subscribe({
         next: (data: any) => {
-          const result = data.item1[0]['msg']; 
+          const result = data.item1[0]['msg'];
           const returnId = data.item1[0]['ReturnId'];
 
           if (result === 'Success' && returnId !== '0') {
             Swal.fire({
               title: 'Uploaded Successfully!',
-              icon: 'success'
+              icon: 'success',
             }).then(() => {
               Modal.close();
-               this.LoadPageDetailss();
+              this.LoadPageDetailss();
               // window.location.reload();
             });
           } else {
             Swal.fire({
               title: 'Already Uploaded Results for this Test',
-              icon: 'error'
+              icon: 'error',
             }).then(() => {
               // window.location.reload();
               Modal.close();
-               this.LoadPageDetailss();
+              this.LoadPageDetailss();
             });
           }
           const elapsed = new Date().getTime() - startTime;
-          const remainingDelay = Math.max(1500 - elapsed, 0); 
+          const remainingDelay = Math.max(1500 - elapsed, 0);
 
           setTimeout(() => {
             this.loadingIndicator = false;
@@ -279,20 +364,18 @@ Modal: any;
           Swal.fire({
             title: 'Error',
             text: 'Failed to Upload.',
-            icon: 'error'
+            icon: 'error',
           });
-        }
+        },
       });
-    }
-    else {
+    } else {
       Swal.fire({
         title: 'Error',
         text: 'Kindly Upload File.',
-        icon: 'error'
+        icon: 'error',
       });
     }
   }
-
 
   onFileSelected(event: any): void {
     this.fileStatus = false;
@@ -303,7 +386,7 @@ Modal: any;
       swal.fire({
         title: 'File size exceeds 5MB. Please upload a smaller file.',
         text: 'Invalid File size',
-        icon: 'warning'
+        icon: 'warning',
       });
       target.value = '';
       return;
@@ -349,8 +432,6 @@ Modal: any;
     const formData = new FormData();
   }
 
-
-
   loadUserFromCookies(): void {
     const cookieData = this.cookieService.get('authData');
 
@@ -362,11 +443,19 @@ Modal: any;
         this.candidateName = parsed.CandidateName || '';
       } catch (err) {
         console.error('Error parsing authData cookie:', err);
-        swal.fire('Session Error', 'Invalid session data. Please login again.', 'error');
+        swal.fire(
+          'Session Error',
+          'Invalid session data. Please login again.',
+          'error',
+        );
         this.router.navigate(['/Home']);
       }
     } else {
-      swal.fire('Session Expired', 'Please login again to continue.', 'warning');
+      swal.fire(
+        'Session Expired',
+        'Please login again to continue.',
+        'warning',
+      );
       this.router.navigate(['/Home']);
     }
   }
@@ -375,12 +464,12 @@ Modal: any;
     const query = this.searchQuery.trim().toLowerCase();
     if (!query) return this.tmpsBookingData;
 
-    return this.tmpsBookingData.filter((booking) =>
-      booking.instrumentName.toLowerCase().includes(query) ||
-      booking.analysisType.toLowerCase().includes(query)
+    return this.tmpsBookingData.filter(
+      (booking) =>
+        booking.instrumentName.toLowerCase().includes(query) ||
+        booking.analysisType.toLowerCase().includes(query),
     );
   }
-
 
   IsAssigned: string = '';
   // FIX: Removed getAssignedData as its logic is merged into applyAdvancedSearch
@@ -388,11 +477,10 @@ Modal: any;
   //   // ... logic is now inside applyAdvancedSearch ...
   // }
 
-
   assignedOptions = [
     { label: 'All', value: '' },
     { label: 'Assigned', value: 'Assigned' },
-    { label: 'Pending', value: 'Pending' }
+    { label: 'Pending', value: 'Pending' },
   ];
 
   hasAnySearchCriteria: any;
@@ -405,8 +493,7 @@ Modal: any;
 
   advancedSearch = {
     paymentType: '',
-    assignedTo: ''
-
+    assignedTo: '',
   };
 
   /**
@@ -417,7 +504,7 @@ Modal: any;
 
     // Filter by Payment Status
     if (this.selectedStatus) {
-      filtered = filtered.filter(item => {
+      filtered = filtered.filter((item) => {
         if (this.selectedStatus === 'null') {
           return !item.paymentStatus || item.paymentStatus === 'null';
         } else {
@@ -428,11 +515,13 @@ Modal: any;
 
     // Filter by Assignment
     if (this.IsAssigned) {
-      filtered = filtered.filter(item => {
+      filtered = filtered.filter((item) => {
         if (this.IsAssigned === 'Assigned') {
           return item.assignedUserId && item.assignedUserId.trim().length > 0;
         } else if (this.IsAssigned === 'Pending') {
-          return !item.assignedUserId || item.assignedUserId.trim().length === 0;
+          return (
+            !item.assignedUserId || item.assignedUserId.trim().length === 0
+          );
         }
         return true; // Should not happen if IsAssigned is set
       });
@@ -440,8 +529,12 @@ Modal: any;
 
     // Sort results by bookingRequestDate (optional, but kept the logic)
     filtered.sort((a, b) => {
-      const dateA = a.bookingRequestDate ? new Date(a.bookingRequestDate).getTime() : 0;
-      const dateB = b.bookingRequestDate ? new Date(b.bookingRequestDate).getTime() : 0;
+      const dateA = a.bookingRequestDate
+        ? new Date(a.bookingRequestDate).getTime()
+        : 0;
+      const dateB = b.bookingRequestDate
+        ? new Date(b.bookingRequestDate).getTime()
+        : 0;
       return dateA - dateB;
     });
 
@@ -451,13 +544,12 @@ Modal: any;
   // FIX: This method now correctly applies the filters and then calls search() to combine with text input.
   applyAdvancedSearch(): void {
     this.tmpsBookingData = this.getAdvancedFilteredData();
-    
+
     // After applying advanced filters, immediately apply any existing text search query on this new filtered set.
-    this.search(); 
+    this.search();
 
-    this.currentPage = 1; 
+    this.currentPage = 1;
   }
-
 
   // FIX: This method now correctly resets all advanced filter variables and resets the displayed data to the original data.
   resetAdvancedSearch(): void {
@@ -465,7 +557,7 @@ Modal: any;
     this.IsAssigned = '';
     this.hasAnySearchCriteria = false;
     this.searchQuery = ''; // Reset text search as well for a clean slate
-    
+
     this.tmpsBookingData = [...this.originalData]; // Reset to all data
     this.currentPage = 1;
   }
@@ -499,7 +591,7 @@ Modal: any;
           this.originalData = [];
         }
         const elapsed = new Date().getTime() - startTime;
-        const remainingDelay = Math.max(1500 - elapsed, 0); 
+        const remainingDelay = Math.max(1500 - elapsed, 0);
 
         setTimeout(() => {
           this.loadingIndicator = false;
@@ -508,7 +600,7 @@ Modal: any;
       error: (err) => {
         console.error('Failed to load booking tests:', err);
         this.loadingIndicator = false;
-      }
+      },
     });
   }
 
@@ -516,16 +608,20 @@ Modal: any;
   filterData(): void {
     // Keeping logic inline with your original component, but logic is simplified in applyAdvancedSearch
     if (this.selectedStatus === '') {
-      this.tmpsBookingData = [...this.originalData]; 
+      this.tmpsBookingData = [...this.originalData];
     } else if (this.selectedStatus === 'null') {
-      this.tmpsBookingData = this.originalData.filter(item => item.paymentStatus === null || item.paymentStatus === 'null');
+      this.tmpsBookingData = this.originalData.filter(
+        (item) => item.paymentStatus === null || item.paymentStatus === 'null',
+      );
     } else {
-      this.tmpsBookingData = this.originalData.filter(item => item.paymentStatus === this.selectedStatus);
+      this.tmpsBookingData = this.originalData.filter(
+        (item) => item.paymentStatus === this.selectedStatus,
+      );
     }
-    this.currentPage = 1; 
-    // This function will be called via ngModelChange in the HTML, 
+    this.currentPage = 1;
+    // This function will be called via ngModelChange in the HTML,
     // but the actual filtering effect comes from applyAdvancedSearch.
-    // We can call applyAdvancedSearch here too to make it live-filter, 
+    // We can call applyAdvancedSearch here too to make it live-filter,
     // or rely on the button click. Sticking to button click for performance.
   }
 
@@ -541,16 +637,16 @@ Modal: any;
       },
       error: (err) => {
         console.error('Failed to load assigned tests:', err);
-      }
+      },
     });
   }
 
   assignedTests: any[] = []; // This should be filled from your assigned tests API
 
   isAlreadyAssigned(row: any): boolean {
-    return this.assignedTests.some(test =>
-      test.bookingId === row.bookingId &&
-      test.returnMessage !== 'No Details'
+    return this.assignedTests.some(
+      (test) =>
+        test.bookingId === row.bookingId && test.returnMessage !== 'No Details',
     );
   }
 
@@ -560,7 +656,10 @@ Modal: any;
 
   getCurrentPageData(): any[] {
     const startIndex = (this.currentPage - 1) * this.itemsPerPage;
-    return this.tmpsBookingData.slice(startIndex, startIndex + this.itemsPerPage); // FIX: Use tmpsBookingData
+    return this.tmpsBookingData.slice(
+      startIndex,
+      startIndex + this.itemsPerPage,
+    ); // FIX: Use tmpsBookingData
   }
 
   nextPage(): void {
@@ -578,47 +677,47 @@ Modal: any;
   AllCifUserList = [
     {
       uid: '24374',
-      uiD_Name: 'Dr. Vijay Kumar'
+      uiD_Name: 'Dr. Vijay Kumar',
     },
     {
       uid: '20362',
-      uiD_Name: 'Dr. Nupur Prasad '
+      uiD_Name: 'Dr. Nupur Prasad ',
     },
     {
       uid: '16477',
-      uiD_Name: 'Mr. Prashant Kumar '
+      uiD_Name: 'Mr. Prashant Kumar ',
     },
     {
       uid: '27727',
-      uiD_Name: 'Dr. Nabaparna Chakraborty '
+      uiD_Name: 'Dr. Nabaparna Chakraborty ',
     },
     {
       uid: '26918',
-      uiD_Name: 'Ms. Baljit Bangar'
+      uiD_Name: 'Ms. Baljit Bangar',
     },
     {
       uid: '30694',
-      uiD_Name: 'Ms. Amandeep Kaur'
+      uiD_Name: 'Ms. Amandeep Kaur',
     },
     {
       uid: '29159',
-      uiD_Name: 'Ms. Kamlash Rani '
+      uiD_Name: 'Ms. Kamlash Rani ',
     },
     {
       uid: '31691',
-      uiD_Name: 'Mr. Sameer Singh Pathania'
+      uiD_Name: 'Mr. Sameer Singh Pathania',
     },
     {
       uid: '33476',
-      uiD_Name: 'Mr. Sanjeev Verma '
+      uiD_Name: 'Mr. Sanjeev Verma ',
     },
     {
       uid: '34125',
-      uiD_Name: 'Dr. Puneet '
+      uiD_Name: 'Dr. Puneet ',
     },
     {
       uid: '34228',
-      uiD_Name: 'Monika Kumari'
+      uiD_Name: 'Monika Kumari',
     },
   ];
 
@@ -633,7 +732,7 @@ Modal: any;
       },
       error: (err) => {
         console.error('Failed to get UIDS:', err);
-      }
+      },
     });
   }
 }
@@ -656,7 +755,6 @@ Modal: any;
 // import { NgSelectComponent } from '@ng-select/ng-select';
 // import { DOCUMENT } from '@angular/common';
 
-
 // @Component({
 //   selector: 'app-AdminActionBookings',
 //   templateUrl: './AdminActionBookings.component.html',
@@ -669,8 +767,6 @@ Modal: any;
 //   @ViewChild('viewDescModal') viewDescModal: TemplateRef<any>;
 //   @ViewChild('viewDescModal2') viewDescModal2: TemplateRef<any>;
 //   dataSource: MatTableDataSource<any>;
-
-
 
 //   AllBookingTestsData: any[] = [];
 //   tmpsAllBookingTestsData: any[] = [];
@@ -740,7 +836,6 @@ Modal: any;
 //     this.getAllAssignedTest();
 //   }
 
-
 //   search() {
 //     const query = this.searchQuery.toLowerCase();
 //     this.tmpsBookingData = this.BookingData.filter(item => {
@@ -749,7 +844,6 @@ Modal: any;
 //       );
 //     });
 //   }
-
 
 //   get filteredBookingData(): any[] {
 //     if (!this.searchQuery.trim()) {
@@ -818,7 +912,6 @@ Modal: any;
 
 //   // }
 
-
 //   // originalData: any[] = []; // Loaded from API
 //   // filteredData: any[] = [];
 //   // selectedStatus: string = '';
@@ -850,7 +943,6 @@ Modal: any;
 //     this.itemsPerPage = +event.target.value;
 //     this.currentPage = 1; // Reset to first page
 //   }
-
 
 //   // getTotalPages() {
 //   //   return Math.ceil(this.tmpsBookingData.length / this.itemsPerPage);
@@ -905,7 +997,6 @@ Modal: any;
 //     link.download = fileName;
 //     link.click();
 //   }
-
 
 //   applyFilter(event: Event) {
 //     const filterValue = (event.target as HTMLInputElement).value;
@@ -981,7 +1072,6 @@ Modal: any;
 //     }
 //   }
 
-
 //   onFileSelected(event: any): void {
 //     this.fileStatus = false;
 //     const reader = new FileReader();
@@ -1038,8 +1128,6 @@ Modal: any;
 //     const formData = new FormData();
 //   }
 
-
-
 //   loadUserFromCookies(): void {
 //     const cookieData = this.cookieService.get('authData');
 
@@ -1070,7 +1158,6 @@ Modal: any;
 //     );
 //   }
 
-
 //   IsAssigned: string = '';
 //   getAssignedData(): void {
 //     if (this.IsAssigned === '') {
@@ -1092,7 +1179,6 @@ Modal: any;
 //     }
 //     this.currentPage = 1; // Reset to first page after filtering
 //   }
-
 
 //   assignedOptions = [
 //     { label: 'All', value: '' },
@@ -1148,7 +1234,6 @@ Modal: any;
 
 //     this.currentPage = 1; // Reset to first page
 //   }
-
 
 //   resetAdvancedSearch(): void {
 //     this.selectedStatus = '';
@@ -1323,8 +1408,5 @@ Modal: any;
 //       }
 //     });
 //   }
-
-
-
 
 // }

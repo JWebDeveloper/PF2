@@ -1,7 +1,7 @@
 import {
   Component,
   OnInit,
-  OnDestroy,   // FIX 3: was missing from implements — ngOnDestroy was never called by Angular
+  OnDestroy, // FIX 3: was missing from implements — ngOnDestroy was never called by Angular
   ViewChild,
   TemplateRef,
   ChangeDetectorRef,
@@ -29,7 +29,6 @@ import { LoginSessionService } from 'src/app/_services/login-session.service';
   styleUrls: ['./admin-mou.component.scss'],
 })
 export class AdminMouComponent implements OnInit, OnDestroy {
-
   @ViewChild('remarksModal') remarksModal!: TemplateRef<any>;
 
   private readonly destroy$ = new Subject<void>();
@@ -73,7 +72,7 @@ export class AdminMouComponent implements OnInit, OnDestroy {
     private readonly router: Router,
     private readonly route: ActivatedRoute,
     private readonly cookieService: CookieService,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.SetupPageDetails();
@@ -82,20 +81,25 @@ export class AdminMouComponent implements OnInit, OnDestroy {
   SetupPageDetails(): void {
     this.loadSession();
     this.loadAllMous();
-    this.serverUrl = 'https://files.lpu.in/umsweb/CIFDocuments/CIFMouDocuments/';
-    this.ServerUrl = 'https://files.lpu.in/umsweb/CIFDocuments/CIFMouDocuments/';
+    this.serverUrl =
+      'https://files.lpu.in/umsweb/CIFDocuments/CIFMouDocuments/';
+    this.ServerUrl =
+      'https://files.lpu.in/umsweb/CIFDocuments/CIFMouDocuments/';
   }
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
   }
 
-
   private loadSession(): void {
     const raw = this.cookieService.get('authData');
 
     if (!raw || raw.trim().length === 0) {
-      Swal.fire({ title: 'Session Expired', text: 'Please login again.', icon: 'warning' });
+      Swal.fire({
+        title: 'Session Expired',
+        text: 'Please login again.',
+        icon: 'warning',
+      });
       this.router.navigate(['/Home']);
       return;
     }
@@ -108,7 +112,11 @@ export class AdminMouComponent implements OnInit, OnDestroy {
       this.userEmail = c.EmailId ?? '';
       this.candidateName = c.CandidateName ?? '';
     } catch {
-      Swal.fire({ title: 'Session Error', text: 'Invalid session. Please login again.', icon: 'error' });
+      Swal.fire({
+        title: 'Session Error',
+        text: 'Invalid session. Please login again.',
+        icon: 'error',
+      });
       this.cookieService.delete('authData');
       this.router.navigate(['Home']);
     }
@@ -117,17 +125,22 @@ export class AdminMouComponent implements OnInit, OnDestroy {
   // ── Load all MOUs ─────────────────────────────────────────────────────────
   loadAllMous(): void {
     this.isLoading = true;
-    this.mouService.viewAllMous()
+    this.mouService
+      .viewAllMous()
       .pipe(takeUntil(this.destroy$))
       .subscribe({
-        next: res => {
+        next: (res) => {
           this.mouList = res.item1 ?? [];
           this.currentPage = 1;
           this.isLoading = false;
         },
         error: () => {
           this.isLoading = false;
-          Swal.fire({ title: 'Load Error', text: 'Could not fetch MOU records.', icon: 'error' });
+          Swal.fire({
+            title: 'Load Error',
+            text: 'Could not fetch MOU records.',
+            icon: 'error',
+          });
         },
       });
   }
@@ -137,30 +150,58 @@ export class AdminMouComponent implements OnInit, OnDestroy {
     let data = this.mouList;
     const q = this.searchQuery.toLowerCase().trim();
 
-    if (q) data = data.filter(m => Object.values(m).some(v => String(v).toLowerCase().includes(q)));
-    if (this.filterStatus) data = data.filter(m => String(m.mouStatus) === this.filterStatus);
-    if (this.filterApproved) data = data.filter(m => String(m.isApproved) === this.filterApproved);
-    if (this.filterUserType) data = data.filter(m => m.userType === this.filterUserType);
+    if (q)
+      data = data.filter((m) =>
+        Object.values(m).some((v) => String(v).toLowerCase().includes(q)),
+      );
+    if (this.filterStatus)
+      data = data.filter((m) => String(m.mouStatus) === this.filterStatus);
+    if (this.filterApproved)
+      data = data.filter((m) => String(m.isApproved) === this.filterApproved);
+    if (this.filterUserType)
+      data = data.filter((m) => m.userType === this.filterUserType);
 
     return data;
   }
 
   // ── Pagination getters ────────────────────────────────────────────────────
-  get pagedList(): MouRecord[] { const s = (this.currentPage - 1) * this.pageSize; return this.filteredList.slice(s, s + this.pageSize); }
-  get totalPages(): number { return Math.max(1, Math.ceil(this.filteredList.length / this.pageSize)); }
-  get pageNumbers(): number[] { return Array.from({ length: this.totalPages }, (_, i) => i + 1); }
+  get pagedList(): MouRecord[] {
+    const s = (this.currentPage - 1) * this.pageSize;
+    return this.filteredList.slice(s, s + this.pageSize);
+  }
+  get totalPages(): number {
+    return Math.max(1, Math.ceil(this.filteredList.length / this.pageSize));
+  }
+  get pageNumbers(): number[] {
+    return Array.from({ length: this.totalPages }, (_, i) => i + 1);
+  }
 
   // ── Stat getters ──────────────────────────────────────────────────────────
   // isApproved API values: 'True' = Approved | 'False' = Rejected | 'NA' = Pending
   // mouStatus  API values: '1'    = Active   | '0'    = Expired
-  get statTotal(): number { return this.mouList.length; }
-  get statApproved(): number { return this.mouList.filter(m => m.isApproved === 'True').length; }
-  get statPending(): number { return this.mouList.filter(m => m.isApproved !== 'True' && m.isApproved !== 'False').length; }
-  get statRejected(): number { return this.mouList.filter(m => m.isApproved === 'False').length; }
-  get statExpired(): number { return this.mouList.filter(m => m.mouStatus === '0').length; }
+  get statTotal(): number {
+    return this.mouList.length;
+  }
+  get statApproved(): number {
+    return this.mouList.filter((m) => m.isApproved === 'True').length;
+  }
+  get statPending(): number {
+    return this.mouList.filter(
+      (m) => m.isApproved !== 'True' && m.isApproved !== 'False',
+    ).length;
+  }
+  get statRejected(): number {
+    return this.mouList.filter((m) => m.isApproved === 'False').length;
+  }
+  get statExpired(): number {
+    return this.mouList.filter((m) => m.mouStatus === '0').length;
+  }
 
   // ── Modal: open ───────────────────────────────────────────────────────────
-  openAction(action: 'Approve' | 'DisApprove' | 'Delete', row: MouRecord): void {
+  openAction(
+    action: 'Approve' | 'DisApprove' | 'Delete',
+    row: MouRecord,
+  ): void {
     this.pendingAction = action;
     this.pendingRow = row;
     this.approvalRemark = '';
@@ -178,12 +219,14 @@ export class AdminMouComponent implements OnInit, OnDestroy {
         mouId: this.pendingRow.mouId ?? '',
         mouTitle: this.pendingRow.mouTitle,
         userId: this.pendingRow.userEmailId,
-        loginName: this.adminEmail,          // FIX 5: now always populated from cookie
+        loginName: this.adminEmail, // FIX 5: now always populated from cookie
       };
-      this.mouService.deleteMou(payload)
+      this.mouService
+        .deleteMou(payload)
         .pipe(takeUntil(this.destroy$))
         .subscribe({
-          next: res => this.handleResponse(res, modal, 'MOU deleted successfully.'),
+          next: (res) =>
+            this.handleResponse(res, modal, 'MOU deleted successfully.'),
           error: () => this.handleError(),
         });
       return;
@@ -194,16 +237,23 @@ export class AdminMouComponent implements OnInit, OnDestroy {
       mouId: this.pendingRow.mouId ?? '',
       userId: this.pendingRow.userEmailId,
       approvalRemarks: this.approvalRemark,
-      loginName: this.adminEmail,      // FIX 5: now always populated from cookie
+      loginName: this.adminEmail, // FIX 5: now always populated from cookie
     };
 
-    const call$ = this.pendingAction === 'Approve'
-      ? this.mouService.approveMou(payload)
-      : this.mouService.disapproveMou(payload);
+    const call$ =
+      this.pendingAction === 'Approve'
+        ? this.mouService.approveMou(payload)
+        : this.mouService.disapproveMou(payload);
 
     call$.pipe(takeUntil(this.destroy$)).subscribe({
-      next: res => this.handleResponse(res, modal,
-        this.pendingAction === 'Approve' ? 'MOU Approved.' : 'MOU Disapproved.'),
+      next: (res) =>
+        this.handleResponse(
+          res,
+          modal,
+          this.pendingAction === 'Approve'
+            ? 'MOU Approved.'
+            : 'MOU Disapproved.',
+        ),
       error: () => this.handleError(),
     });
   }
@@ -214,7 +264,11 @@ export class AdminMouComponent implements OnInit, OnDestroy {
     if (res.item1?.[0]?.msg === 'Success') {
       Swal.fire('Success', msg, 'success').then(() => this.loadAllMous());
     } else {
-      Swal.fire('Operation Failed', res.item1?.[0]?.msg ?? 'Unknown error.', 'error');
+      Swal.fire(
+        'Operation Failed',
+        res.item1?.[0]?.msg ?? 'Unknown error.',
+        'error',
+      );
     }
   }
 
@@ -233,8 +287,12 @@ export class AdminMouComponent implements OnInit, OnDestroy {
   }
 
   // ── MOU Status badge (date-based: mouStatus '0' = Expired, '1' = Active) ──
-  statusLabel(row: MouRecord): string { return row.mouStatus === '0' ? 'Expired' : 'Active'; }
-  statusClass(row: MouRecord): string { return row.mouStatus === '0' ? 'badge-expired' : 'badge-active'; }
+  statusLabel(row: MouRecord): string {
+    return row.mouStatus === '0' ? 'Expired' : 'Active';
+  }
+  statusClass(row: MouRecord): string {
+    return row.mouStatus === '0' ? 'badge-expired' : 'badge-active';
+  }
 
   // ── Modal label / colour helpers ──────────────────────────────────────────
   actionLabel(): string {
@@ -249,29 +307,31 @@ export class AdminMouComponent implements OnInit, OnDestroy {
     return 'confirm-orange';
   }
 
-
-  nextPage(): void { if (this.currentPage < this.totalPages) this.currentPage++; }
-  prevPage(): void { if (this.currentPage > 1) this.currentPage--; }
-
-
-
+  nextPage(): void {
+    if (this.currentPage < this.totalPages) this.currentPage++;
+  }
+  prevPage(): void {
+    if (this.currentPage > 1) this.currentPage--;
+  }
 
   viewDocument(url: string): void {
     const urls = this.serverUrl + url;
-    this.onDownloadFile(urls);
+    // this.onDownloadFile(urls);
+    window.open(urls, '_blank');
   }
-
-
 
   downloadFile(fileName: any): void {
     const url = this.serverUrl + fileName;
     this.onDownloadFile(url);
   }
 
-
-
   onDownloadFile(remoteUrl: string): void {
-    Swal.fire({ title: 'Downloading...', didOpen: () => { Swal.showLoading(null); } });
+    Swal.fire({
+      title: 'Downloading...',
+      didOpen: () => {
+        Swal.showLoading(null);
+      },
+    });
 
     this.cifWebService.downloadFile(remoteUrl).subscribe({
       next: (blob: Blob) => {
@@ -297,7 +357,7 @@ export class AdminMouComponent implements OnInit, OnDestroy {
         } else {
           Swal.fire('Error', 'Could not connect to the server', 'error');
         }
-      }
+      },
     });
   }
 }

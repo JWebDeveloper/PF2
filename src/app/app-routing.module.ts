@@ -75,6 +75,10 @@ const routes: Routes = [
     path: "ViewBookings",
     loadChildren: () => import('./views/pages/InternalUserDashboard/view-bookings/view-bookings.module').then(m => m.ViewBookingsModule),
   },
+  {
+    path: "View-Bookings-with-RuploadExcelsheet",
+    loadChildren: () => import('./views/pages/InternalUserDashboard/View-Bookings-with-RuploadExcelsheet/view-bookings-with-rupload-excelsheet.module').then(m => m.ViewBookingsWithRuploadExcelsheetModule),
+  },
 
   {
     path: "SearchPayments",

@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
+import Swal from 'sweetalert2';
 import { StorageService } from './storage.service';
 import { EventModel } from '../_model/Event.model';
 import { observableToBeFn } from 'rxjs/internal/testing/TestScheduler';
@@ -217,11 +218,145 @@ export class LpuCIFWebService {
       );
   }
 
+  /** Strip the host from a files.lpu.in URL -> umsweb/CIFDocuments/... relative path. */
+  private toRelativeFilePath(fileUrl: string): string {
+    let path = (fileUrl || '').trim();
+    if (!path) {
+      return '';
+    }
+    if (/^https?:\/\//i.test(path)) {
+      try {
+        path = decodeURIComponent(new URL(path).pathname);
+      } catch {
+        path = path.replace(/^https?:\/\/[^/]+\/?/i, '');
+      }
+    }
+    return path.replace(/^\/+/, '');
+  }
+
+  /** CIFDownloadFiles expects a server-relative path (not an absolute http(s) URL). */
+  private buildDownloadPayload(fileUrl: string): {
+    fileName: string;
+    folderPath: string;
+  } {
+    return { fileName: this.toRelativeFilePath(fileUrl), folderPath: '' };
+  }
+
+  /** Resolve a document name/path against the page's document folder. */
+  resolveCifFileUrl(fileUrl: string, baseUrl = ''): string {
+    const value = (fileUrl || '').trim();
+    if (!value) {
+      return '';
+    }
+    if (/^(https?:)?\/\//i.test(value) || value.startsWith('blob:') || value.startsWith('data:')) {
+      return value;
+    }
+    if (!baseUrl) {
+      return value;
+    }
+    return `${baseUrl.replace(/\/+$/, '')}/${value.replace(/^\/+/, '')}`;
+  }
+
+  /** Sample sheets, MOU documents and other CIF files are publicly served from files.lpu.in. */
+  isPublicCifFileUrl(fileUrl: string): boolean {
+    return /^https?:\/\/files\.lpu\.in\/umsweb\/CIFDocuments\//i.test(
+      (fileUrl || '').trim(),
+    );
+  }
+
+  triggerBrowserDownload(url: string, fallbackName = 'Document'): void {
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = url.split('?')[0].split('/').pop() || fallbackName;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  /**
+   * Download a CIF document from any dashboard page.
+   *
+   * Public files under files.lpu.in/umsweb/CIFDocuments are opened directly,
+   * while everything else goes through CIFDownloadFiles using a relative path.
+   * This avoids the backend duplicating path segments when a full URL is sent.
+   */
+  downloadCifDocument(fileUrl: string, baseUrl = ''): void {
+    const url = this.resolveCifFileUrl(fileUrl, baseUrl);
+    if (!url) {
+      Swal.fire('Error', 'No document found for this record.', 'error');
+      return;
+    }
+
+    if (this.isPublicCifFileUrl(url)) {
+      this.triggerBrowserDownload(url);
+      return;
+    }
+
+    Swal.fire({
+      title: 'Downloading...',
+      allowOutsideClick: false,
+      didOpen: () => {
+        Swal.showLoading(null);
+      },
+    });
+
+    this.downloadFile(url).subscribe({
+      next: async (blob: Blob) => {
+        if (!blob || blob.size === 0) {
+          Swal.close();
+          Swal.fire('Error', 'The downloaded file is empty.', 'error');
+          return;
+        }
+
+        if (blob.type === 'application/json' || blob.type === 'application/problem+json') {
+          let message = 'Download failed';
+          try {
+            const errorMsg = JSON.parse(await blob.text());
+            message = errorMsg.message || errorMsg.title || message;
+          } catch {
+            // Keep the generic message when the response is not valid JSON.
+          }
+          Swal.close();
+          Swal.fire('Error', message, 'error');
+          return;
+        }
+
+        const downloadUrl = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = downloadUrl;
+        link.download = url.split('?')[0].split('/').pop() || 'Document.pdf';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(downloadUrl);
+        Swal.close();
+      },
+      error: async (err) => {
+        Swal.close();
+        if (this.isPublicCifFileUrl(url)) {
+          this.triggerBrowserDownload(url);
+          return;
+        }
+        let message = 'Could not connect to the server';
+        if (err?.error instanceof Blob) {
+          try {
+            const errorMsg = JSON.parse(await err.error.text());
+            message = errorMsg.message || errorMsg.title || 'Download failed';
+          } catch {
+            message = 'Download failed';
+          }
+        } else if (err?.error?.message) {
+          message = err.error.message;
+        }
+        Swal.fire('Error', message, 'error');
+      },
+    });
+  }
+
   downloadFile(fileUrl: string): Observable<Blob> {
-    const payload = {
-      fileName: fileUrl,
-      folderPath: '',
-    };
+    const payload = this.buildDownloadPayload(fileUrl);
     const token = this.storageService.getUser();
     const headers = new HttpHeaders({
       'Content-Type': 'application/json',

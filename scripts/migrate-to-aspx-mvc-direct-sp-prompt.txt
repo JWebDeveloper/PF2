@@ -1,0 +1,306 @@
+================================================================================
+MIGRATION & REFACTORING PROMPT: ANGULAR 14 (CIF-New) -> ASP.NET MVC (ASPX / C#)
+WITH DIRECT MS SQL SERVER STORED PROCEDURES (NO SERVICE LAYER)
+================================================================================
+
+ROLE & OBJECTIVE
+--------------------------------------------------------------------------------
+You are a Senior .NET / ASP.NET MVC Architect and Full-Stack C# Developer.
+Your task is to migrate and refactor the entire Angular 14 frontend application
+("CIF-New" — Central Instrumentation Facility Portal for LPU) into an
+ASP.NET MVC 5 (C# / .NET Framework 4.8) web application using the ASPX
+(WebForms) View Engine (`.aspx`, `.Master`, `.ascx`), connecting **directly to
+MS SQL Server Stored Procedures (SPs)** from MVC Controllers — **without**
+creating a separate HTTP/WebAPI or business Service layer.
+
+Preserve 100% of existing routes, business workflows, role-based portals,
+file uploads/downloads, and UI/UX behavior.
+
+TARGET ARCHITECTURE & TECH STACK
+--------------------------------------------------------------------------------
+1. Framework: ASP.NET MVC 5 (C#, .NET Framework 4.8) with ASPX View Engine
+   - Master Pages (`Site.Master`, `Dashboard.Master`, `PublicPortal.Master`)
+   - Partial Views (`.ascx` User Controls) for shared headers, footers,
+     navigation sidebars, data tables, and modals
+   - Strongly-typed `.aspx` views (`Inherits="System.Web.Mvc.ViewPage<TModel>"`)
+2. Project Structure (No `Services/` Layer):
+   - `App_Start/`: `RouteConfig.cs`, `BundleConfig.cs`, `FilterConfig.cs`
+   - `Data/`: `SqlDbHelper.cs` (single lightweight ADO.NET `SqlConnection` /
+     `SqlCommand` wrapper for `CommandType.StoredProcedure` or Dapper using
+     `ConfigurationManager.ConnectionStrings["CifDbConnection"]`)
+   - `Helpers/`:
+     * `FileStorageHelper.cs` (centralized upload/download for `CIFDocuments`,
+       sample sheets, receipts, and result files)
+     * `PaymentCryptoHelper.cs` (centralized payment gateway status decoding)
+   - `Filters/`: `[CifAuthorize]` custom `AuthorizeAttribute` applied at base
+     controller / Area level (use `[AllowAnonymous]` only on public/login actions)
+   - `Models/`: Strongly-typed ViewModels and SP result DTOs
+   - `Areas/` + `Controllers/`: Controllers call SQL Server SPs directly via
+     `SqlDbHelper` and return `View(model)` / `Json(...)` / `File(...)`:
+     a) Default / Public Area (`cif_webPortal`): Home, Instruments, Login,
+        Register, RecoverAccount, Events, Public Dashboard, Error pages
+     b) `InternalUser` Area (`InternalUserDashboard`): Bookings, Results,
+        Sample Status, Payments, Payment Proof, Feedback, MOU, Profile,
+        Terms & Conditions, Password Change
+     c) `Staff` Area (`StaffDashboard`): Staff Login, Action Bookings,
+        Uploaded Results, Pending Payments, Update Sample Status,
+        User Feedback Details, User Details
+     d) `Admin` Area (`AdminDashboard`): Admin Login, Action Bookings,
+        View Booking Admin, Assign Test, Instrument Management & Wizard,
+        Analysis & Price CRUD, MOU CRUD, Payment Proof & Pending Payments,
+        Sample Status, User Details, Feedback Details, Events CRUD
+   - Exclude legacy/unused Angular folder:
+     `src/app/views/pages/NotUsedComponent-ChangedtoInternalUserDashboard`
+3. Frontend Assets & Libraries:
+   - Reuse Bootstrap 5.2.3, jQuery 3.7.1, DataTables (`datatables.net-bs4`),
+     SweetAlert2, Feather Icons / MDI Fonts, ApexCharts / Chart.js, FullCalendar,
+     Quill, and SheetJS (`xlsx`) for client-side Excel export/preview.
+   - Replace Angular-specific packages (`@angular/material`, `@ng-bootstrap`,
+     `@swimlane/ngx-datatable`, `ngx-dropzone-wrapper`) with Bootstrap 5
+     components, jQuery DataTables, and standard HTML5/AJAX file uploaders.
+
+CONFIGURATION (`Web.config`)
+--------------------------------------------------------------------------------
+1. `<connectionStrings>`:
+   - Add `<add name="CifDbConnection" connectionString="..." providerName="System.Data.SqlClient" />`
+2. `<appSettings>`:
+   - `CifDocsFolderPath` = physical/UNC path or FTP root (replacing `https://files.lpu.in/umsweb/webftp/CIFDocuments/`)
+   - `CifDocsPublicUrl`  = `https://files.lpu.in/umsweb/webftp/CIFDocuments/`
+   - `LpuHeaderUrl`      = `https://includepages.lpu.in/newlpu/header.php`
+   - `LpuFooterUrl`      = `https://includepages.lpu.in/newlpu/footer.php`
+   - Payment Gateway keys/secrets (for decoding payment status)
+
+AUTHENTICATION, SESSION & SECURITY HARDENING
+(REPLACING `AuthService`, `StorageService` & `HttpRequestInterceptor`)
+--------------------------------------------------------------------------------
+Because there is no external Web API / JWT token layer:
+1. Replace `AuthService` (`LoginJournalAccessTemp`, `loginTemp`, `loginInternalUser`,
+   `loginUMSTemp`) with **ASP.NET Forms Authentication + `Session`**:
+   - Validate credentials directly against the respective login Stored Procedures
+     (External User, Internal LPU User, Staff, Admin).
+   - Prevent **session fixation** on login: clear/abandon any pre-existing
+     session and issue a fresh `FormsAuthentication.SetAuthCookie(userId, false)`
+     while storing user claims (`UserId`, `Email`, `Role`, `UserType`, `LoginName`)
+     in `HttpContext.Session`.
+2. Replace `StorageService` (`window.sessionStorage` `'auth-user'`) and
+   `AuthGuard` with `[CifAuthorize(Roles = "...")]`:
+   - Enforce `[CifAuthorize]` on base controllers (`InternalBaseController`,
+     `StaffBaseController`, `AdminBaseController`) and every protected action,
+     not just Area entry points.
+   - Redirect unauthenticated requests to the appropriate login route (`/Login`,
+     `/LpuLogin`, `/StaffLogins`, or `/AdminLoginX`) and return `403` / redirect
+     on role mismatch.
+3. Cookie & CSRF Hardening:
+   - Configure `Web.config` (`<httpCookies httpOnlyCookies="true" requireSSL="true" />`,
+     `<forms cookieless="UseCookies" requireSSL="true" slidingExpiration="true" />`,
+     and `cookieSameSite="Lax"`).
+   - Decorate all state-changing `POST` actions with `[ValidateAntiForgeryToken]`
+     and include `<%: Html.AntiForgeryToken() %>` in `.aspx` forms / AJAX headers.
+4. Remove `HttpRequestInterceptor` (no Bearer headers or 401 token refresh needed).
+
+DIRECT CONTROLLER -> STORED PROCEDURE MAPPING
+--------------------------------------------------------------------------------
+Instead of calling `api/LpuCIF/*` via HTTP, each Controller executes the
+corresponding MS SQL Server Stored Procedure directly using `SqlDbHelper`
+(or `SqlConnection` + `SqlCommand` with `CommandType.StoredProcedure`):
+
+Note on Cross-DB & Special SPs:
+- `GetCanidateDetails` calls cross-database SP `lpuums.dbo.pGetMouEmployeeDetailsByUId`
+  (ensure the SQL connection user has EXECUTE permission on `lpuums.dbo`).
+- `GetUserDataIdWise` calls `pGetCIFAuthoriseUser` and `pGetUserDetailsEmailWise`.
+- `DecodePaymentStatusDetails` decodes the payment gateway callback via
+  `PaymentCryptoHelper` and then calls `pUpdateRecordInPaymentMaster`.
+- File-handling actions (`CIFResultsUploads`, `UpdateInstrumentImage`,
+  `CIFInstrumentUpdateData`, `CIFEventsUploads`, `UpdateCIFEventDetails`,
+  `ReUploadSampleFile`, `ReplaceExcelSheetSample`, `CIFUploadPaymentReceipt`,
+  `CIFUploadMOUDocument`, and `DownloadCIFFiles`) use `FileStorageHelper` for
+  physical file I/O before/after calling the SP.
+
+Complete 69-Endpoint -> MS SQL Stored Procedure Reference Table:
+1.  GetAllApprovedUserData         -> pGetAllApprovedUsers                     (Gets all approved and active user accounts)
+2.  GetInstrumentsDetails          -> pGetInstrumentMasterDetailsForAdmin      (Gets instrument master details with lab details for admin)
+3.  GetInstrumentWiseAnalysisDetails -> pGetInstrumentWiseAnalysisDetails      (Gets analysis details for a specific instrument ID)
+4.  GetAnalysisIdWisePriceDetails  -> pGetPriceDetailsAnalysisIdWise           (Gets price details based on analysis ID and user type)
+5.  GetDuationAndPrice             -> pGetDuationAndPriceFromPriceMaster       (Gets duration and pricing details from price master)
+6.  NewBookingSlot                 -> pInsertRecordInBookingSlotMaster         (Inserts new instrument booking slot record)
+7.  GetAllBookingSlot              -> pGetBookingDetailsUserWise               (Gets booking details user-wise for a user)
+8.  GetAllBookingTests             -> pGetAllBookingsTests                     (Gets all booking tests details)
+9.  GetUserPaymentDetails          -> pGetBookingDetailsUserWise               (Gets user payment and booking details)
+10. GetAllPaymentDetails           -> pGetAllPaymentDetails                    (Gets all payment records for admin panel)
+11. CIFResultsUploads              -> pUploadBookingResults                    (Uploads test/analysis results by admin or staff)
+12. GetAllBookingResults           -> pGetAllBookingResults                    (Gets all completed booking results)
+13. GetUserBookingResults          -> pGetUsersBookingResults                  (Gets booking test results for a specific user email)
+14. CIFUpdateStatusInstruments     -> pUpdateInstrumentStatus                  (Updates instrument active/inactive status)
+15. CIFAssignTest                  -> pAssignTesttoStaff                       (Assigns test to staff member by admin)
+16. GetUserResultsDetails          -> pGetUserBookingWithResults               (Gets user booking details along with results)
+17. GetUserBookingStatus           -> pGetUserBookingsWithResultsStatus        (Gets status of user bookings and results)
+18. GetAllUserBookingSlot          -> pGetAllBookingDetailsUserWise            (Gets all user booking slot details)
+19. GetAllInstruments              -> pGetAllCIFInstruments                    (Gets all CIF instruments master list)
+20. GetAllInstrumentCharges        -> pGetAllCIFInstrumentsCharges             (Gets charges for all CIF instruments)
+21. GetAllSpecifications           -> pGetAllCIFSpecifications                 (Gets specifications of all CIF instruments)
+22. GetAllGallery                  -> pGetAllCIFGalleries                      (Gets image galleries for CIF instruments)
+23. GetAllCategories               -> pGetAllCIFCategories                     (Gets all CIF instrument categories)
+24. GetAllCategoriesSample         -> pGetAllCIFSampleCategories               (Gets all sample categories for CIF)
+25. MakePaymentNowNew              -> pInsertRecordInPaymentMaster             (Initiates payment gateway transaction and logs record in payment master)
+26. CIFGetUserDetails              -> pGetUserDetailsEmailWise                 (Gets user details by email ID)
+27. CIFGetAllAssignedTesttoStaff   -> pGetAllTestAssignedTo                    (Gets all tests assigned to logged-in staff member)
+28. CIFGetAllUploadedResultsByStaff -> pGetAllUploadedResultsByStaff           (Gets all results uploaded by logged-in staff member)
+29. DecodePaymentStatusDetails     -> pUpdateRecordInPaymentMaster             (Decodes payment callback and updates payment transaction status)
+30. GetUserPaymentStatusDetails    -> pGetCIFUserPaymentDetails                (Gets payment status details for a user)
+31. AddPaymentDetails              -> pInsertRecordInPaymentMaster             (Adds pending payment details to database)
+32. NewInstrumentWithImage         -> pInsertInstrumentWithImageUrl            (Adds new instrument with image URL and description)
+33. UpdateInstrumentImage          -> pUpdateInstrumentImage                   (Updates instrument image file path and details)
+34. CIFInstrumentUpdateData        -> pCifInstrumentUpdateData                 (Updates CIF instrument data, status, and file path)
+35. GetInstrumentPriceDetails      -> pGetInstrumentChargesDetails             (Gets charges and analysis pricing details for an instrument)
+36. GetInstrumentChargesDetails    -> pGetInstrumentCharges                    (Gets charges and sample details for an instrument)
+37. GetStudentById                 -> pGetStudentDetailsWithCGPAByStudentRegId (Gets student master details with CGPA by registration number)
+38. MakePaymentForSpinalCord       -> pCreateSpinalCordInjuryRegistration      (Creates spinal cord injury project registration and payment request)
+39. NewFeedback                    -> pInsertCIFUserFeedback                   (Inserts user ratings, feedback, and suggestions)
+40. GetAllFeedbacks                -> pGetAllCIFUserFeedbacks                  (Gets all CIF user feedbacks)
+41. CIFUpdateSampleStatus          -> pUpdateCIFSampleStatus                   (Updates sample condition, received status, and receiving UID)
+42. GetAllSampleStatus             -> pGetAllCIFSAmpleStatus                   (Gets all CIF sample statuses)
+43. GetAllUserFeedbacks            -> pGetAllCIFUserFeedbacks                  (Gets all detailed CIF user feedbacks)
+44. GetUploadedResultDetails       -> pGetUserWiseResultUploadedDetails        (Gets user-wise uploaded test result details)
+45. GetCIFAssignTestProperties     -> pGetCIFAssignTestProperties              (Gets dropdown/configuration properties for assigning tests)
+46. GetSampleStatusByUserId        -> pGetSampleStatusByUserId                 (Gets sample condition and status for a user)
+47. GetAllCifEventDetails          -> pGetCIFEventDetails                      (Gets all CIF event details)
+48. CIFEventsUploads               -> pInsertCIFEventDetails                   (Adds new event details with uploaded image)
+49. UpdateEventsStatus             -> pUpdateCIFEventsStatus                   (Updates event active/approval status with disapproval reason)
+50. UpdateCIFEventDetails          -> pUpdateCIFEventDetails                   (Updates event information, date, and image path)
+51. CIFLockUserLogin               -> pUpdateCIFUserStatus                     (Locks/deactivates user login account)
+52. CIUpdateUserDetails            -> pUpdateCIFUserDetails                    (Updates candidate profile and contact details)
+53. ReAssignTesttoCIFStaff         -> pReAssignTesttoCIFStaff                  (Reassigns test to a new faculty/staff member)
+54. ReUploadSampleFile             -> pUpdateCIFBookingSampleFile              (Re-uploads sample file for booking with updated remarks)
+55. CheckCIFUserPasswordStatus     -> pGetCIFUserPasswordStatus                (Checks if user has updated default password)
+56. CreateCIFUserAccount           -> pCreateCIFUserAccount                    (Creates internal CIF user account with encrypted password)
+57. CIFNewUserSignUpInsert         -> pCreateUserLoginAccount                  (Registers new user login account with encrypted password)
+58. GetUserDataIdWise              -> pGetCIFAuthoriseUser, pGetUserDetailsEmailWise (Authenticates credentials and returns authorized user info)
+59. CIFChangePasswordDetails       -> pUpdateCIFUserKey                        (Updates CIF user password key with encryption)
+60. ReplaceExcelSheetSample        -> pUpdateCIFSampleExcelSheeet              (Updates sample requirements Excel sheet for an instrument)
+61. EventsCrudOperation            -> pCIFEventsMasterCrud                     (Performs CRUD operations on CIF events master)
+62. CIFUpdatePrice                 -> pCIFUpdatePrice                          (Updates price configuration for an analysis type and user role)
+63. CIFNewInstrumentDetails        -> pNewInstrumentDetailsWithAnalysis        (Adds or updates new instrument details along with analysis and pricing)
+64. CIFUploadPaymentReceipt        -> pUploadBookingPaymentProof               (Uploads offline payment receipt / proof for booking)
+65. CIFGetBookingPaymentProofDetails -> pGetBookingPaymentProof                (Gets booking payment proof details for a user)
+66. CIFUploadMOUDocument           -> pUploadBookingPaymentProof               (Uploads CIF MOU document and remarks)
+67. CIFMOUCrudOperation            -> pCIFMouDocumentCrud                      (Performs CRUD operations on CIF MOU documents)
+68. CIFAnalysisandPriceCRUDOperation -> pCIFAnalysisandPriceMasterCrud         (Performs CRUD operations on CIF analysis and price master)
+69. GetCanidateDetails             -> lpuums.dbo.pGetMouEmployeeDetailsByUId   (Gets employee/candidate details by UID across database)
+
+Header / Footer & File Downloads:
+- Render LPU header/footer via partial `.ascx` or cached server-side fetch
+  from `LpuHeaderUrl` / `LpuFooterUrl` (sanitized).
+- Replace `DownloadCIFFiles/CIFDownloadFiles` with MVC `FileResult`
+  (`return File(bytes, contentType, fileName)`) via `FileStorageHelper`.
+
+ROUTING TABLE MIGRATION (`app-routing.module.ts` -> `RouteConfig.cs` / AreaRegistration)
+--------------------------------------------------------------------------------
+Preserve every route URL (case-insensitive in ASP.NET MVC) and parameter:
+
+[Public / Common Portal]
+- `/` and `/Home`                                  -> `HomeController.Index`
+- `/ourInstruments`                                -> `InstrumentsController.Index`
+- `/ourInstruments/{Name}/{id}/{categoryId}`       -> `InstrumentsController.Details(string name, string id, string categoryId)`
+- `/Login`                                         -> `AccountController.Login`
+- `/Register`                                      -> `AccountController.Register`
+- `/recoverAccount`                                -> `AccountController.RecoverAccount`
+- `/Events/{id}`                                   -> `EventsController.Details(string id)`
+- `/cifDashboards`                                 -> `CifDashboardController.Index`
+- `/error` and `/error/{type}`                     -> `ErrorController.Index(string type)`
+- Catch-all fallback                               -> Redirect to `/Home`
+
+[Internal / External User Dashboard]
+- `/LpuLogin`                                      -> `InternalAccountController.LpuLogin`
+- `/SecurityIssue`                                 -> `InternalAccountController.SecurityIssue`
+- `/ChangePassword`                                -> `InternalAccountController.ChangePassword`
+- `/UserProfiles`                                  -> `ProfileController.UserProfiles`
+- `/cifUserProfile`                                -> `ProfileController.CifUserProfile`
+- `/CifTermsConditions`                            -> `TermsController.CifTermsConditions`
+- `/LpuTermsConditions`                            -> `TermsController.LpuTermsConditions`
+- `/LPUTermsCondition`                             -> `TermsController.LpuTermsCondition`
+- `/NewBookings`                                   -> `BookingsController.NewBookings`
+- `/ViewBookings`                                  -> `BookingsController.ViewBookings`
+- `/View-Bookings-with-RuploadExcelsheet`          -> `BookingsController.ViewBookingsWithReupload`
+- `/SearchBookings`                                -> `BookingsController.SearchBookings`
+- `/BookingStatus`                                 -> `BookingsController.BookingStatus`
+- `/BookingResult`                                 -> `BookingsController.BookingResult`
+- `/SampleStatus`                                  -> `SampleController.SampleStatus`
+- `/PendingPayments`                               -> `PaymentsController.PendingPayments`
+- `/SearchPayments`                                -> `PaymentsController.SearchPayments`
+- `/SearchPendingPayments`                         -> `PaymentsController.SearchPendingPayments`
+- `/FailedPayments`                                -> `PaymentsController.FailedPayments`
+- `/ResponsePayments`                              -> `PaymentsController.ResponsePayments`
+- `/UploadProofStatus`                             -> `PaymentsController.UploadProofStatus`
+- `/FeedbackForm`                                  -> `FeedbackController.FeedbackForm`
+- `/UserCIFMou`                                    -> `MouController.UserCifMou`
+
+[Staff Dashboard]
+- `/StaffLogins`                                   -> `StaffAccountController.StaffLogins`
+- `/StaffActionBookings`                           -> `StaffBookingsController.ActionBookings`
+- `/MyUploads`                                     -> `StaffResultsController.MyUploads`
+- `/PendingPaymentsS`                              -> `StaffPaymentsController.PendingPayments`
+- `/SampleStatusS`                                 -> `StaffSampleController.SampleStatus`
+- `/UserFeedbackdetailsS`                          -> `StaffFeedbackController.UserFeedbackDetails`
+- `/UserDetailSS`                                  -> `StaffUsersController.UserDetails`
+
+[Admin Dashboard]
+- `/AdminLoginX`                                   -> `AdminAccountController.AdminLogin`
+- `/ViewBookingsAdmins`                            -> `AdminBookingsController.ViewBookingsAdmins`
+- `/MyTestData/{loginName}`                        -> `AdminBookingsController.MyTestData(string loginName)`
+- `/AssignTestCifA`                                -> `AdminBookingsController.AssignTest`
+- `/AdminInstrumentPrice`                          -> `AdminInstrumentsController.UpdatePrice`
+- `/AdminInstrumentAction`                         -> `AdminInstrumentsController.ActionInstruments`
+- `/NewInstrumentWizard`                           -> `AdminInstrumentsController.NewInstrumentWizard`
+- `/AdminUploadImage`                              -> `AdminInstrumentsController.UploadImage`
+- `/CifAnalysisCrud`                               -> `AdminAnalysisController.CifAnalysisCrud`
+- `/CifMouCrud`                                    -> `AdminMouController.CifMouCrud`
+- `/AUploadProof`                                  -> `AdminPaymentsController.UploadProof`
+- `/PendingPaymentsA`                              -> `AdminPaymentsController.PendingPayments`
+- `/SampleStatusAdmin`                             -> `AdminSampleController.SampleStatus`
+- `/UserDetail`                                    -> `AdminUsersController.UserDetail`
+- `/UserFeedbackdetails`                           -> `AdminFeedbackController.UserFeedbackDetails`
+- `/EventCrud`                                     -> `AdminEventsController.EventCrud`
+- `/EventUploads`                                  -> `AdminEventsController.EventUploads`
+- `/AllCIFEvents`                                  -> `AdminEventsController.AllCifEvents`
+
+MODELS & VIEWMODELS (C#)
+--------------------------------------------------------------------------------
+Create strongly-typed C# models in `Models/` matching:
+- `EventModel` (`EventId`, `EventName`, `EventDate`, `EventCategory` ['Upcoming' | 'Happenings'], `EventDetails`, `ImageUrl`, `Action`, `EventFileData`, `DisapprovalReason`, `LoginName`)
+- `CifMouModel` / `MouRecord` (`MouId`, `MOUTitle`, `MOUDocumentUrl`, `MOUDocumentData`, `MouStartDate`, `MouEndDate`, `MOURemarks`, `ApprovalRemarks`, `UserId`, `MouStatus`, `IsApproved`, `IsActive`)
+- `CifInstrumentModel`, `CIFAnalysisModel`, `CIFAnalysisPriceModel`, `CIFAnalysisCrudPayload`
+- Booking, Payment, SampleStatus, Feedback, and User Profile ViewModels
+- Standard SP result DTOs (`Msg`, `ReturnId`)
+
+IMPLEMENTATION GUIDELINES & PHASED ROLLOUT
+--------------------------------------------------------------------------------
+Execute the migration in 4 verifiable phases rather than all ~60 routes at once:
+- **Phase 1 (Core & Public Portal)**: Visual Studio Solution (`.sln` + `.csproj`
+  for ASP.NET MVC 5 / .NET Framework 4.8), `Web.config`, `Global.asax.cs`,
+  `RouteConfig.cs`, `BundleConfig.cs`, `FilterConfig.cs`, `SqlDbHelper`,
+  `FileStorageHelper`, `PaymentCryptoHelper`, `[CifAuthorize]`, `Site.Master`,
+  and Public `cif_webPortal` routes (`Home`, `ourInstruments`, `Events/{id}`,
+  `Login`, `Register`, `recoverAccount`, `error`).
+- **Phase 2 (Staff Portal)**: `StaffDashboard` routes (`StaffLogins`,
+  `StaffActionBookings`, `MyUploads` file upload/download, `PendingPaymentsS`,
+  `SampleStatusS`, `UserFeedbackdetailsS`, `UserDetailSS`).
+- **Phase 3 (Internal User Portal)**: `InternalUserDashboard` routes (`LpuLogin`,
+  `NewBookings`, `ViewBookings`, `SampleStatus`, `BookingResult`, Payments &
+  `ResponsePayments` / `UploadProofStatus`, `UserCIFMou`, `FeedbackForm`, `UserProfiles`).
+- **Phase 4 (Admin Portal & Cutover)**: `AdminDashboard` routes (`AdminLoginX`,
+  `ViewBookingsAdmins`, `AssignTestCifA`, Instrument Wizard/Pricing,
+  `CifAnalysisCrud`, `CifMouCrud`, `EventCrud`, full regression & cutover).
+
+Additional Requirements:
+1. Use parameterized SP calls via `SqlDbHelper` (`CommandType.StoredProcedure`)
+   to prevent SQL injection — **no separate Service layer**.
+2. Use `async`/`await` (`Task<ActionResult>`) in Controllers, handling
+   `HttpPostedFileBase` uploads via `FileStorageHelper` and `FileResult` downloads.
+3. Implement `.Master` layouts and `.aspx` views preserving Bootstrap 5
+   NobleUI styling, SweetAlert2 confirmations, DataTables pagination/search,
+   and client-side validation.
+4. Keep all connection strings and secrets in `Web.config` (never hardcoded).
+5. Provide a verification checklist per phase mapping every Angular route and SP
+   call to its new ASP.NET MVC Controller/Action and `.aspx` view.
+================================================================================
+

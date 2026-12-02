@@ -11,7 +11,8 @@ export const environment = {
     measurementId: 'G-SRK4QGDCXD',
   },
   apiUrl: 'https://webapi.lpu.in/cif/',
-  // apiUrl: 'https://localhost:44362/',
+  // apiUrl: 'https://projectsapi.lpu.in/',
+  // apiUrl: 'https://localhost:44361/',
   headerUrl: 'https://includepages.lpu.in/newlpu/header.php',
   footerUrl: 'https://includepages.lpu.in/newlpu/footer.php',
   authToken:
