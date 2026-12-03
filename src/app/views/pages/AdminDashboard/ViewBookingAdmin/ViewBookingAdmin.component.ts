@@ -369,14 +369,12 @@ export class ViewBookingAdminComponent implements OnInit {
     const filterValue = (event.target as HTMLInputElement).value;
     this.dataSource.filter = filterValue.trim().toLowerCase();
   }
-  downloadUploadResult(FileResult: any): void{
-    const url = this.serverUrl + FileResult;
-    window.open(url, '_blank');
+  downloadUploadResult(FileResult: any): void {
+    this.CIFwebService.downloadCifDocument(FileResult, this.serverUrl);
   }
   downloadFile(fileName: string): void {
-    const url = this.serverUrl + fileName;
-    window.open(url, '_blank');
-    }
+    this.CIFwebService.downloadCifDocument(fileName, this.serverUrl);
+  }
   openPaymentModal(a: any) {
     this.BookingCase = a;
     this.modalService.open(this.viewDescModal2, { size: 'sm' }).result.then(

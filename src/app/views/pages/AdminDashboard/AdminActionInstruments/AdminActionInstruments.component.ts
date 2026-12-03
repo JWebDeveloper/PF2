@@ -38,34 +38,7 @@ export class AdminActionInstrumentsComponent implements OnInit {
 
 
   onDownloadFile(remoteUrl: string): void {
-    swal.fire({ title: 'Downloading...', didOpen: () => { swal.showLoading(null); } });
-
-    this.CIFwebService.downloadFile(remoteUrl).subscribe({
-      next: (blob: Blob) => {
-        const downloadUrl = window.URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = downloadUrl;
-
-        const fileName = remoteUrl.split('/').pop() || 'Document.pdf';
-        link.download = fileName;
-
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        window.URL.revokeObjectURL(downloadUrl);
-
-        swal.close();
-      },
-      error: async (err) => {
-        swal.close();
-        if (err.error instanceof Blob) {
-          const errorMsg = JSON.parse(await err.error.text());
-          swal.fire('Error', errorMsg.message || 'Download failed', 'error');
-        } else {
-          swal.fire('Error', 'Could not connect to the server', 'error');
-        }
-      }
-    });
+    this.CIFwebService.downloadCifDocument(remoteUrl, this.serverUrl);
   }
 
 
@@ -548,8 +521,8 @@ export class AdminActionInstrumentsComponent implements OnInit {
       this.replacing = true;
       const suggestedName = (targetUrl || '').split('/').pop() || 'template.xlsx';
 
-      // Assume the source is the file already stored in asset/DocumentTemplate folder
-      const sourceUrl = '/asset/CifDocumentsTemplates/' + suggestedName;
+      // Assume the source is the file already stored in assets/CifDocumentsTemplates folder
+      const sourceUrl = 'assets/CifDocumentsTemplates/' + suggestedName;
       const response = await fetch(sourceUrl);
       if (!response.ok) {
         throw new Error('Failed to fetch source file from ' + sourceUrl);

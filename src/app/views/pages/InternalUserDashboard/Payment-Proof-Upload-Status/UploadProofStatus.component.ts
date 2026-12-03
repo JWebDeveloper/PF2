@@ -81,44 +81,13 @@ export class UploadProofStatusComponent implements OnInit {
   columns: string[] = [];
   Math = Math;
 
-   downloadFile(fileName: string): void {
-    const url = this.serverUrl + fileName;
-    this.onDownloadFile(url);
-    // window.open(url, '_blank');
+  downloadFile(fileName: string): void {
+    this.cifWebService.downloadCifDocument(fileName, this.serverUrl);
   }
 
-
-  
-     onDownloadFile(remoteUrl: string): void {
-       Swal.fire({ title: 'Downloading...', didOpen: () => { swal.showLoading(null); }});
-    
-        this.cifWebService.downloadFile(remoteUrl).subscribe({
-          next: (blob: Blob) => {
-            const downloadUrl = window.URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = downloadUrl;
-    
-            const fileName = remoteUrl.split('/').pop() || 'Document.pdf';
-            link.download = fileName;
-    
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            window.URL.revokeObjectURL(downloadUrl);
-    
-            swal.close();
-          },
-          error: async (err) => {
-            swal.close();
-            if (err.error instanceof Blob) {
-              const errorMsg = JSON.parse(await err.error.text());
-              swal.fire('Error', errorMsg.message || 'Download failed', 'error');
-            } else {
-              swal.fire('Error', 'Could not connect to the server', 'error');
-            }
-          }
-        });
-      }
+  onDownloadFile(remoteUrl: string): void {
+    this.cifWebService.downloadCifDocument(remoteUrl, this.serverUrl);
+  }
     
   constructor(
     private cifWebService: LpuCIFWebService,

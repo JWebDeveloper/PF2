@@ -650,8 +650,7 @@ export class ViewBookingsComponent implements OnInit {
   }
 
   downloadFiles(fileName: string): void {
-    const url = this.serverUrl + fileName;
-    window.open(url, '_blank');
+    this.CIFwebService.downloadCifDocument(fileName, this.serverUrl);
   }
 
   downloadFile(remoteUrl: string): void {

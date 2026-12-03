@@ -200,24 +200,31 @@ export class NewBookingsComponent implements OnInit {
   }
 
   InstrumentName: any; SampleExcelSheet: any;
+  private hasValidSampleSheet(url: any): boolean {
+    const trimmed = String(url ?? '').trim();
+    return !!trimmed && !/^(null|undefined|na|n\/a)$/i.test(trimmed);
+  }
+
   getAllAnalysis(event: Event) {
     this.Duration = this.AnalysisId = this.PriceValue = '';
     const selectElement = event.target as HTMLSelectElement;
     const selectedValue = selectElement.value;
 
-    // Split the selected value to get the instrument ID and name
-    const [selectedInstrumentIdStr, ...instrumentNameParts] = selectedValue.split(' ');
+    // Split the selected value ("instrumentId-instrumentName") at the first '-'
+    const dashIndex = selectedValue.indexOf('-');
+    const selectedInstrumentIdStr = dashIndex !== -1 ? selectedValue.slice(0, dashIndex) : selectedValue;
+    const selectedInstrumentName = dashIndex !== -1 ? selectedValue.slice(dashIndex + 1) : '';
     const selectedInstrumentId = parseInt(selectedInstrumentIdStr, 10);
-    const selectedInstrumentName = instrumentNameParts.join(' '); // Join the remaining parts for the name
     this.InstrumentName = selectedInstrumentName;
 
     this.SampleExcelSheet = this.InstrumentData?.find(instrument => instrument.instrumentId === selectedInstrumentId);
-    //  alert(this.SampleExcelSheet['sampleExcelSheet'])
     if (selectedInstrumentId) {
       // Find the selected instrument using its ID
-      const selectedInstrument = this.InstrumentData?.find(instrument => instrument.instrumentId === selectedInstrumentId);
+      const selectedInstrument = this.SampleExcelSheet;
       const inactiveInstrument = this.InstrumentDataInactive?.find(instrument => instrument.instrumentId === selectedInstrumentId);
-      // console.log(JSON.stringify(selectedInstrument))
+      if (selectedInstrument?.instrumentName) {
+        this.InstrumentName = selectedInstrument.instrumentName;
+      }
 
       // Check if the selected instrument is inactive
       if (inactiveInstrument && this.InActiveInstrumentIds?.includes(selectedInstrumentId.toString())) {
@@ -235,12 +242,15 @@ export class NewBookingsComponent implements OnInit {
       // Set the selected instrument values and proceed
       this.selectedId = selectedInstrumentId;
       this.InstrumentId = this.selectedId;
-      this.testClick(this.SampleExcelSheet.sampleExcelSheetUrl);
-      this.Message = "A Format File is being Downloaded. You need to fill and upload this Excel sheet to send your requirements!";
-      swal.fire({
-        title: this.Message,
-        icon: 'warning',
-      });
+      const sampleSheetUrl = this.SampleExcelSheet?.sampleExcelSheetUrl || this.SampleExcelSheet?.excelSheetUrl;
+      this.testClick(sampleSheetUrl);
+      if (this.hasValidSampleSheet(sampleSheetUrl)) {
+        this.Message = "A Format File is being Downloaded. You need to fill and upload this Excel sheet to send your requirements!";
+        swal.fire({
+          title: this.Message,
+          icon: 'warning',
+        });
+      }
 
       if (selectedInstrument) {
         this.isActive = selectedInstrument.isActive;
@@ -407,11 +417,11 @@ export class NewBookingsComponent implements OnInit {
   }
 
   testClick(a: any) {
-    let aa = a;
-    const fileName = this.serverUrl + a;
-    // console.log(fileName + "  *** **  File Name ")
-    // this.onDownloadFile(this.serverUrl + a);
-    window.open(fileName, '_blank');
+    if (!this.hasValidSampleSheet(a)) {
+      swal.fire('Info', 'No sample format file is available for this instrument.', 'info');
+      return;
+    }
+    this.CIFwebService.downloadCifDocument(a, this.serverUrl);
   }
   DownloadFormat(a: any) {
     this.SampleExcelSheet = this.InstrumentData?.find(instrument => instrument.instrumentId === a);
@@ -432,7 +442,7 @@ export class NewBookingsComponent implements OnInit {
       // Set the selected instrument values and proceed
       this.selectedId = a;
       this.InstrumentId = this.selectedId;
-      this.testClick(this.SampleExcelSheet.sampleExcelSheetUrl);
+      this.testClick(this.SampleExcelSheet?.sampleExcelSheetUrl || this.SampleExcelSheet?.excelSheetUrl);
     }
   }
 
@@ -476,15 +486,30 @@ export class NewBookingsComponent implements OnInit {
     }
   }
   Addtogrid() {
-
-    // if (this.formdata.valid) {
-    //   this.Datagrid.push(this.formdata.value);
-    //   this.formdata.reset();
-    // }
+    if (!this.fileName || !this.FileData) {
+      swal.fire({
+        title: 'Sample Excel Required',
+        text: 'Please upload a valid sample Excel file (.xls or .xlsx) before adding to bucket.',
+        icon: 'warning'
+      });
+      return;
+    }
 
     if (this.formdata.valid) {
-      this.obj = { instrumentName: this.InstrumentName, instrument: this.InstrumentId, analysisId: this.AnalysisId, Duration: this.Duration, PriceValue: this.PriceValue, NumberOfSamples: this.NumberOfSamples, totalAmount: this.totalAmount, Remarks: this.Remarks }
-      this.newDynamic = { instrumentName: this.InstrumentName, instrument: this.InstrumentId, analysisId: this.AnalysisId, Duration: this.Duration, PriceValue: this.PriceValue, NumberOfSamples: this.NumberOfSamples, totalAmount: this.totalAmount, Remarks: this.Remarks, UserEmailId: this.user_Email };
+      this.obj = { instrumentName: this.InstrumentName, instrument: this.InstrumentId, analysisId: this.AnalysisId, Duration: this.Duration, PriceValue: this.PriceValue, NumberOfSamples: this.NumberOfSamples, totalAmount: this.totalAmount, Remarks: this.Remarks };
+      this.newDynamic = {
+        instrumentName: this.InstrumentName,
+        instrument: this.InstrumentId,
+        analysisId: this.AnalysisId,
+        Duration: this.Duration,
+        PriceValue: this.PriceValue,
+        NumberOfSamples: this.NumberOfSamples,
+        totalAmount: this.totalAmount,
+        Remarks: this.Remarks,
+        UserEmailId: this.user_Email,
+        fileName: this.fileName,
+        fileData: this.FileData
+      };
       this.Datagrid.push(this.newDynamic);
       this.clear();
     }
@@ -499,17 +524,20 @@ export class NewBookingsComponent implements OnInit {
       NoOfSample: '',
       TotalAmount: '',
       Remarks: '',
-
+      ExcelData: ''
     });
-
 
     this.Remarks = '';
     this.PriceValue = '';
     this.NumberOfSamples = '';
     this.totalAmount = '';
-    this.fileInput.nativeElement.value = '';
-
-
+    this.fileName = '';
+    this.FileData = '';
+    this.fileStatus = false;
+    this.uploadEnabled = false;
+    if (this.fileInput?.nativeElement) {
+      this.fileInput.nativeElement.value = '';
+    }
   }
   deleteEntry(index: number) {
     this.Datagrid.splice(index, 1);
@@ -517,6 +545,17 @@ export class NewBookingsComponent implements OnInit {
     this.prevStep();
   }
   saveAllRecords() {
+    if (!this.Datagrid || this.Datagrid.length === 0) {
+      swal.fire('No Records', 'Please add at least one test to the bucket before saving.', 'warning');
+      return;
+    }
+
+    const missingFile = this.Datagrid.some(item => !item.fileName || !item.fileData);
+    if (missingFile) {
+      swal.fire('Sample Excel Missing', 'One or more tests are missing the sample Excel file. Please re-add the test with its Excel file.', 'error');
+      return;
+    }
+
     this.loadingIndicator = true;
     const startTime = new Date().getTime();
 
@@ -530,8 +569,8 @@ export class NewBookingsComponent implements OnInit {
       formData.append('TotalCharges', item.totalAmount.toString());
       formData.append('Remarks', item.Remarks);
       formData.append('UserEmailId', this.user_Email);
-      formData.append('FilePath', this.fileName);
-      formData.append('File', this.FileData);
+      formData.append('FilePath', item.fileName);
+      formData.append('File', item.fileData);
 
       return this.CIFwebService.addBookingSlot(formData);
     });
@@ -539,15 +578,17 @@ export class NewBookingsComponent implements OnInit {
     forkJoin(apiCalls).subscribe({
       next: results => {
         let allSuccess = true;
-        results.forEach(data => {
+        let errorMessage = '';
+        results.forEach((data: any) => {
+          if (!data || data.error || data.success === false || !data.item1 || !data.item1.length) {
+            allSuccess = false;
+            errorMessage = data?.message || 'Failed to save booking record. Please try again.';
+            return;
+          }
           const result = data.item1[0]['msg'];
           if (result !== 'OK') {
             allSuccess = false;
-            swal.fire({
-              title: 'Something went wrong',
-              text: result,
-              icon: 'error'
-            });
+            errorMessage = result || 'Something went wrong while saving the booking.';
           }
         });
         if (allSuccess) {
@@ -556,22 +597,27 @@ export class NewBookingsComponent implements OnInit {
             text: 'All records have been uploaded successfully.',
             icon: 'success'
           }).then(() => {
-            // this.router.navigateByUrl("ViewBookings");
-            this.router.navigate(['ViewBookings'], { replaceUrl: true })
-
+            this.router.navigate(['ViewBookings'], { replaceUrl: true });
+          });
+        } else {
+          swal.fire({
+            title: 'Something went wrong',
+            text: errorMessage,
+            icon: 'error'
           });
         }
         const elapsed = new Date().getTime() - startTime;
-        const remainingDelay = Math.max(1000 - elapsed, 0); // wait at least 5s
+        const remainingDelay = Math.max(1000 - elapsed, 0);
 
         setTimeout(() => {
           this.loadingIndicator = false;
         }, remainingDelay);
       },
-      error: () => {
+      error: (err) => {
+        this.loadingIndicator = false;
         swal.fire({
           title: 'Error',
-          text: 'An error occurred while saving the records.',
+          text: err?.error?.message || 'An error occurred while saving the records.',
           icon: 'error'
         });
       }
@@ -589,54 +635,75 @@ export class NewBookingsComponent implements OnInit {
     const reader = new FileReader();
     const target = event.target as HTMLInputElement;
     const file: File | null = (target.files as FileList)[0] || null;
-    if (file && file.size > 3148576) {
+    if (!file) {
+      this.fileStatus = false;
+      this.fileName = '';
+      this.FileData = '';
+      this.uploadEnabled = false;
+      return;
+    }
+
+    const lowerName = file.name.toLowerCase();
+    if (!lowerName.endsWith('.xls') && !lowerName.endsWith('.xlsx')) {
+      swal.fire({
+        title: 'Invalid File Type',
+        text: 'Please select a valid Excel file (.xls or .xlsx).',
+        icon: 'warning'
+      });
+      target.value = '';
+      this.fileStatus = false;
+      this.fileName = '';
+      this.FileData = '';
+      this.uploadEnabled = false;
+      return;
+    }
+
+    if (file.size > 3148576) {
       swal.fire({
         title: 'File size exceeds 3MB. Please upload a smaller file.',
         text: 'Invalid File size',
         icon: 'warning'
       });
       target.value = '';
+      this.fileStatus = false;
+      this.fileName = '';
+      this.FileData = '';
+      this.uploadEnabled = false;
       return;
     }
 
     const fileNameRegex = /^[a-zA-Z0-9._-]+$/;
-    if (file && !fileNameRegex.test(file.name)) {
+    let selectedFile = file;
+    if (!fileNameRegex.test(file.name)) {
       const validFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-
-      const modifiedFile = new File([file], validFileName, { type: file.type });
+      selectedFile = new File([file], validFileName, { type: file.type });
       const dataTransfer = new DataTransfer();
-      dataTransfer.items.add(modifiedFile);
+      dataTransfer.items.add(selectedFile);
       target.files = dataTransfer.files;
-
-      this.fileData = modifiedFile;
-      this.fileStatus = true;
-
-      reader.readAsDataURL(modifiedFile);
-      reader.onload = () => {
-        const ssss = reader.result as string;
-        const ssssArray = ssss.split(',');
-        this.FileData = ssssArray[1];
-        this.fileName = validFileName;
-      };
-      this.uploadEnabled = true;
-      return;
     }
 
-    this.fileData = file;
+    this.fileData = selectedFile;
     this.fileStatus = true;
-    // alert(10);
-    if (file) {
-      reader.readAsDataURL(file);
-      reader.onload = () => {
-        const ssss = reader.result as string;
-        const ssssArray = ssss.split(',');
-        this.FileData = ssssArray[1];
-        this.fileName = file.name;
-        // alert(10);
 
-        this.uploadEnabled = true;
-      };
-    }
+    reader.onload = () => {
+      const ssss = reader.result as string;
+      const ssssArray = ssss.split(',');
+      this.FileData = ssssArray[1] || '';
+      this.fileName = selectedFile.name;
+      this.uploadEnabled = !!this.FileData;
+    };
+    reader.onerror = () => {
+      this.fileStatus = false;
+      this.fileName = '';
+      this.FileData = '';
+      this.uploadEnabled = false;
+      swal.fire({
+        title: 'File Read Error',
+        text: 'Unable to read the selected Excel file. Please try again.',
+        icon: 'error'
+      });
+    };
+    reader.readAsDataURL(selectedFile);
   }
   paymentData: any; MobileNo: any; departmentName: any; candidateName: any; supervisorName: any; serverUrl: any;
   TypeId: any = 'CIF';

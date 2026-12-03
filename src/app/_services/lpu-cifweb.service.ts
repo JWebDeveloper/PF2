@@ -245,16 +245,20 @@ export class LpuCIFWebService {
   /** Resolve a document name/path against the page's document folder. */
   resolveCifFileUrl(fileUrl: string, baseUrl = ''): string {
     const value = (fileUrl || '').trim();
-    if (!value) {
+    if (!value || /^(null|undefined|na|n\/a)$/i.test(value)) {
       return '';
     }
     if (/^(https?:)?\/\//i.test(value) || value.startsWith('blob:') || value.startsWith('data:')) {
       return value;
     }
+    const cleanRelative = value.replace(/^\/+/, '');
+    if (/^umsweb\//i.test(cleanRelative)) {
+      return `https://files.lpu.in/${cleanRelative}`;
+    }
     if (!baseUrl) {
       return value;
     }
-    return `${baseUrl.replace(/\/+$/, '')}/${value.replace(/^\/+/, '')}`;
+    return `${baseUrl.replace(/\/+$/, '')}/${cleanRelative}`;
   }
 
   /** Sample sheets, MOU documents and other CIF files are publicly served from files.lpu.in. */
@@ -264,15 +268,17 @@ export class LpuCIFWebService {
     );
   }
 
-  triggerBrowserDownload(url: string, fallbackName = 'Document'): void {
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = url.split('?')[0].split('/').pop() || fallbackName;
-    link.target = '_blank';
-    link.rel = 'noopener';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+  triggerBrowserDownload(url: string, _fallbackName = 'Document'): void {
+    const opened = window.open(url, '_blank', 'noopener');
+    if (!opened) {
+      const link = document.createElement('a');
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
   }
 
   /**
@@ -310,13 +316,19 @@ export class LpuCIFWebService {
           return;
         }
 
-        if (blob.type === 'application/json' || blob.type === 'application/problem+json') {
-          let message = 'Download failed';
-          try {
-            const errorMsg = JSON.parse(await blob.text());
-            message = errorMsg.message || errorMsg.title || message;
-          } catch {
-            // Keep the generic message when the response is not valid JSON.
+        if (
+          blob.type === 'application/json' ||
+          blob.type === 'application/problem+json' ||
+          blob.type.startsWith('text/html')
+        ) {
+          let message = 'Download failed or file not found on server';
+          if (!blob.type.startsWith('text/html')) {
+            try {
+              const errorMsg = JSON.parse(await blob.text());
+              message = errorMsg.message || errorMsg.title || message;
+            } catch {
+              // Keep the generic message when the response is not valid JSON.
+            }
           }
           Swal.close();
           Swal.fire('Error', message, 'error');
