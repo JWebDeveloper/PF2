@@ -270,13 +270,81 @@ export class LpuCIFWebService {
   }
 
   /**
-   * Download a CIF document from any dashboard page.
-   *
-   * Public files under files.lpu.in/umsweb/CIFDocuments are opened directly,
-   * while everything else goes through CIFDownloadFiles using a relative path.
-   * This avoids the backend duplicating path segments when a full URL is sent.
+   * Extract the single file returned inside DownloadedFiles.zip by CIFDownloadFiles.
+   * Returns null if the ZIP archive has 0 entries (backend failed to fetch the file).
    */
-  downloadCifDocument(fileUrl: string, baseUrl = '', forceApi = false): void {
+  private async extractSingleFileFromZip(
+    zipBlob: Blob,
+    fallbackName: string,
+  ): Promise<{ blob: Blob; fileName: string } | null> {
+    const buffer = await zipBlob.arrayBuffer();
+    const bytes = new Uint8Array(buffer);
+    const view = new DataView(buffer);
+
+    // Locate End of Central Directory (0x06054b50)
+    let eocdOffset = -1;
+    for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+      if (view.getUint32(i, true) === 0x06054b50) {
+        eocdOffset = i;
+        break;
+      }
+    }
+    if (eocdOffset < 0) {
+      return { blob: zipBlob, fileName: fallbackName };
+    }
+
+    const totalEntries = view.getUint16(eocdOffset + 10, true);
+    if (totalEntries === 0) {
+      return null;
+    }
+
+    const cdOffset = view.getUint32(eocdOffset + 16, true);
+    if (cdOffset + 46 > bytes.length || view.getUint32(cdOffset, true) !== 0x02014b50) {
+      return { blob: zipBlob, fileName: fallbackName };
+    }
+
+    const compressionMethod = view.getUint16(cdOffset + 10, true);
+    const compressedSize = view.getUint32(cdOffset + 20, true);
+    const fileNameLen = view.getUint16(cdOffset + 28, true);
+    const localHeaderOffset = view.getUint32(cdOffset + 42, true);
+    const entryName = new TextDecoder().decode(
+      bytes.slice(cdOffset + 46, cdOffset + 46 + fileNameLen),
+    );
+    const extractedName = entryName.split('/').pop() || fallbackName;
+
+    if (
+      localHeaderOffset + 30 > bytes.length ||
+      view.getUint32(localHeaderOffset, true) !== 0x04034b50
+    ) {
+      return { blob: zipBlob, fileName: fallbackName };
+    }
+
+    const localNameLen = view.getUint16(localHeaderOffset + 26, true);
+    const localExtraLen = view.getUint16(localHeaderOffset + 28, true);
+    const dataStart = localHeaderOffset + 30 + localNameLen + localExtraLen;
+    const compressedBytes = bytes.slice(dataStart, dataStart + compressedSize);
+
+    if (compressionMethod === 0) {
+      return { blob: new Blob([compressedBytes]), fileName: extractedName };
+    }
+
+    const DecompressionStreamCtor = (window as any).DecompressionStream;
+    if (compressionMethod === 8 && DecompressionStreamCtor) {
+      const ds = new DecompressionStreamCtor('deflate-raw');
+      const decompressedBuffer = await new Response(
+        new Blob([compressedBytes]).stream().pipeThrough(ds),
+      ).arrayBuffer();
+      return { blob: new Blob([decompressedBuffer]), fileName: extractedName };
+    }
+
+    const zipFallbackName = `${fallbackName.replace(/\.[^.]+$/, '') || 'DownloadedFiles'}.zip`;
+    return { blob: zipBlob, fileName: zipFallbackName };
+  }
+
+  /**
+   * Download a CIF document from any dashboard page through CIFDownloadFiles.
+   */
+  downloadCifDocument(fileUrl: string, baseUrl = '', forceApi = true): void {
     const url = this.resolveCifFileUrl(fileUrl, baseUrl);
     if (!url) {
       Swal.fire('Error', 'No document found for this record.', 'error');
@@ -323,10 +391,34 @@ export class LpuCIFWebService {
           return;
         }
 
-        const downloadUrl = window.URL.createObjectURL(blob);
+        let finalBlob = blob;
+        let finalName = url.split('?')[0].split('/').pop() || 'Document.pdf';
+
+        const headerBytes = new Uint8Array(await blob.slice(0, 4).arrayBuffer());
+        const isZip =
+          blob.type === 'application/zip' ||
+          blob.type === 'application/x-zip-compressed' ||
+          (headerBytes.length >= 2 && headerBytes[0] === 0x50 && headerBytes[1] === 0x4b);
+
+        if (isZip) {
+          try {
+            const extracted = await this.extractSingleFileFromZip(blob, finalName);
+            if (!extracted) {
+              Swal.close();
+              Swal.fire('Error', 'Download failed or file not found on server.', 'error');
+              return;
+            }
+            finalBlob = extracted.blob;
+            finalName = extracted.fileName;
+          } catch {
+            finalName = `${finalName.replace(/\.[^.]+$/, '') || 'DownloadedFiles'}.zip`;
+          }
+        }
+
+        const downloadUrl = window.URL.createObjectURL(finalBlob);
         const link = document.createElement('a');
         link.href = downloadUrl;
-        link.download = url.split('?')[0].split('/').pop() || 'Document.pdf';
+        link.download = finalName;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
