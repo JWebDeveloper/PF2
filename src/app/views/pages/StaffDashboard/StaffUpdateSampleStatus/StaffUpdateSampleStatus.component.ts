@@ -284,8 +284,7 @@ isStatusDisabled(bookingId: string, instrumentId: string): boolean {
     });
   }
   downloadFile(fileName: string): void {
-    const url = this.serverUrl + fileName;
-    window.open(url, '_blank');
+    this.CIFwebService.downloadCifDocument(fileName, this.serverUrl, true);
   }
   AllStatusData: any;
   GetAllSampleStatus(){

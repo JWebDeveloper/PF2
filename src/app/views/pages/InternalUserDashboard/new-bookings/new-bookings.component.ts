@@ -421,7 +421,7 @@ export class NewBookingsComponent implements OnInit {
       swal.fire('Info', 'No sample format file is available for this instrument.', 'info');
       return;
     }
-    this.CIFwebService.downloadCifDocument(a, this.serverUrl);
+    this.CIFwebService.downloadCifDocument(a, this.serverUrl, true);
   }
   DownloadFormat(a: any) {
     this.SampleExcelSheet = this.InstrumentData?.find(instrument => instrument.instrumentId === a);

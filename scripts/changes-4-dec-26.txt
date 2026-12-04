@@ -1,0 +1,48 @@
+CIF Download Functionality Changes - 4 Dec 2026
+================================================
+
+BACKEND CHANGES (d:\2025\CIF-Backend)
+-------------------------------------
+1. Fixed DownloadCIFFiles endpoint in Controller.CIF\Controller\LpuCIFController.cs:
+   - Replaced `if (fileUrls.FileName == null)` with `if (fileUrls == null || string.IsNullOrWhiteSpace(fileUrls.FileName))` for safer request validation.
+   - Removed the broken `if (fileUrls.FileName.Count() == 1)` check (since `FileDownloads.FileName` in Model\LpuCIFModel.cs is a `string?`, `.Count()` was counting characters rather than file entries and always fell through to the ZipArchive block).
+   - Removed the ZipArchive fallback so `DownloadCIFFiles` always fetches and returns the requested file directly via `File(fileBytes, contentType, fileName)`.
+   - Normalized `dirCred:BaseUrl` trimming and `Uri.TryCreate` path resolution to handle both full URLs (e.g., `https://files.lpu.in/umsweb/CIFDocuments/...`) and relative paths cleanly.
+   - Verified `Controller.CIF\Controller.CIF.csproj` builds with 0 errors (`dotnet build --no-restore`).
+
+
+FRONTEND CHANGES (d:\Projects\CIF-New)
+--------------------------------------
+2. Updated `downloadCifDocument` and `buildDownloadPayload` in `src\app\_services\lpu-cifweb.service.ts`:
+   - Added an optional `forceApi = false` parameter to `downloadCifDocument(fileUrl, baseUrl, forceApi)` so callers can bypass `isPublicCifFileUrl` / `triggerBrowserDownload` (`window.open`) and always download through `POST api/LpuCIF/DownloadCIFFiles/CIFDownloadFiles`.
+   - Removed `toRelativeFilePath` and updated `buildDownloadPayload(fileUrl)` to resolve URLs with `https://files.lpu.in/umsweb/CIFDocuments/` so the API payload sends the full `https://files.lpu.in/umsweb/CIFDocuments/...` URL instead of stripping it to `umsweb/CIFDocuments/...`.
+
+3. Replaced `window.open` with `CIFwebService.downloadCifDocument(..., true)` in `InternalUserDashboard`:
+   - `src\app\views\pages\InternalUserDashboard\booking-results\booking-results.component.ts`: Updated `ExcelSheetDownload` and `VerifyData` to use `this.CIFwebService.downloadCifDocument(..., this.ServerUrl, true)`.
+   - `src\app\views\pages\InternalUserDashboard\booking-status\booking-status.component.ts`: Updated `ExcelSheetDownload` and `VerifyData` to use `this.CIFwebService.downloadCifDocument(..., this.ServerUrl, true)`.
+   - `src\app\views\pages\InternalUserDashboard\View-Bookings-with-RuploadExcelsheet\view-bookings-with-rupload-excelsheet.component.ts`: Updated `downloadFiles` and `downloadFile` (non-local fallback) to use `this.CIFwebService.downloadCifDocument(..., 'https://files.lpu.in/umsweb/CIFDocuments/', true)`.
+
+4. Forced API download (`forceApi = true`) on all `downloadCifDocument` / `downloadFile` callers in `InternalUserDashboard`:
+   - `src\app\views\pages\InternalUserDashboard\new-bookings\new-bookings.component.ts` (`testClick`)
+   - `src\app\views\pages\InternalUserDashboard\view-bookings\view-bookings.component.ts` (`downloadFiles`, `downloadFile`)
+   - `src\app\views\pages\InternalUserDashboard\Payment-Proof-Upload-Status\UploadProofStatus.component.ts` (`downloadFile`, `onDownloadFile`)
+   - `src\app\views\pages\InternalUserDashboard\CIF-Mou-Page\new-Mou.component.ts` (`onDownloadFile`)
+   - `src\app\views\pages\InternalUserDashboard\FailedPayments\FailedPayments.component.ts` (`downloadFile`, `onDownloadFile`)
+   - `src\app\views\pages\InternalUserDashboard\search-payments-pending\search-payments-pending.component.ts` (`downloadFile`, `onDownloadFile`)
+
+
+5. Updated all `AdminDashboard` download / view-document / Excel sheet handlers to use `DownloadCIFFiles` (`downloadCifDocument(..., true)`):
+   - `src\app\views\pages\AdminDashboard\AdminActionCifEvents\AdminActionCifEvents.ts` (`onSelectFile`)
+   - `src\app\views\pages\AdminDashboard\AdminActionInstruments\AdminActionInstruments.component.ts` (`onDownloadFile`, `onSelectFile`)
+   - `src\app\views\pages\AdminDashboard\EventsCrud\new-events-crud.component.ts` (`onViewFile`)
+   - `src\app\views\pages\AdminDashboard\ViewBookingAdmin\ViewBookingAdmin.component.ts` (`downloadUploadResult`, `downloadFile`)
+   - `src\app\views\pages\AdminDashboard\A-CIF-Mou\admin-mou.component.ts` (`viewDocument`, `downloadFile`, `onDownloadFile`)
+   - `src\app\views\pages\AdminDashboard\AdminActionBookings\AdminActionBookings.component.ts` (`downloadFiles`, `downloadFile`)
+   - `src\app\views\pages\AdminDashboard\AdminAssignTest\AdminAssignTest.component.ts` (`downloadFiles`, `downloadFile`)
+   - `src\app\views\pages\AdminDashboard\AdminNewInstruments\UpdateInstrumentPrice.component.ts` (`onSelectFile`, `onSelectSampleExcelFile`)
+   - `src\app\views\pages\AdminDashboard\APayment-Proof-Upload-Status\AUploadProofStatus.component.ts` (`downloadFile`, `onDownloadFile`)
+
+6. Updated all `StaffDashboard` download handlers to use `DownloadCIFFiles` (`downloadCifDocument(..., true)`):
+   - `src\app\views\pages\StaffDashboard\StaffActionBookings\StaffActionBookings.component.ts` (`downloadFile`)
+   - `src\app\views\pages\StaffDashboard\StaffUpdateSampleStatus\StaffUpdateSampleStatus.component.ts` (`downloadFile`)
+   - `src\app\views\pages\StaffDashboard\StaffUploadedResults\StaffUploadedResults.component.ts` (`downloadFile`)

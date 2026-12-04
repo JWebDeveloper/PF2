@@ -20,42 +20,13 @@ const FILE_SIZE_LIMIT = 5148576; // 5MB in bytes
 })
 export class FailedPaymentsComponent implements OnInit {
 
-     downloadFile(fileName: string): void {
-    const url = this.serverUrl + fileName;
-    this.onDownloadFile(url);
-    // window.open(url, '_blank');
+  downloadFile(fileName: string): void {
+    this.CIFwebService.downloadCifDocument(fileName, this.serverUrl, true);
   }
 
-     onDownloadFile(remoteUrl: string): void {
-       Swal.fire({ title: 'Downloading...', didOpen: () => { Swal.showLoading(null); }});
-    
-        this.CIFwebService.downloadFile(remoteUrl).subscribe({
-          next: (blob: Blob) => {
-            const downloadUrl = window.URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = downloadUrl;
-    
-            const fileName = remoteUrl.split('/').pop() || 'Document.pdf';
-            link.download = fileName;
-    
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            window.URL.revokeObjectURL(downloadUrl);
-    
-            Swal.close();
-          },
-          error: async (err) => {
-            Swal.close();
-            if (err.error instanceof Blob) {
-              const errorMsg = JSON.parse(await err.error.text());
-              Swal.fire('Error', errorMsg.message || 'Download failed', 'error');
-            } else {
-              Swal.fire('Error', 'Could not connect to the server', 'error');
-            }
-          }
-        });
-      }
+  onDownloadFile(remoteUrl: string): void {
+    this.CIFwebService.downloadCifDocument(remoteUrl, this.serverUrl, true);
+  }
   
   searchQuery = '';
 

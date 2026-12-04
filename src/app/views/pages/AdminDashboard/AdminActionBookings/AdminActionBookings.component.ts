@@ -259,11 +259,11 @@ export class AdminActionBookingsComponent implements OnInit {
   }
 
   downloadFiles(fileName: string): void {
-    this.CIFwebService.downloadCifDocument(fileName, this.serverUrl);
+    this.CIFwebService.downloadCifDocument(fileName, this.serverUrl, true);
   }
 
   downloadFile(remoteUrl: string): void {
-    this.CIFwebService.downloadCifDocument(remoteUrl, this.serverUrl);
+    this.CIFwebService.downloadCifDocument(remoteUrl, this.serverUrl, true);
   }
   openPaymentModal(a: any) {
     this.BookingCase = a;

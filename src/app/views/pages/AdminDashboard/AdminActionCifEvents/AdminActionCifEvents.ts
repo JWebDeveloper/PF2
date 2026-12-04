@@ -225,9 +225,7 @@ export class AdminActionCifEvents implements OnInit {
 
   // 6-sep-25
   onSelectFile(a: any) {
-    let aa = a;
-    // alert(JSON.stringify(a))
-    window.open(this.serverUrl + aa.imageUrl, '_blank');
+    this.CIFwebService.downloadCifDocument(a?.imageUrl, this.serverUrl, true);
   }
 
   // 8 sept-25

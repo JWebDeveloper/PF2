@@ -239,11 +239,11 @@ export class BookingStatusComponent implements OnInit {
 
 
   ExcelSheetDownload(a: any) {
-    let aa = a;
-    window.open(this.ServerUrl + aa[0].excelSheet, '_blank');
+    const fileName = a?.[0]?.excelSheet;
+    this.CIFwebService.downloadCifDocument(fileName, this.ServerUrl, true);
   }
   VerifyData(a: any) {
-    let aa = a;
-    window.open(this.ServerUrl + aa[0].resultFile, '_blank');
+    const fileName = a?.[0]?.resultFile;
+    this.CIFwebService.downloadCifDocument(fileName, this.ServerUrl, true);
   }
 }

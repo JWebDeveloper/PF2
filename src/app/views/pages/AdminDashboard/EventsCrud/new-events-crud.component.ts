@@ -410,7 +410,7 @@ export class newEventsCrudComponent implements OnInit {
 
     onViewFile(filePath: string | null): void {
         if (filePath) {
-            window.open(`${this.ServerUrl}${filePath}`, '_blank');
+            this.CIFwebService.downloadCifDocument(filePath, this.ServerUrl, true);
         } else {
             Swal.fire({ title: 'No File', text: 'No file path available for this event.', icon: 'info' });
         }

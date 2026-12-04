@@ -17,8 +17,8 @@ export const environment = {
   // apiUrl: 'https://ums.lpu.in/obpapi/api/'
   // apiUrl:'https://localhost:7178/api/'
   // apiUrl: 'https://projectsapi.lpu.in/',
-  apiUrl: 'https://webapi.lpu.in/cif/',
-  // apiUrl: 'https://localhost:44361/', //https://projectsapi.lpu.in/
+  // apiUrl: 'https://webapi.lpu.in/cif/',
+  apiUrl: 'https://localhost:44362/', //https://projectsapi.lpu.in/
   //authToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJMb2dpbk5hbWUiOiIzMTMwOSIsIkRlcGFydG1lbnROYW1lIjoiTi9BIiwiUm9sbElkIjoiNTAiLCJlbWFpbElkIjoiamF0aW5kZXIuMzEzMDlAbHB1LmNvLmluIiwiTkFNRSI6IkphdGluZGVyIEt1bWFyIiwiaXNBY3RpdmUiOiJUcnVlIiwiVW5pcXVlaWQiOiJmYzJhYjI4Yi0zYmFiLTRmNmMtOWE3MS0yNTk2OTYwZWM2ZDAiLCJJc1BhcmVudCI6IkZhbHNlIiwiVXNlclR5cGUiOiJOL0EiLCJTcGVjaWFsQmxvY2siOiJOL0EiLCJuYmYiOjE3MTg0MjI5MjIsImV4cCI6MTcxODUwOTMyMSwiaWF0IjoxNzE4NDIyOTIyLCJpc3MiOiJodHRwczovL2xvY2FsaG9zdDo3MTI1LyIsImF1ZCI6Imh0dHBzOi8vbG9jYWxob3N0OjcxMjUvIn0.vBSNVwKvR9Nn0BHuOX0fTJwDsXnjF75Z5urjZ-N4p-g'
   authToken:
     'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJMb2dpbk5hbWUiOiJDSUYiLCJuYmYiOjE3NzA4Njk4NjMsImV4cCI6MTgwMjQwNTg2MywiaWF0IjoxNzcwODY5ODYzLCJpc3MiOiJodHRwczovL2xvY2FsaG9zdDo3MTI1LyIsImF1ZCI6Imh0dHBzOi8vbG9jYWxob3N0OjcxMjUvIn0.x7GIMap1-qxhY9UDL3HOluXig80_PjVZ5HEcGjZ_Hao',

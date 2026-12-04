@@ -315,14 +315,14 @@ export class AdminMouComponent implements OnInit, OnDestroy {
   }
 
   viewDocument(url: string): void {
-    this.cifWebService.downloadCifDocument(url, this.serverUrl);
+    this.cifWebService.downloadCifDocument(url, this.serverUrl, true);
   }
 
   downloadFile(fileName: any): void {
-    this.cifWebService.downloadCifDocument(fileName, this.serverUrl);
+    this.cifWebService.downloadCifDocument(fileName, this.serverUrl, true);
   }
 
   onDownloadFile(remoteUrl: string): void {
-    this.cifWebService.downloadCifDocument(remoteUrl, this.serverUrl);
+    this.cifWebService.downloadCifDocument(remoteUrl, this.serverUrl, true);
   }
 }

@@ -218,28 +218,16 @@ export class LpuCIFWebService {
       );
   }
 
-  /** Strip the host from a files.lpu.in URL -> umsweb/CIFDocuments/... relative path. */
-  private toRelativeFilePath(fileUrl: string): string {
-    let path = (fileUrl || '').trim();
-    if (!path) {
-      return '';
-    }
-    if (/^https?:\/\//i.test(path)) {
-      try {
-        path = decodeURIComponent(new URL(path).pathname);
-      } catch {
-        path = path.replace(/^https?:\/\/[^/]+\/?/i, '');
-      }
-    }
-    return path.replace(/^\/+/, '');
-  }
-
-  /** CIFDownloadFiles expects a server-relative path (not an absolute http(s) URL). */
+  /** CIFDownloadFiles expects the full https://files.lpu.in/umsweb/CIFDocuments/... URL. */
   private buildDownloadPayload(fileUrl: string): {
     fileName: string;
     folderPath: string;
   } {
-    return { fileName: this.toRelativeFilePath(fileUrl), folderPath: '' };
+    const resolvedUrl = this.resolveCifFileUrl(
+      fileUrl,
+      'https://files.lpu.in/umsweb/CIFDocuments/',
+    );
+    return { fileName: resolvedUrl || (fileUrl || '').trim(), folderPath: '' };
   }
 
   /** Resolve a document name/path against the page's document folder. */
@@ -288,14 +276,14 @@ export class LpuCIFWebService {
    * while everything else goes through CIFDownloadFiles using a relative path.
    * This avoids the backend duplicating path segments when a full URL is sent.
    */
-  downloadCifDocument(fileUrl: string, baseUrl = ''): void {
+  downloadCifDocument(fileUrl: string, baseUrl = '', forceApi = false): void {
     const url = this.resolveCifFileUrl(fileUrl, baseUrl);
     if (!url) {
       Swal.fire('Error', 'No document found for this record.', 'error');
       return;
     }
 
-    if (this.isPublicCifFileUrl(url)) {
+    if (!forceApi && this.isPublicCifFileUrl(url)) {
       this.triggerBrowserDownload(url);
       return;
     }
@@ -347,7 +335,7 @@ export class LpuCIFWebService {
       },
       error: async (err) => {
         Swal.close();
-        if (this.isPublicCifFileUrl(url)) {
+        if (!forceApi && this.isPublicCifFileUrl(url)) {
           this.triggerBrowserDownload(url);
           return;
         }

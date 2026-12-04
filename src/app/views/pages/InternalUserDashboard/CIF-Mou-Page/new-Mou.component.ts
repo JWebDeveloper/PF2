@@ -396,7 +396,7 @@ export class NewUserMouComponent implements OnInit, OnDestroy {
   }
 
   onDownloadFile(remoteUrl: string): void {
-    this.cifWebService.downloadCifDocument(remoteUrl, this.serverUrl);
+    this.cifWebService.downloadCifDocument(remoteUrl, this.serverUrl, true);
   }
   // ── Private helpers ───────────────────────────────────────────────────────
   private resetForm(): void {

@@ -681,59 +681,34 @@ export class ViewBookingsWithRuploadExcelsheetComponent implements OnInit {
   }
 
   downloadFiles(fileName: string): void {
-    const cleanFileName = fileName.split('/').pop() || fileName;
-    const url = `${this.cifAssetsBasePath}${cleanFileName}`;
-    window.open(url, '_blank');
+    this.CIFwebService.downloadCifDocument(fileName, 'https://files.lpu.in/umsweb/CIFDocuments/', true);
   }
 
-  async downloadFile(filePathOrName: string): Promise<void> {
+  downloadFile(filePathOrName: string): void {
     if (!filePathOrName) {
       swal.fire('Error', 'No request sheet file specified.', 'error');
       return;
     }
 
     const cleanFileName = filePathOrName.split('/').pop() || filePathOrName;
-    const assetUrl = `${this.cifAssetsBasePath}${cleanFileName}`;
-
-    swal.fire({
-      title: 'Downloading...',
-      didOpen: () => {
-        swal.showLoading(null);
-      },
-    });
-
-    try {
-      let blob = this.localSampleSheets.get(cleanFileName);
-
-      if (!blob) {
-        const response = await fetch(assetUrl);
-        if (!response.ok) {
-          throw new Error(
-            `File not found in ${this.cifAssetsBasePath} (${cleanFileName})`,
-          );
-        }
-        blob = await response.blob();
-      }
-
-      const downloadUrl = window.URL.createObjectURL(blob);
+    const localBlob = this.localSampleSheets.get(cleanFileName);
+    if (localBlob) {
+      const downloadUrl = window.URL.createObjectURL(localBlob);
       const link = document.createElement('a');
       link.href = downloadUrl;
       link.download = cleanFileName;
-
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
       window.URL.revokeObjectURL(downloadUrl);
-
-      swal.close();
-    } catch (err: any) {
-      swal.close();
-      swal.fire(
-        'Error',
-        err?.message || `Failed to download file from ${this.cifAssetsBasePath}`,
-        'error',
-      );
+      return;
     }
+
+    this.CIFwebService.downloadCifDocument(
+      filePathOrName,
+      'https://files.lpu.in/umsweb/CIFDocuments/',
+      true,
+    );
   }
 
   ToGetSampleforId: any;

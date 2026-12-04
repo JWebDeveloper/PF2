@@ -185,10 +185,10 @@ export class UpdateInstrumentPriceComponent implements OnInit {
   }
 
   onSelectFile(a: any) {
-    this.CIFwebService.downloadCifDocument(a?.imageUrl, 'https://files.lpu.in/umsweb/CIFDocuments/');
+    this.CIFwebService.downloadCifDocument(a?.imageUrl, 'https://files.lpu.in/umsweb/CIFDocuments/', true);
   }
   onSelectSampleExcelFile(a: any) {
-    this.CIFwebService.downloadCifDocument(a?.excelSheetUrl, 'https://files.lpu.in/umsweb/CIFDocuments/CIFSampleExcelSheets/');
+    this.CIFwebService.downloadCifDocument(a?.excelSheetUrl, 'https://files.lpu.in/umsweb/CIFDocuments/CIFSampleExcelSheets/', true);
   }
 
 

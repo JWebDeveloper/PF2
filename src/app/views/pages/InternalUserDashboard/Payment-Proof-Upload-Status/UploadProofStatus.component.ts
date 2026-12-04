@@ -82,11 +82,11 @@ export class UploadProofStatusComponent implements OnInit {
   Math = Math;
 
   downloadFile(fileName: string): void {
-    this.cifWebService.downloadCifDocument(fileName, this.serverUrl);
+    this.cifWebService.downloadCifDocument(fileName, this.serverUrl, true);
   }
 
   onDownloadFile(remoteUrl: string): void {
-    this.cifWebService.downloadCifDocument(remoteUrl, this.serverUrl);
+    this.cifWebService.downloadCifDocument(remoteUrl, this.serverUrl, true);
   }
     
   constructor(

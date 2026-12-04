@@ -370,10 +370,10 @@ export class ViewBookingAdminComponent implements OnInit {
     this.dataSource.filter = filterValue.trim().toLowerCase();
   }
   downloadUploadResult(FileResult: any): void {
-    this.CIFwebService.downloadCifDocument(FileResult, this.serverUrl);
+    this.CIFwebService.downloadCifDocument(FileResult, this.serverUrl, true);
   }
   downloadFile(fileName: string): void {
-    this.CIFwebService.downloadCifDocument(fileName, this.serverUrl);
+    this.CIFwebService.downloadCifDocument(fileName, this.serverUrl, true);
   }
   openPaymentModal(a: any) {
     this.BookingCase = a;
