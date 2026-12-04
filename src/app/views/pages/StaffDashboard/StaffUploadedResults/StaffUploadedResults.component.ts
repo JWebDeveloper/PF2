@@ -180,7 +180,6 @@ getTotalRecords():number {
   }
 
   downloadFile(fileName: string): void {
-    const url = this.serverUrl + fileName;
-    window.open(url, '_blank');
+    this.CIFwebService.downloadCifDocument(fileName, this.serverUrl);
   }
 }

@@ -681,9 +681,7 @@ export class ViewBookingsWithRuploadExcelsheetComponent implements OnInit {
   }
 
   downloadFiles(fileName: string): void {
-    const cleanFileName = fileName.split('/').pop() || fileName;
-    const url = `${this.cifAssetsBasePath}${cleanFileName}`;
-    window.open(url, '_blank');
+    this.CIFwebService.downloadCifDocument(fileName, 'https://files.lpu.in/umsweb/CIFDocuments/');
   }
 
   async downloadFile(filePathOrName: string): Promise<void> {

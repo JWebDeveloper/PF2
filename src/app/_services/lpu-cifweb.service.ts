@@ -268,6 +268,64 @@ export class LpuCIFWebService {
     );
   }
 
+  /**
+   * Open inline-viewable files (PDF, images, text) in a clean tab titled with only the filename,
+   * or download non-inline files (e.g. Excel) via a blob link so the server URL is never shown.
+   */
+  private openOrDownloadBlob(blob: Blob, cleanFileName: string): void {
+    const blobUrl = window.URL.createObjectURL(blob);
+    const isInlineViewable = /\.(pdf|png|jpe?g|gif|webp|txt)$/i.test(cleanFileName);
+
+    if (isInlineViewable) {
+      const viewerWindow = window.open('', '_blank');
+      if (viewerWindow) {
+        const safeTitle = cleanFileName.replace(/[<>&"']/g, '');
+        viewerWindow.document.open();
+        viewerWindow.document.write(
+          `<!DOCTYPE html><html><head><title>${safeTitle}</title><style>html,body,iframe{margin:0;padding:0;width:100%;height:100%;border:none;overflow:hidden;}</style></head><body><iframe src="${blobUrl}" title="${safeTitle}"></iframe></body></html>`,
+        );
+        viewerWindow.document.close();
+        setTimeout(() => window.URL.revokeObjectURL(blobUrl), 60_000);
+        return;
+      }
+    }
+
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = cleanFileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => window.URL.revokeObjectURL(blobUrl), 10_000);
+  }
+
+  private async fetchAndOpenMasked(url: string): Promise<void> {
+    const cleanFileName = url.split('?')[0].split('/').pop() || 'Document';
+    Swal.fire({
+      title: 'Loading...',
+      allowOutsideClick: false,
+      didOpen: () => {
+        Swal.showLoading(null);
+      },
+    });
+
+    try {
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const blob = await response.blob();
+      if (!blob || blob.size === 0) {
+        throw new Error('Empty file');
+      }
+      Swal.close();
+      this.openOrDownloadBlob(blob, cleanFileName);
+    } catch {
+      Swal.close();
+      this.triggerBrowserDownload(url, cleanFileName);
+    }
+  }
+
   triggerBrowserDownload(url: string, _fallbackName = 'Document'): void {
     const opened = window.open(url, '_blank', 'noopener');
     if (!opened) {
@@ -282,11 +340,7 @@ export class LpuCIFWebService {
   }
 
   /**
-   * Download a CIF document from any dashboard page.
-   *
-   * Public files under files.lpu.in/umsweb/CIFDocuments are opened directly,
-   * while everything else goes through CIFDownloadFiles using a relative path.
-   * This avoids the backend duplicating path segments when a full URL is sent.
+   * Download or view a CIF document from any dashboard page without exposing the server URL.
    */
   downloadCifDocument(fileUrl: string, baseUrl = ''): void {
     const url = this.resolveCifFileUrl(fileUrl, baseUrl);
@@ -296,7 +350,7 @@ export class LpuCIFWebService {
     }
 
     if (this.isPublicCifFileUrl(url)) {
-      this.triggerBrowserDownload(url);
+      void this.fetchAndOpenMasked(url);
       return;
     }
 
@@ -335,15 +389,9 @@ export class LpuCIFWebService {
           return;
         }
 
-        const downloadUrl = window.URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = downloadUrl;
-        link.download = url.split('?')[0].split('/').pop() || 'Document.pdf';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        window.URL.revokeObjectURL(downloadUrl);
+        const cleanFileName = url.split('?')[0].split('/').pop() || 'Document.pdf';
         Swal.close();
+        this.openOrDownloadBlob(blob, cleanFileName);
       },
       error: async (err) => {
         Swal.close();

@@ -257,11 +257,9 @@ export class BookingResultsComponent implements OnInit {
 
 
   ExcelSheetDownload(a: any) {
-    let aa = a;
-    window.open(this.ServerUrl + aa[0].excelSheet, '_blank');
+    this.CIFwebService.downloadCifDocument(a?.[0]?.excelSheet, this.ServerUrl);
   }
   VerifyData(a: any) {
-    let aa = a;
-    window.open(this.ServerUrl + aa[0].resultFile, '_blank');
+    this.CIFwebService.downloadCifDocument(a?.[0]?.resultFile, this.ServerUrl);
   }
 }

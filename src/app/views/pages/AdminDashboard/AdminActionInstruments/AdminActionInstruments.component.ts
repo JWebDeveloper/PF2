@@ -616,8 +616,7 @@ export class AdminActionInstrumentsComponent implements OnInit {
   }
 
   onSelectFile(a: any) {
-    let aa = a;
-    window.open(aa.imageUrl, '_blank');
+    this.CIFwebService.downloadCifDocument(a?.imageUrl, this.serverUrl);
   }
 
 

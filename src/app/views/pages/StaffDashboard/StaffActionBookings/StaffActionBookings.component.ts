@@ -330,8 +330,7 @@ export class StaffActionBookingsComponent implements OnInit {
   }
 
   downloadFile(fileName: string): void {
-    const url = this.serverUrl + fileName;
-    window.open(url, '_blank');
+    this.CIFwebService.downloadCifDocument(fileName, this.serverUrl);
   }
   openPaymentModal(a: any) {
     this.BookingCase = a;
