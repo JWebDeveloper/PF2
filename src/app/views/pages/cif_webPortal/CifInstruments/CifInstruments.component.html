@@ -1,197 +1,219 @@
 <app-HomePageTopBar (facilitiesClicked)="gotoFacilities()"></app-HomePageTopBar>
 
-<section class="section">
-    <div class="container">
-        <div class="heading-wraper mb-4">
-            <div class="main-head">
-                <h1>About the Instruments </h1>
-                <div class="call-action gap-3">
-                    <a (click)="goto('/Home')" class="link-btn">
-                        <img src="https://www.lpu.in/lpu-assets/images/icons/chevron-right.svg" alt="Icon">Home Page</a>
-                </div>
-            </div>
+<!-- Hero & Instrument Selector Section -->
+<section class="instruments-hero-section py-4 py-md-5">
+  <div class="container">
+    <div class="hero-card shadow-sm mb-4">
+      <div class="hero-accent-bar"></div>
+      <div class="hero-inner">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+          <div>
+            <span class="hero-pill mb-2">
+              <i class="bi bi-cpu me-1"></i> Analytical Catalogue
+            </span>
+            <h1 class="hero-title mb-0">
+              About the <span class="text-brand">Instruments</span>
+            </h1>
+          </div>
+
+          <a (click)="goto('/Home')" class="btn btn-outline-portal">
+            <i class="bi bi-house-door me-2"></i> Home Page
+          </a>
         </div>
-        <p>
-            CIF of Lovely Professional University is equipped with sophisticated instruments to carry out spectral
-            measurements, structure determination and chemical analysis. Click on the instrument name in the
-            following table to view their description.
+
+        <p class="hero-description mb-4">
+          CIF of Lovely Professional University is equipped with sophisticated instruments to carry out spectral
+          measurements, structure determination and chemical analysis. Select any instrument below to view its
+          specifications and details.
         </p>
 
+        <!-- Instrument Selector Grid -->
         <div class="instrument-grid" id="instrumentGrid">
-            <div class="instrument-block g-col-lg-3 g-col-6 d-grid"
-                *ngFor="let instrument of tmpscifInstrumentsDataData"
-                [ngClass]="{'selected-instrument': (instrument.id == this.InstrumentId) || (instrument.instrumentId == this.InstrumentId)}">
-                <a class="instrument-link" href="javascript:void(0)"
-                    (click)="fetchSpecifications(instrument.categoryId, instrument.id || instrument.instrumentId); $event.preventDefault()"
-                    [attr.data-is-active]="instrument.isActive ? 'true' : 'false'">
-                    {{instrument.instrumentName}}
-                </a>
-            </div>
+          <div
+            class="instrument-block"
+            *ngFor="let instrument of tmpscifInstrumentsDataData"
+            [ngClass]="{'selected-instrument': (instrument.id == this.InstrumentId) || (instrument.instrumentId == this.InstrumentId)}"
+            (click)="fetchSpecifications(instrument.categoryId, instrument.id || instrument.instrumentId); $event.preventDefault()">
+            <a
+              class="instrument-link"
+              href="javascript:void(0)"
+              (click)="$event.stopPropagation(); fetchSpecifications(instrument.categoryId, instrument.id || instrument.instrumentId); $event.preventDefault()"
+              [attr.data-is-active]="instrument.isActive ? 'true' : 'false'">
+              {{ instrument.instrumentName }}
+            </a>
+          </div>
         </div>
+      </div>
     </div>
+  </div>
 </section>
 
-<section class="section bg-dark-yellow" *ngIf="InstrumentId != null" id="DetailsSection">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-9">
-                <div class="heading-wraper mb-4">
-                    <div class="main-head align-items-start">
-                        <h2 id="InstrumentName">{{ instrumentName }}</h2>
-                        <div class="call-action gap-3">
-                            <!-- <a class="lpu-btn mr-2" (click)="openChargesModal(InstrumentId)">Charges</a> -->
-                            <a routerLink="/Login" class="lpu-btn">Login/Register</a>
-                        </div>
-                        <div class="call-action gap-3 d-none">
-                            <div *ngIf="isInstrumentActive"
-                                [ngClass]="{'alert-danger': !isInstrumentActive, 'alert-success': isInstrumentActive}"
-                                class="alert" id="InstrumentStatus">
-                                <strong>{{ isInstrumentActive ? 'Instrument is Active' : 'Instrument is Inactive'
-                                    }}</strong>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div *ngIf="instrumentStatus"
-                    [ngClass]="{'alert-danger': !isInstrumentActive, 'alert-success': isInstrumentActive}" class="alert"
-                    id="InstrumentStatus">
-                    <strong>{{ isInstrumentActive ? 'Instrument is Active' : 'Instrument is Inactive' }}</strong>
-                </div>
-                <div class="mb-5">
-                    <img [src]="this.ServerUrl +ImageUrl" alt="Instrument Image" class="ImageSizes " />
-                    <!-- <img [src]="'assets/images/Instrument-Images/' + this.InstrumentId + '.jpg'" class="ImageSizes" > -->
-                </div>
-                <p [innerHTML]="Description" style="text-align: justify;"></p>
+<!-- Selected Instrument Details Section -->
+<section class="details-section bg-dark-yellow py-5" *ngIf="InstrumentId != null" id="DetailsSection">
+  <div class="container">
+    <div class="row g-4 align-items-start">
+      <!-- Left: Instrument Overview & Description -->
+      <div class="col-lg-8">
+        <div class="detail-card shadow-lg">
+          <div class="detail-header d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+            <div>
+              <span class="detail-kicker mb-2">Selected Instrument</span>
+              <h2 id="InstrumentName" class="detail-title mb-2">{{ instrumentName }}</h2>
+              <div
+                *ngIf="instrumentStatus"
+                [ngClass]="isInstrumentActive ? 'status-badge status-active' : 'status-badge status-inactive'"
+                id="InstrumentStatus">
+                <i class="bi me-1" [ngClass]="isInstrumentActive ? 'bi-check-circle-fill' : 'bi-x-circle-fill'"></i>
+                <strong>{{ isInstrumentActive ? 'Instrument is Active' : 'Instrument is Inactive' }}</strong>
+              </div>
             </div>
-            <div class="col-lg-3">
-                <div class="section-light-red p-3"  *ngIf="specifications.length>0">
-                    <h4 class="font-primary white mb-3">Specifications:</h4>
-                    <ul class="specifications lpu-list white" id="specificationsList">
-                        <li *ngFor="let spec of specifications">
-                            <strong class="d-block">{{ spec.keyName }}:</strong> {{ spec.keyValue }}
-                        </li>
-                    </ul>
-                </div>
+
+            <div class="d-flex flex-wrap gap-2">
+              <a routerLink="/Login" class="btn btn-brand">
+                <i class="bi bi-box-arrow-in-right me-2"></i> Login / Register
+              </a>
             </div>
+          </div>
+
+          <div class="detail-image-frame mb-4">
+            <img [src]="this.ServerUrl + ImageUrl" alt="Instrument Image" class="ImageSizes img-fluid" />
+          </div>
+
+          <div class="detail-description" [innerHTML]="Description"></div>
         </div>
+      </div>
+
+      <!-- Right: Specifications Sidebar -->
+      <div class="col-lg-4">
+        <div class="section-light-red shadow-lg" *ngIf="specifications.length > 0">
+          <div class="spec-header mb-3">
+            <span class="spec-kicker mb-1">Technical Data</span>
+            <h4 class="font-primary white mb-2">Specifications</h4>
+            <div class="spec-line"></div>
+          </div>
+
+          <ul class="specifications lpu-list white mb-0" id="specificationsList">
+            <li *ngFor="let spec of specifications" class="spec-item">
+              <strong class="spec-key">{{ spec.keyName }}</strong>
+              <span class="spec-val">{{ spec.keyValue }}</span>
+            </li>
+          </ul>
+        </div>
+      </div>
     </div>
+  </div>
 </section>
 
-
+<!-- Preserved Hidden Facilities Section -->
 <section class="section bg-dark-yellow d-none" #facilitiesSection>
-    <div class="container">
-        <div class="heading-wraper mb-4">
-            <div class="main-head">
-                <h2 id="CIF_Facilities">Facilities</h2>
-                <div class="call-action">
-                    <a (click)="goto('/ourInstruments')" class="link-btn">
-                        <img src="https://www.lpu.in/lpu-assets/images/icons/chevron-right.svg" alt="Icon">Know
-                        more</a>
-                </div>
-            </div>
-
-            <p>CIF of Lovely Professional University is equipped with sophisticated instruments to carry out
-                spectral
-                measurements, structure determination and chemical analysis. Click on the instrument name in the
-                following table to view their description.</p>
+  <div class="container">
+    <div class="heading-wraper mb-4">
+      <div class="main-head">
+        <h2 id="CIF_Facilities">Facilities</h2>
+        <div class="call-action">
+          <a (click)="goto('/ourInstruments')" class="link-btn">
+            <img src="https://www.lpu.in/lpu-assets/images/icons/chevron-right.svg" alt="Icon">Know more
+          </a>
         </div>
-        <div class="row cif-facilties">
-            <div class="col-md-3" *ngFor="let InstrumentData of tmpsInstrumentsDataData; let i = index"
-                [attr.data-index]="i">
-                <div class="mb-4">
-
-                    <div *ngIf="loadingStates[i]"
-                        class="spinner-border text-primary position-absolute top-50 start-50 translate-middle"
-                        role="status">
-                        <span class="visually-hidden">Loading...</span>
-                    </div>
-                    <img [src]="InstrumentData.imageUrl" alt="{{InstrumentData.instrumentName}}" class="img-fluid"
-                        loading="lazy" (load)="onImageLoad(i)" (error)="onImageError($event, i)" />
-                </div>
-                <div class="mb-5">
-                    <a (click)="VisitUrl('/ourInstruments',InstrumentData.instrumentName.slice(0,tmpsInstrumentsDataData.length), InstrumentData.id, InstrumentData.categoryId); $event.preventDefault()"
-                        [attr.data-is-active]="InstrumentData.isActive ? 'true' : 'false'">
-                        {{InstrumentData.instrumentName}}
-                    </a>
-
-                </div>
-            </div>
-        </div>
+      </div>
+      <p>
+        CIF of Lovely Professional University is equipped with sophisticated instruments to carry out spectral
+        measurements, structure determination and chemical analysis.
+      </p>
     </div>
+    <div class="row cif-facilties">
+      <div class="col-md-3" *ngFor="let InstrumentData of tmpsInstrumentsDataData; let i = index" [attr.data-index]="i">
+        <div class="mb-4">
+          <div *ngIf="loadingStates[i]"
+            class="spinner-border text-primary position-absolute top-50 start-50 translate-middle"
+            role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+          <img [src]="InstrumentData.imageUrl" alt="{{InstrumentData.instrumentName}}" class="img-fluid"
+            loading="lazy" (load)="onImageLoad(i)" (error)="onImageError($event, i)" />
+        </div>
+        <div class="mb-5">
+          <a (click)="VisitUrl('/ourInstruments',InstrumentData.instrumentName.slice(0,tmpsInstrumentsDataData.length), InstrumentData.id, InstrumentData.categoryId); $event.preventDefault()"
+            [attr.data-is-active]="InstrumentData.isActive ? 'true' : 'false'">
+            {{InstrumentData.instrumentName}}
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
 </section>
 
-
-
-<section class="section ">
-    <div class="container">
-        <div class="heading-wraper mb-4">
-            <h2>FAQs</h2>
-        </div>
-
-        <div class="accordion-container ">
-            <div *ngFor="let faq of faqs" class="accordion-item">
-                <div class="accordion-header " (click)="toggleAccordion(faq)">
-                    <div class="accordion-title">{{ faq.question }}</div>
-                    <i class="accordion-icon" [class.icon-minus]="faq.isOpen" [class.icon-plus]="!faq.isOpen">
-                    </i>
-                </div>
-
-                <div class="accordion-body" *ngIf="faq.isOpen" [@slideInOut]>
-                    <div [innerHTML]="faq.answer"></div>
-                </div>
-            </div>
-        </div>
+<!-- FAQs Section -->
+<section class="faq-section py-5">
+  <div class="container">
+    <div class="mb-4">
+      <span class="faq-pill mb-2">
+        <i class="bi bi-question-circle me-1"></i> Help &amp; Guidelines
+      </span>
+      <h2 class="faq-heading mb-0">Frequently Asked Questions</h2>
     </div>
+
+    <div class="accordion-container">
+      <div *ngFor="let faq of faqs" class="accordion-item" [class.is-open]="faq.isOpen">
+        <div class="accordion-header" (click)="toggleAccordion(faq)">
+          <div class="accordion-title">{{ faq.question }}</div>
+          <span class="accordion-icon-badge">
+            <i class="bi" [ngClass]="faq.isOpen ? 'bi-dash-lg' : 'bi-plus-lg'"></i>
+          </span>
+        </div>
+
+        <div class="accordion-body" *ngIf="faq.isOpen" [@slideInOut]>
+          <div [innerHTML]="faq.answer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
 </section>
 
-
-
-
-
+<!-- Charges Modal -->
 <ng-template #chargesModal let-modal>
-    <div class="modal-header">
-        <h3 class="modal-title" id="exampleModalLabel">Instrument Charges </h3>
-        <button type="button" class="btn-close" (click)="modal.close('by: close icon')" aria-label="Close"></button>
+  <div class="modal-header modal-header-brand">
+    <h5 class="modal-title fw-bold" id="exampleModalLabel">
+      <i class="bi bi-currency-rupee me-2"></i>Instrument Charges
+    </h5>
+    <button type="button" class="btn-close" (click)="modal.close('by: close icon')" aria-label="Close"></button>
+  </div>
+  <div class="modal-body p-4">
+    <div class="d-flex justify-content-end mb-3">
+      <button type="submit" (click)="navigateToLogin()" class="btn btn-brand btn-sm px-3">
+        <i class="bi bi-calendar-check me-1"></i> Book Test
+      </button>
     </div>
-    <div class="modal-body">
-        <button type="submit" (click)="navigateToLogin()" class="lpu-btn me-2">Book Test</button>
-        <!-- <div class="col-md-12 grid-margin stretch-card"> -->
-        <!-- <div class="col-sm"> -->
-        <table id="dataTableAllClosedRemarks" #table class="table table-responsive">
-            <thead>
-                <tr>
-                    <td class=" fs-5 fw-bold">User Category </td>
-                    <td class=" fs-5 fw-bold">Analysis Name</td>
-                    <td class=" fs-5 fw-bold">Charges </td>
-                </tr>
-            </thead>
-            <tbody>
-                <tr *ngFor="let Data of cifInstrumentsCharges">
-                    <ng-container *ngIf="Data.orgTypeId == 1; else ExternalUser">
-                        <td>
-                            <span class="ms-3  mb-4">External User
-                            </span>
-                        </td>
-                    </ng-container>
-                    <ng-template #ExternalUser>
-                        <ng-container *ngIf="Data.orgTypeId == 2; else IndustryUser">
-                            <td>
-                                <span class=" ms-3 mb-4"> LPU User</span>
-                            </td>
-                        </ng-container>
-                    </ng-template>
-                    <ng-template #IndustryUser>
-                        <td>
-                            <span class="ms-3  mb-4">Industry Users</span>
-                        </td>
-                    </ng-template>
-                    <td class="  ">{{Data.sampleText}} </td>
-                    <td class=" ">{{Data.price | currency:'INR':'symbol'}} </td>
 
-                </tr>
-            </tbody>
-        </table>
-        <!-- </div> -->
-        <!-- </div> -->
+    <div class="table-responsive table-card">
+      <table id="dataTableAllClosedRemarks" #table class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>User Category</th>
+            <th>Analysis Name</th>
+            <th>Charges</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let Data of cifInstrumentsCharges">
+            <td>
+              <ng-container *ngIf="Data.orgTypeId == 1; else ExternalUser">
+                <span class="fw-semibold">External User</span>
+              </ng-container>
+              <ng-template #ExternalUser>
+                <ng-container *ngIf="Data.orgTypeId == 2; else IndustryUser">
+                  <span class="fw-semibold">LPU User</span>
+                </ng-container>
+              </ng-template>
+              <ng-template #IndustryUser>
+                <span class="fw-semibold">Industry Users</span>
+              </ng-template>
+            </td>
+            <td>{{ Data.sampleText }}</td>
+            <td class="fw-bold text-brand">{{ Data.price | currency:'INR':'symbol' }}</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
+  </div>
 </ng-template>

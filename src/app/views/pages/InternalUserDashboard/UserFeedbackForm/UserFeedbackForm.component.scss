@@ -1,0 +1,197 @@
+$brand-orange: #ef7d00;
+$brand-orange-light: #ff9219;
+$brand-yellow: #fdb913;
+$brand-maroon: #b1040e;
+$text-primary: #1f2937;
+$text-secondary: #6b7280;
+$border-subtle: #e5e7eb;
+$danger-red: #dc3545;
+
+.feedback-page {
+  min-height: calc(100vh - 80px);
+  background: linear-gradient(135deg, #fffdf9 0%, #f5f7fa 55%, #fff5e6 100%);
+  padding-bottom: 5rem !important;
+}
+
+.text-brand {
+  color: $brand-orange;
+}
+
+.feedback-card {
+  max-width: 680px;
+  background-color: #ffffff;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba($brand-orange, 0.14);
+  box-shadow: 0 18px 45px rgba(17, 24, 39, 0.08), 0 4px 12px rgba($brand-orange, 0.06);
+
+  .card-accent-bar {
+    height: 5px;
+    width: 100%;
+    background: linear-gradient(90deg, $brand-orange 0%, $brand-yellow 60%, $brand-maroon 100%);
+  }
+
+  .card-inner {
+    padding: 36px 32px 28px;
+  }
+
+  .brand-badge {
+    width: 58px;
+    height: 58px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba($brand-orange, 0.14) 0%, rgba($brand-yellow, 0.18) 100%);
+    color: $brand-orange;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    box-shadow: inset 0 0 0 1px rgba($brand-orange, 0.2);
+  }
+
+  .card-title {
+    font-size: 26px;
+    font-weight: 700;
+    color: $text-primary;
+  }
+
+  .card-subtitle {
+    font-size: 13.5px;
+    color: $text-secondary;
+  }
+
+  .status-alert {
+    display: flex;
+    align-items: center;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 500;
+
+    &.status-alert-success {
+      background-color: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+    }
+
+    &.status-alert-danger {
+      background-color: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+  }
+
+  .form-label {
+    font-size: 13.5px;
+    color: $text-primary;
+  }
+
+  .rating-pills {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    max-width: 320px;
+
+    .rating-pill {
+      flex: 1;
+      min-width: 52px;
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 10px;
+      border: 1.5px solid #d1d5db;
+      background-color: #ffffff;
+      color: $text-secondary;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+
+      i {
+        color: $brand-yellow;
+      }
+
+      &:hover {
+        border-color: $brand-orange;
+        color: $brand-orange;
+        background-color: #fffaf2;
+      }
+
+      &.active {
+        background: linear-gradient(135deg, $brand-orange 0%, $brand-orange-light 100%);
+        border-color: $brand-orange;
+        color: #ffffff;
+        box-shadow: 0 4px 10px rgba($brand-orange, 0.25);
+
+        i {
+          color: #ffffff;
+        }
+      }
+    }
+  }
+
+  .custom-textarea {
+    padding: 12px 14px;
+    font-size: 14px;
+    border-radius: 8px;
+    border: 1px solid #d1d5db;
+    color: $text-primary;
+
+    &:focus {
+      border-color: $brand-orange;
+      box-shadow: 0 0 0 3px rgba($brand-orange, 0.16);
+      outline: none;
+    }
+
+    &.is-invalid {
+      border-color: $danger-red;
+    }
+  }
+
+  .invalid-feedback {
+    font-size: 12.5px;
+    color: $danger-red;
+  }
+
+  .btn-brand {
+    height: 46px;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 8px;
+    border: none;
+    color: #ffffff;
+    background: linear-gradient(135deg, $brand-orange 0%, $brand-orange-light 100%);
+    box-shadow: 0 4px 12px rgba($brand-orange, 0.25);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+
+    &:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba($brand-orange, 0.35);
+      color: #ffffff;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+  }
+
+  .card-footer-note {
+    border-top: 1px solid $border-subtle;
+    font-size: 12.5px;
+    color: $text-secondary;
+
+    i {
+      color: $brand-orange;
+    }
+  }
+}
+
+@media (max-width: 576px) {
+  .feedback-card .card-inner {
+    padding: 24px 18px;
+  }
+}
+

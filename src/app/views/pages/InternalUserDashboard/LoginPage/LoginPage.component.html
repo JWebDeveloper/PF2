@@ -1,253 +1,177 @@
-<!-- <app-HomePageTopBar (facilitiesClicked)="gotoFacilities()"></app-HomePageTopBar>
-<section class="login-section d-flex align-items-center">
+<app-HomePageTopBar (facilitiesClicked)="gotoFacilities()"></app-HomePageTopBar>
+
+<section class="auth-section py-4 py-md-5">
   <div class="container">
-    <div class="row align-items-center justify-content-between gap-5 py-5">
-      
-      <div class="col-lg-6 d-none d-lg-block text-center mt-5">
-        <img src="https://www.lpu.in/lpu-assets/images/cif/login-left.png" 
-             class="img-fluid floating-img" 
-             alt="Internal Portal" />
-      </div>
-
-      <div class="col-md-8 col-lg-5 ">
-        <div class="shadow-lg p-4 p-md-5 rounded-4" style="background-color: rgba(0, 0, 0, .05); ">
-          <div class="text-center mb-4">
-            <h2 class="fw-bold text-internal">Internal <span class="fw-light">Login</span></h2>
-            <p class="text-dark fs-5 mt-3 mb-3 ">LPU Central Instrumentation Facility</p>
-          </div>
-
-          <form [formGroup]="formdata" (ngSubmit)="OnSubmit()">
-            
-            <div class="mb-3">
-              <label class="form-label fw-semibold">Login ID / Email</label>
-              <div class="input-group">
-                <span class="input-group-text"><i class="bi bi-envelope-at"></i></span>
-                <input type="text" class="form-control" 
-                       placeholder="User ID or Email" 
-                       formControlName="Email" id="exampleInputEmail1">
-              </div>
-              <div class="text-danger mt-1" *ngIf="formdata.get('Email')?.invalid && formdata.get('Email')?.touched">
-                <small>ID is required</small>
-              </div>
-            </div>
-
-            <div class="mb-3">
-              <label class="form-label fw-semibold">Password</label>
-              <div class="input-group position-relative">
-                <span class="input-group-text"><i class="bi bi-key"></i></span>
-                <input [type]="showPassword ? 'text' : 'password'" 
-                       class="form-control pe-5" 
-                       placeholder="••••••••" 
-                       formControlName="password">
-                <button type="button" class="btn btn-eye-toggle position-absolute end-0 top-0 h-100" 
-                        (click)="togglePasswordVisibility()">
-                   <i class="bi" [ngClass]="showPassword ? 'bi-eye-slash' : 'bi-eye'"></i>
-                </button>
-              </div>
-              <div class="text-danger mt-1" *ngIf="formdata.get('password')?.invalid && formdata.get('password')?.touched">
-                <small>Password is required</small>
-              </div>
-            </div>
-
-            <div class="mb-4">
-              <label class="form-label fw-semibold">Choose Role</label>
-              <div class="input-group">
-                <span class="input-group-text"><i class="bi bi-person-gear"></i></span>
-                <select class="form-select" formControlName="UserRoleS" (change)="CheckUserType($event)">
-                  <option value="">Select Role</option>
-                  <option value="Student">Student</option>
-                  <option value="Staff">Staff</option>
-                </select>
-              </div>
-              <div class="text-danger mt-1" *ngIf="userRole?.invalid && userRole?.touched">
-                <small>Role selection is required</small>
-              </div>
-            </div>
-
-            <div class="d-grid gap-2">
-              <button type="submit" class="btn btn-internal btn-lg" [disabled]="formdata.invalid">
-                Log In
-              </button>
-            </div>
-
-            <div class="login-footer-links mt-4 pt-3 border-top">
-              <div class="d-flex justify-content-between mb-2">
-                <a routerLink="/Login" class="text-decoration-none small text-secondary">
-                  <i class="bi bi-arrow-left"></i> User Login
-                </a>
-                <a routerLink="/recoverAccount" class="text-decoration-none small text-orange fw-bold">
-                  Forgot Password?
-                </a>
-              </div>
-              <div class="text-center">
-                <p class="mb-2 small">Don't have an account? 
-                  <a routerLink="/Register" class="text-internal fw-bold text-decoration-none">Register Here</a>
-                </p>
-                <a routerLink="/StaffLogins" class="btn btn-sm btn-outline-secondary w-100 mt-2">
-                  Staff Login Portal
-                </a>
-              </div>
-            </div>
-          </form>
-
-          <div class="policy-notice mt-4 text-center">
-            <p class="text-muted" style="font-size: 0.7rem;">
-              By logging in, you agree to our 
-              <a href="/CifTermsConditions" class="text-dark">Terms & Conditions</a> 
-              and <a href="/CifTermsConditions" class="text-dark">Privacy Policy</a>.
+    <div class="row align-items-stretch justify-content-center g-4">
+      <!-- Left Showcase Column -->
+      <div class="col-lg-6 d-none d-lg-flex">
+        <div class="auth-showcase showcase-panel w-100 h-100 d-flex flex-column justify-content-between">
+          <div class="showcase-top">
+            <span class="portal-pill portal-pill-internal mb-3">
+              <i class="bi bi-mortarboard-fill me-2"></i>LPU Internal Portal
+            </span>
+            <h1 class="showcase-title mb-2">
+              Central Instrumentation <span class="text-brand">Facility</span>
+            </h1>
+            <p class="showcase-subtitle mb-0">
+              Sign in with your Lovely Professional University Student or Staff credentials to book instruments and monitor sample status.
             </p>
           </div>
+
+          <div class="showcase-img-wrap mx-auto my-4">
+            <img src="https://www.lpu.in/lpu-assets/images/cif/login-left.png" alt="CIF Internal Portal Illustration" class="img-fluid" />
+          </div>
+
+          <div class="showcase-bottom">
+            <div class="showcase-quick-links d-flex align-items-center justify-content-between flex-wrap gap-2 pt-3">
+              <a routerLink="/Login" class="quick-link">
+                <i class="bi bi-person me-1"></i> External User Login
+              </a>
+              <a routerLink="/recoverAccount" class="quick-link">
+                <i class="bi bi-key me-1"></i> Recover Account
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Login Card Column -->
+      <div class="col-md-10 col-lg-6 d-flex">
+        <div class="auth-card shadow-lg w-100 h-100 d-flex flex-column">
+          <div class="card-accent-bar"></div>
+
+          <div class="card-inner flex-grow-1 d-flex flex-column justify-content-between">
+            <div>
+              <!-- Header -->
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-4 border-bottom">
+                <div>
+                  <h2 class="card-title mb-1">
+                    Internal User <span class="text-brand">Login</span>
+                  </h2>
+                  <p class="card-subtitle mb-0">LPU Central Instrumentation Facility</p>
+                </div>
+                <div class="register-pill">
+                  New here?
+                  <a class="auth-link-brand ms-1" routerLink="/Register"><strong>Register</strong></a>
+                </div>
+              </div>
+
+              <form class="forms-sample" [formGroup]="formdata" (ngSubmit)="OnSubmit()" novalidate>
+                <!-- Login ID -->
+                <div class="form-group mb-3">
+                  <label class="form-label fw-semibold" for="exampleInputEmail1">
+                    Login ID / Email <span class="text-danger">*</span>
+                  </label>
+                  <div class="input-icon-wrapper">
+                    <i class="bi bi-envelope input-leading-icon"></i>
+                    <input
+                      type="text"
+                      class="form-control custom-input"
+                      placeholder="Enter Login ID / Email"
+                      formControlName="Email"
+                      id="exampleInputEmail1"
+                      [ngClass]="{'is-invalid': formdata.get('Email')?.invalid && formdata.get('Email')?.touched}" />
+                  </div>
+                  <div *ngIf="formdata.get('Email')?.invalid && formdata.get('Email')?.touched" class="invalid-feedback d-block mt-1">
+                    <span *ngIf="formdata.get('Email')?.errors?.['required']">Id is required.</span>
+                    <span *ngIf="formdata.get('Email')?.errors?.['minlength']">Minimum 5 characters required.</span>
+                  </div>
+                </div>
+
+                <!-- Password -->
+                <div class="form-group mb-3">
+                  <label class="form-label fw-semibold" for="password">
+                    Password <span class="text-danger">*</span>
+                  </label>
+                  <div class="input-icon-wrapper">
+                    <i class="bi bi-lock input-leading-icon"></i>
+                    <input
+                      [type]="showPassword ? 'text' : 'password'"
+                      class="form-control custom-input has-trailing-btn"
+                      placeholder="Enter password"
+                      formControlName="password"
+                      id="password"
+                      [ngClass]="{'is-invalid': formdata.get('password')?.invalid && formdata.get('password')?.touched}" />
+                    <button
+                      type="button"
+                      class="btn-toggle-eye"
+                      (click)="togglePasswordVisibility()"
+                      [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+                      <i class="bi" [ngClass]="showPassword ? 'bi-eye-slash' : 'bi-eye'"></i>
+                    </button>
+                  </div>
+                  <div *ngIf="formdata.get('password')?.invalid && formdata.get('password')?.touched" class="invalid-feedback d-block mt-1">
+                    <span *ngIf="formdata.get('password')?.errors?.['required']">Password is required.</span>
+                    <span *ngIf="formdata.get('password')?.errors?.['minlength']">Minimum 5 characters required.</span>
+                  </div>
+                </div>
+
+                <!-- Choose Role -->
+                <div class="form-group mb-3">
+                  <label class="form-label fw-semibold" for="UserRoleS">
+                    Choose Role <span class="text-danger">*</span>
+                  </label>
+                  <div class="input-icon-wrapper">
+                    <i class="bi bi-person-gear input-leading-icon"></i>
+                    <select
+                      id="UserRoleS"
+                      class="form-select custom-input"
+                      formControlName="UserRoleS"
+                      (change)="CheckUserType($event)"
+                      [ngClass]="{'is-invalid': userRole?.invalid && userRole?.touched}">
+                      <option value="">Select Role</option>
+                      <option value="Student">Student</option>
+                      <option value="Staff">Staff</option>
+                    </select>
+                  </div>
+                  <div *ngIf="userRole?.invalid && userRole?.touched" class="invalid-feedback d-block mt-1">
+                    Role is required.
+                  </div>
+                </div>
+
+                <!-- Required Note + Discreet Admin Link -->
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                  <span class="required-note">
+                    * All Fields Required
+                    <a routerLink="/AdminLoginX" class="admin-dot-link ms-1" title="Admin">*</a>
+                  </span>
+                </div>
+
+                <!-- Submit -->
+                <button type="submit" class="btn btn-brand w-100 mb-3" [disabled]="formdata.invalid">
+                  <i class="bi bi-box-arrow-in-right me-2"></i> Login
+                </button>
+
+                <!-- Quick Links -->
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pt-2">
+                  <a routerLink="/Login" class="auth-link">
+                    <i class="bi bi-arrow-left me-1"></i> User Login
+                  </a>
+                  <a routerLink="/recoverAccount" class="auth-link auth-link-brand">
+                    Recover Account <i class="bi bi-arrow-right ms-1"></i>
+                  </a>
+                </div>
+
+                <div class="text-center mt-3">
+                  <a routerLink="/StaffLogins" class="btn btn-sm btn-outline-portal w-100">
+                    <i class="bi bi-person-workspace me-1"></i> Staff Login
+                  </a>
+                </div>
+              </form>
+            </div>
+
+            <!-- Footer -->
+            <div class="auth-footer mt-4 pt-3 text-center">
+              <p class="policy-note mb-0">
+                By logging in you agree with our
+                <a href="/LPUTermsCondition" class="text-dark text-decoration-underline">terms and conditions</a>
+                and
+                <a href="/LPUTermsCondition" class="text-dark text-decoration-underline">privacy policy</a>.
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </div>
-  </div> -->
-<app-HomePageTopBar (facilitiesClicked)="gotoFacilities()"></app-HomePageTopBar>
-<section class="section">
-    <div class="container BottomSpace">
-        <div class="heading-wraper mb-5">
-            <div class="main-head">
-                <h1>Centeral Instrumentation 
-                    Facility - Login </h1>
-            </div>
-
-        </div>
-        <div class="row">
-            <div class="col-md-6 d-none d-lg-block mt-5 ">
-                <img src="https://www.lpu.in/lpu-assets/images/cif/login-left.png" />
-            </div>
-            <div class="col-md-6 login-div">
-                <div class="cif-login">
-                    <h2 class=" mb-4 text-center "> <span> Internal </span> User <span> Login </span>  </h2>
-                    <form class="forms-sample" [formGroup]="formdata" (ngSubmit)="OnSubmit()">
-                        <div class="mb-4 cif-input-group">
-                            <label class="form-label" for="loginid">Login ID</label>
-                            <input type="text" class="form-control" placeholder="Enter Login ID/ Email" formControlName="Email"
-                                id="exampleInputEmail1"> 
-                            <span class="text-danger" *ngIf="formdata.get('Email')?.invalid && formdata.get('Email')?.touched">
-                                Id is required
-                            </span>
-                        </div>
-                        <div class="mb-4 cif-input-group">
-                            <label class="form-label" for="password">Password</label>
-                            <input [type]="showPassword ? 'text' : 'password'" class="form-control" placeholder="Enter password" formControlName="password" id="password">
-                            <i class="input-eye input-eye-slash"  (click)="togglePasswordVisibility()"></i>
-                            <span class="text-danger" *ngIf="formdata.get('password')?.invalid && formdata.get('password')?.touched">
-                                Password is required
-                            </span>
-                        </div>
-                        <div class="mb-4 cif-input-group">
-                            <label class="form-check-label" for="authCheck">Choose Role</label>
-                            <select class="form-select" formControlName="UserRoleS" (change)="CheckUserType($event)">
-                              <option value="">Select Role</option>
-                              <option value="Student">Student</option>
-                              <option value="Staff">Staff</option>
-                            </select>
-                            <span class="text-danger" *ngIf="userRole?.invalid && userRole?.touched">
-                              Role is required
-                            </span>
-                          </div>
-                        <div class="row mt-3 mb-2">
-                            <div class="col-sm-6"><h5> <span class="mt-4">* All Field Required</span> 
-                                  <a routerLink="/AdminLoginX" class="justify-content-end ms-1"
-                                style="color: #ef7d00 !important;">* </a></h5>
-                            </div>
-                        </div>
-                        <div class="mb-3 mt-2">
-
-                            <button type="submit" class="lpu-btn me-2 mb-2 mb-md-0" [disabled]=formdata.invalid>
-                                Login</button>
-                        </div>
-                        <div class="d-flex justify-content-between"> 
-                            <a routerLink="/Login" class="link-btn justify-content-start">
-                            User Login</a>
-                          <a routerLink="/recoverAccount" class="link-btn justify-content-end" style="color: #ef7d00 !important;">Recover
-                            Account</a>
-                        </div>
-                        <div class="d-flex justify-content-center"> <a routerLink="/StaffLogins" class="link-btn justify-content-end"
-                                style="color: #ef7d00 !important;">Staff Login</a> 
-                            
-                        </div> 
-                        <!-- <a routerLink="/InternalUserLogin" class="btn btn-danger btn-icon-text mb-2 mb-md-0">LPU User Login</a>
-                                <a routerLink="/recoverAccount" class="btn btn-dark btn-icon-text mb-2 ms-5 mb-md-0"> Recover Password</a> -->
-
-                     </form>
-                </div>
-                <div class="mt-3 mb-4">
-                    Don’t have an account? <a class="reg-link" routerLink="/Register"><strong>Register</strong></a>
-                </div>
-                <div class="mt-3 mb-4">
-                    By Login you agree with <a href="/LPUTermsCondition">terms and conditions</a> and <a href="/LPUTermsCondition">privacy policy</a>
-                </div>
-
-            </div>
-            <div class="col-md-6 d-none reg-div">
-                <div class="cif-register">
-                    <div class="row">
-                        <div class="col-md-12 mb-3">
-                        If you already has an account, just <a class="login-link"><strong>sign in</strong></a>
-                        </div>
-                        <div class="col-md-6 mb-3"><label class="form-label" for="email">Email</label>
-                            <input type="email" class="form-control" id="email" placeholder="Enter Email">
-                        </div>
-                        <div class="col-md-6 mb-3"><label class="form-label" for="name">Name</label>
-                            <input type="Text" class="form-control" id="name" placeholder="Enter Name">
-                        </div>
-                        <div class="col-md-6 mb-3"><label class="form-label" for="name-of-supervisor">Name of Supervisor</label>
-                            <input type="text" class="form-control" id="name-of-supervisor" placeholder="Enter Name of Supervisor">
-                        </div>
-                        <div class="col-md-6 mb-3"><label class="form-label" for="mobile">Mobile</label>
-                            <input type="text" class="form-control" id="mobile" placeholder="Enter Mobile Number">
-                        </div>
-                        <div class="col-md-6 mb-3"><label class="form-label" for="organization">Organization</label>.
-                            <select id="ddlDeparture" class="form-select not-dark">
-                                <option value="0">Select</option>
-                            </select>
-                        </div>
-                        <div class="col-md-6 mb-3"><label class="form-label" for="department">Department</label>
-                            <input type="text" class="form-control" id="department" placeholder="Enter Department">
-                        </div>
-                        <div class="col-md-6 mb-3"><label class="form-label" for="id-proof">ID Proof</label>
-                            <div class="form-group">
-                                <label class="radio-inline" style="margin-top: 10px;">
-                                    <input type="radio" class="radio-inline" name="rblIdType" value="Voter Card">
-                                    Voter Card</label>
-                                <label class="radio-inline" style="margin-top: 10px;">
-                                    <input type="radio" class="radio-inline" name="rblIdType" value="Driving License">
-                                    Driving License</label>
-                                <label class="radio-inline" style="margin-top: 10px;">
-                                    <input type="radio" class="radio-inline" name="rblIdType" value="Aadhar Card">
-                                    Aadhar Card</label>
-                                <label class="radio-inline" style="margin-top: 10px;">
-                                    <input type="radio" class="radio-inline" name="rblIdType" value="nstitute ID Card">
-                                    Institute ID Card</label>
-                                <label class="radio-inline" style="margin-top: 10px;">
-                                    <input type="radio" class="radio-inline" name="rblIdType" value="PAN card">
-                                    PAN card</label>
-                            </div>
-                        </div>
-                        <div class="col-md-6 mb-3"><label class="form-label" for="id-number">ID Number</label>
-                            <input type="text" class="form-control" id="id-number" placeholder="Enter ID Number">
-                        </div>
-                        <div class="col-md-12"><label class="form-label" for="txtAddress">Corresponding Address</label>
-                            <textarea class="form-control not-dark" id="txtAddress" name="txtAddress" rows="4" cols="30"></textarea>
-                        </div>
-                        <div class="col-md-6 mb-3"><label class="form-label" for="password">Password</label>
-                            <input type="password" class="form-control" id="reg-password" placeholder="Enter Password">
-                            <i toggle="#reg-password" class="input-eye input-eye-slash r-toggle-password"></i>
-                        </div>
-                        <div class="col-md-6 mb-3"><label class="form-label" for="confirm-password">Confirm Password</label>
-                            <input type="password" class="form-control" id="reg-confirm-password" placeholder="Enter Confirm Password">
-                            <i toggle="#reg-confirm-password" class="input-eye input-eye-slash cr-toggle-password"></i>
-                        </div>
-                    </div>
-
-
-                    <div class="col-md-12 mb-4 text-center">
-                        <button type="submit" class="lpu-btn border-0 px-5 mb-3">Submit</button>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-    </div>
-</section>  
+  </div>
+</section>

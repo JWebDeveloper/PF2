@@ -1,351 +1,371 @@
 <app-AdminDashboard></app-AdminDashboard>
 
-<div *ngIf="loadingIndicator" class="fullscreen-loader d-none">
-    <div class="custom-spinner-overlay" *ngIf="loadingIndicator">
-        <div class="custom-spinner-content text-center">
-            <img src="assets/images/spinner.gif" alt="Loading..." />
-        </div>
+<div *ngIf="loadingIndicator" class="fullscreen-loader">
+  <div class="custom-spinner-overlay">
+    <div class="custom-spinner-content text-center">
+      <img src="assets/images/spinner.gif" alt="Loading..." />
     </div>
+  </div>
 </div>
-<div class="row" *ngIf="tmpsBookingData.length > 0 ;else NoData">
-    <div class="col-12 stretch-card">
-        <div class="card">
-            <hr />
-            <div class="row d-flex justify-content-center">
-                <h2 class="fs-1 text-center">Upload Results Page </h2>
+
+<section class="dashboard-page py-4" *ngIf="!loadingIndicator">
+  <div class="container-fluid px-3 px-lg-4" *ngIf="BookingData.length > 0; else NoData">
+    <!-- Page Header -->
+    <div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <span class="page-pill mb-2">
+          <i class="bi bi-cloud-arrow-up me-1"></i> Admin Portal
+        </span>
+        <h1 class="page-title mb-1">Upload Results</h1>
+        <p class="page-subtitle mb-0">
+          Review paid bookings, download request sheets, and upload analysis result packages.
+        </p>
+      </div>
+
+      <button (click)="exportToExcel()" class="btn btn-export" [disabled]="tmpsBookingData.length == 0">
+        <i class="bi bi-file-earmark-excel me-2"></i> Export to Excel
+      </button>
+    </div>
+
+    <!-- Main Card -->
+    <div class="dashboard-card shadow-lg">
+      <div class="card-accent-bar"></div>
+
+      <div class="card-inner">
+        <!-- Toolbar -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+          <div class="d-flex flex-wrap align-items-center gap-2 flex-grow-1">
+            <div class="input-group search-group">
+              <span class="input-group-text search-addon">
+                <i class="bi bi-search"></i>
+              </span>
+              <input
+                [(ngModel)]="searchQuery"
+                (keyup)="search()"
+                id="search"
+                type="text"
+                class="form-control search-input"
+                placeholder="Search by booking ID, instrument, user..."
+                aria-label="Search" />
             </div>
-            <hr />
-            <div class="card-body">
-                <div class="row d-flex justify-content-center align-items-center mt-4 mb-2">
-                    <div class="col-sm-4 col-3 text-end">
 
-                        <button (click)="exportToExcel()" class="btn btn-dark" [disabled]="tmpsBookingData.length == 0">
-                            Export to Excel
+            <button (click)="toggleAdvancedSearch()" class="btn btn-outline-portal">
+              <i class="bi bi-sliders me-1"></i>
+              {{ showAdvancedSearch ? 'Hide Filters' : 'Advanced Search' }}
+            </button>
+          </div>
+
+          <div class="record-count-pill">
+            Records: <strong>{{ getTotalRecords() }}</strong>
+          </div>
+        </div>
+
+        <!-- Advanced Filter Panel -->
+        <div *ngIf="showAdvancedSearch" class="filter-panel mb-4">
+          <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-4">
+              <label class="form-label fw-semibold small" for="bookingsPaymentFilter">Select Payment Type</label>
+              <select
+                id="bookingsPaymentFilter"
+                [(ngModel)]="selectedStatus"
+                (change)="filterData()"
+                class="form-select custom-filter-select">
+                <option *ngFor="let item of statusOptions" [value]="item.value">
+                  {{ item.label }}
+                </option>
+              </select>
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label class="form-label fw-semibold small" for="bookingsAssignedFilter">Select Assigned Type</label>
+              <select
+                id="bookingsAssignedFilter"
+                [(ngModel)]="IsAssigned"
+                (ngModelChange)="checkSearchCriteria()"
+                class="form-select custom-filter-select">
+                <option *ngFor="let item of assignedOptions" [value]="item.value">
+                  {{ item.label }}
+                </option>
+              </select>
+            </div>
+
+            <div class="col-12 col-md-4 d-flex gap-2">
+              <button
+                (click)="applyAdvancedSearch()"
+                class="btn btn-brand flex-grow-1"
+                [disabled]="!hasAnySearchCriteria"
+                [class.btn-disabled]="!hasAnySearchCriteria">
+                Apply Filters
+              </button>
+              <button (click)="resetAdvancedSearch()" class="btn btn-outline-portal">
+                Reset
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search Result Notice -->
+        <div class="mb-3" *ngIf="hasAnySearchCriteria || searchQuery">
+          <span class="badge bg-light text-dark border px-3 py-2 fs-6">
+            Search Result: <strong class="text-brand">{{ tmpsBookingData.length }}</strong> record(s) found
+          </span>
+        </div>
+
+        <!-- Top Pagination & Page Size -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3"
+          *ngIf="tmpsBookingData.length > 0">
+          <div class="d-flex align-items-center gap-2">
+            <span class="small fw-semibold text-secondary">Items per page:</span>
+            <select
+              class="form-select form-select-sm"
+              style="width: auto;"
+              [value]="isAllSelected ? 'all' : itemsPerPage"
+              (change)="onItemsPerPageChange($event)">
+              <option *ngFor="let option of itemsPerPageOptions" [value]="option.value">
+                {{ option.label }}
+              </option>
+            </select>
+          </div>
+
+          <nav aria-label="Top pagination">
+            <ul class="pagination pagination-sm mb-0">
+              <li class="page-item" [class.disabled]="currentPage === 1">
+                <a class="page-link" (click)="prevPage()" href="javascript:void(0)">
+                  <i class="bi bi-chevron-left"></i> Prev
+                </a>
+              </li>
+              <li class="page-item disabled">
+                <span class="page-link fw-semibold">
+                  <span class="text-brand">{{ currentPage }}</span> / {{ getTotalPages() }}
+                </span>
+              </li>
+              <li class="page-item" [class.disabled]="currentPage === getTotalPages()">
+                <a class="page-link" (click)="nextPage()" href="javascript:void(0)">
+                  Next <i class="bi bi-chevron-right"></i>
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+
+        <!-- Data Table -->
+        <ng-container *ngIf="tmpsBookingData.length > 0; else noRecords">
+          <div class="table-responsive table-card">
+            <table id="BookingDetailsDataTable" #table class="table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Booking Id</th>
+                  <th>Instrument Name</th>
+                  <th>Samples</th>
+                  <th>Total Charges</th>
+                  <th class="text-center">Request Sheet</th>
+                  <th>Candidate Id</th>
+                  <th>Candidate Name</th>
+                  <th>Organisation</th>
+                  <th>User Type</th>
+                  <th>Payment Status</th>
+                  <th>Payment Date</th>
+                  <th class="text-center">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <ng-container *ngFor="let AllBookingTestsDataRow of getCurrentPageData(); let i = index">
+                  <tr>
+                    <td class="fw-semibold">{{ AllBookingTestsDataRow.bookingId }}</td>
+                    <td class="fw-semibold">{{ AllBookingTestsDataRow.instrumentName }}</td>
+                    <td>
+                      <span class="count-pill">{{ AllBookingTestsDataRow.noOfSamples }}</span>
+                    </td>
+                    <td class="fw-bold text-brand">
+                      {{
+                        AllBookingTestsDataRow?.totalCharges && AllBookingTestsDataRow?.totalCharges != 'null'
+                          ? (AllBookingTestsDataRow?.totalCharges | currency:'INR':'symbol')
+                          : 'NA'
+                      }}
+                    </td>
+
+                    <td class="text-center">
+                      <ng-container *ngIf="AllBookingTestsDataRow.fileName; else NoFile">
+                        <button
+                          class="btn btn-icon-action btn-action-dark"
+                          (click)="downloadFile(AllBookingTestsDataRow.fileName)"
+                          title="Download Request Sheet">
+                          <i class="bi bi-download"></i>
                         </button>
+                      </ng-container>
+                      <ng-template #NoFile>
+                        <span class="status-pill status-neutral">N/A</span>
+                      </ng-template>
+                    </td>
 
-                    </div>
+                    <td>
+                      {{ AllBookingTestsDataRow.userEmailId?.length > 0 ? AllBookingTestsDataRow.userEmailId : 'Internal User' }}
+                    </td>
+                    <td>
+                      {{ AllBookingTestsDataRow.candidateName?.length < 1 ? 'Internal User' : AllBookingTestsDataRow.candidateName }}
+                    </td>
+                    <td>{{ AllBookingTestsDataRow.organisationName }}</td>
+                    <td>{{ AllBookingTestsDataRow.userRole }}</td>
+                    <td>
+                      <span
+                        class="status-pill"
+                        [ngClass]="{
+                          'status-paid': AllBookingTestsDataRow?.paymentStatus == 'success',
+                          'status-failed': AllBookingTestsDataRow?.paymentStatus == 'failure',
+                          'status-pending': !AllBookingTestsDataRow?.paymentStatus || AllBookingTestsDataRow?.paymentStatus == 'null'
+                        }">
+                        {{
+                          AllBookingTestsDataRow?.paymentStatus == 'success'
+                            ? 'Paid'
+                            : AllBookingTestsDataRow?.paymentStatus == 'failure'
+                            ? 'Failed'
+                            : 'Pending'
+                        }}
+                      </span>
+                    </td>
+                    <td>
+                      <span
+                        class="status-pill"
+                        [ngClass]="AllBookingTestsDataRow?.paymentDate && AllBookingTestsDataRow?.paymentDate !== 'null' ? 'status-paid' : 'status-neutral'">
+                        {{
+                          AllBookingTestsDataRow?.paymentDate && AllBookingTestsDataRow?.paymentDate !== 'null'
+                            ? AllBookingTestsDataRow?.paymentDate
+                            : '-NA-'
+                        }}
+                      </span>
+                    </td>
 
-
-                    <div class="col-sm-4 col-3  mb-4 mt-3 text-center">
-                        <input [(ngModel)]="searchQuery" (keyup)="search()" id="search" type="text"
-                            class="form-control w-50 " placeholder="Search Your Text Here" aria-label="Search"
-                            aria-describedby="basic-addon1" [disabled]="tmpsBookingData.length == 0" />
-                    </div>
-                    <div class="col-md-4 col-3 mb-4 mt-3">
-                        <button (click)="toggleAdvancedSearch()" class="btn btn-dark w-50">
-                            {{ showAdvancedSearch ? 'Hide Advanced' : 'Advanced Search' }}
+                    <td class="text-center">
+                      <ng-container *ngIf="AllBookingTestsDataRow?.paymentStatus == 'success'; else NA">
+                        <button
+                          class="btn btn-icon-action btn-action-brand"
+                          (click)="openPaymentModal(AllBookingTestsDataRow)"
+                          title="Upload Result">
+                          <i class="bi bi-cloud-upload"></i>
                         </button>
-                    </div>
-
-
-
-
-                </div>
-                <hr />
-                <div *ngIf="showAdvancedSearch"
-                    class="row mb-3 p-2 d-flex justify-content-center align-items-center bg-light rounded">
-
-                    <div class="col-6 col-md-3 mb-3 mb-md-0"> Select Payment Type
-                        <ng-select [(ngModel)]="selectedStatus" (change)="filterData()" [items]="statusOptions"
-                            bindLabel="label" bindValue="value" [clearable]="false" [searchable]="false"
-                            class="custom-filter w-100">
-                            <ng-template ng-option-tmp let-item="item">
-                                <span
-                                    [ngStyle]="{'color': item.value === 'Assigned' ? '#28a745' :  item.value === 'Pending' ? '#dc3545' :  item.value === 'null' ? '#ffc107' : '#666'}">
-                                    ●
-                                </span>
-                                <span class="ms-1">{{ item.label }}</span>
-                            </ng-template>
-
-                            <ng-template ng-label-tmp let-item="item">
-                                <span class="fw-bold" style="color: #444;">{{ item.label }}</span>
-                            </ng-template>
-
-                        </ng-select>
-                        <!-- <ng-select [(ngModel)]="selectedStatus" [items]="statusOptions"
-                            (ngModelChange)="checkSearchCriteria()" bindLabel="label" bindValue="value"
-                            placeholder="-- Select Status --" class="w-100"
-                            [disabled]="tmpsBookingData.length == 0">
-                            <ng-template ng-option-tmp let-item="item">
-                                <span *ngIf="item.value === ''">-- All Payments--</span>
-                                <span *ngIf="item.value === 'success'">Paid</span>
-                                <span *ngIf="item.value === 'failure'">Failure</span>
-                                <span *ngIf="item.value === 'null'">Pending</span>
-                            </ng-template>
-
-                            <ng-template ng-label-tmp let-item="item">
-                                <span *ngIf="item.value === ''">-- All Payemnts--</span>
-                                <span *ngIf="item.value === 'success'">Success</span>
-                                <span *ngIf="item.value === 'failure'">Failure</span>
-                                <span *ngIf="item.value === 'null'">Pending</span>
-                            </ng-template>
-                        </ng-select> -->
-                    </div>
-
-                    <div class="col-6 col-md-3 mb-3 mb-md-0"> Select Assigned Type
-
-                        <ng-select [(ngModel)]="IsAssigned" [items]="assignedOptions"
-                            (ngModelChange)="checkSearchCriteria()" bindLabel="label" bindValue="value"
-                            [clearable]="false" [searchable]="false" class="custom-filter w-100">
-                            <ng-template ng-option-tmp let-item="item">
-                                <span
-                                    [ngStyle]="{'color': item.value === 'Assigned' ? '#28a745' :  item.value === 'Pending' ? '#dc3545' :  item.value === 'null' ? '#ffc107' : '#666'}">
-                                    ●
-                                </span>
-                                <span class="ms-1">{{ item.label }}</span>
-                            </ng-template>
-
-                            <ng-template ng-label-tmp let-item="item">
-                                <span class="fw-bold" style="color: #444;">{{ item.label }}</span>
-                            </ng-template>
-
-                        </ng-select>
-                        <!-- <ng-select [(ngModel)]="IsAssigned" [items]="assignedOptions"
-                            (ngModelChange)="checkSearchCriteria()" bindLabel="label" bindValue="value"
-                            placeholder="-- Select --" class="w-100"
-                            [disabled]="tmpsBookingData.length == 0">
-                            <ng-template ng-option-tmp let-item="item">
-                                <span *ngIf="item.value === ''">-- All Tests--</span>
-                                <span *ngIf="item.value === 'Assigned'">All Assigned</span>
-                                <span *ngIf="item.value === 'Pending'">Not Assigned </span>
-                            </ng-template>
-
-                            <ng-template ng-label-tmp let-item="item">
-                                <span *ngIf="item.value === ''">-- All Tests--</span>
-                                <span *ngIf="item.value === 'Assigned'">All Assigned</span>
-                                <span *ngIf="item.value === 'Pending'">Not Assigned </span>
-                            </ng-template>
-                        </ng-select> -->
-                    </div>
-
-
-
-                    <div class="row d-flex justify-content-center align-items-center mt-5">
-                        <div class="col-6 col-md-3 mt-2">
-                            <button (click)="applyAdvancedSearch()" class="btn btn-dark w-100"
-                                [disabled]="!hasAnySearchCriteria" [class.btn-disabled]="!hasAnySearchCriteria">
-                                Apply Filters
-                            </button>
-                        </div>
-
-                        <div class="col-6 col-md-3 mt-2">
-                            <button (click)="resetAdvancedSearch()" class="btn btn-dark w-100">
-                                Reset Filters
-                            </button>
-                        </div>
-                    </div>
-                </div>
-                <div class="row m-4 p-2 ">
-                    <span class="fs-3 themeClr" *ngIf="hasAnySearchCriteria || searchQuery">
-                        Search Result :- <span class="text-muted">Found {{ tmpsBookingData.length }}
-                            Records</span>
-                    </span>
-                </div>
-                <!-- Top Pagination and Controls -->
-                <div class="row d-flex justify-content-center align-items-center mb-3"
-                    *ngIf="tmpsBookingData.length > 0">
-                    <div class="col-md-4 text-end">
-                        <span class="text-dark fs-5 fw-bolder me-4"
-                            style="border:1px solid #ef7d00; padding: 8px 12px;">
-                            Records: {{ getTotalRecords() }}
-                        </span>
-                    </div>
-                    <div class="col-md-4 text-start">
-                        <span class="text-dark fs-5 fw-bolder me-4"
-                            style="border:1px solid #ef7d00; padding: 8px 12px;">Items per page:</span>
-                        <select class="form-select d-inline-block ms-2"
-                            style="width: auto; border:1px solid #ef7d00; padding: 8px 12px;"
-                            [value]="isAllSelected ? 'all' : itemsPerPage" (change)="onItemsPerPageChange($event)">
-                            <option *ngFor="let option of itemsPerPageOptions" [value]="option.value">
-                                {{ option.label }}
-                            </option>
-                        </select>
-                    </div>
-                    <div class="col-md-4 text-center">
-                        <div class="pagination">
-                            <a class="btn lpu-btn m-3" (click)="prevPage()" [class.disabled]="currentPage === 1"> Prev
-                                <!-- <i class="mdi mdi-chevron-left fs-4"></i> -->
-                            </a>
-                            <span class="fs-5 mt-4">{{ currentPage }} / {{ getTotalPages() }}</span>
-                            <a class="btn lpu-btn m-3" (click)="nextPage()"
-                                [class.disabled]="currentPage === getTotalPages()"> Next
-                                <!-- <i class="mdi mdi-chevron-right fs-4"></i> -->
-                            </a>
-                        </div>
-                    </div>
-
-                </div>
-
-                <ng-container *ngIf="tmpsBookingData.length > 0; else noRecords">
-                    <div class="table-responsive bg-dark-yellow mt-4 mb-4">
-                        <table id="BookingDetailsDataTable" #table class="table table-bordered table-striped">
-                            <thead>
-                                <tr>
-                                    <th class="form-label fw-bolder">Booking Id</th>
-                                    <th class="form-label fw-bolder">Instrument Name</th>
-                                    <th class="form-label fw-bolder">Sample Count</th>
-                                    <th class="form-label fw-bolder">Total Charges </th>
-                                    <th class="fw-bold fw-bolder">Request Sheet</th>
-                                    <th class="form-label fw-bolder">Candidate Id</th>
-                                    <th class="form-label fw-bolder">Candidate Name</th>
-                                    <th class="form-label fw-bolder">Organisation Name</th>
-                                    <th class="form-label fw-bolder">User Type</th>
-                                    <th class="form-label fw-bolder">Payment Status</th>
-                                    <th class="form-label fw-bolder">Payment Date</th>
-                                    <th class="form-label fw-bolder">Action </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <ng-container
-                                    *ngFor="let AllBookingTestsDataRow of getCurrentPageData(); let i = index">
-                                    <tr>
-                                        <td class="fw-bold ">{{AllBookingTestsDataRow.bookingId}}</td>
-                                        <td class="fw-bold ">{{AllBookingTestsDataRow.instrumentName}}</td>
-                                        <td class="fw-bold ">{{AllBookingTestsDataRow.noOfSamples}}</td>
-                                        <td class="fw-bold"> {{AllBookingTestsDataRow?.totalCharges &&
-                                            AllBookingTestsDataRow?.totalCharges!='null'
-                                            ? (AllBookingTestsDataRow?.totalCharges | currency:'INR':'symbol'): 'NA'}}
-                                        </td>
-                                        <ng-container *ngIf="AllBookingTestsDataRow.fileName; else NoFile">
-                                            <td>
-                                                <button class="btn-dark btn ms-3"
-                                                    (click)="downloadFile(AllBookingTestsDataRow.fileName)">
-                                                    <i class="bi bi-download"></i>
-                                                </button>
-                                            </td>
-                                        </ng-container>
-                                        <ng-template #NoFile>
-                                            <td class="ms-4">
-                                                <span class="badge text-bg-info ms-3 fs-5 "> N/A </span>
-                                            </td>
-                                        </ng-template>
-                                        <td class="fw-bold ">{{AllBookingTestsDataRow.userEmailId?.length>0 ?
-                                            AllBookingTestsDataRow.userEmailId : 'Internal User' }}</td>
-                                        <td class="fw-bold ">{{AllBookingTestsDataRow.candidateName?.length<1
-                                                ? 'Internal User' : AllBookingTestsDataRow.candidateName }}</td>
-                                        <td class="fw-bold ">{{AllBookingTestsDataRow.organisationName}}</td>
-                                        <td class="fw-bold ">{{AllBookingTestsDataRow.userRole}}</td>
-                                        <td>
-                                            <span class="badge"
-                                                [ngClass]="{'bg-success': AllBookingTestsDataRow?.paymentStatus == 'success', 'bg-danger': AllBookingTestsDataRow?.paymentStatus == 'failure', 'bg-warning text-dark': !AllBookingTestsDataRow?.paymentStatus || AllBookingTestsDataRow?.paymentStatus == 'null' }">
-                                                {{ AllBookingTestsDataRow?.paymentStatus == 'success' ? 'Paid' :
-                                                AllBookingTestsDataRow?.paymentStatus ==
-                                                'failure' ? 'Failed' : 'Pending' }}
-                                            </span>
-                                        </td>
-                                        <td class="fw-bold">
-                                            <span class="badge" [ngClass]="{
-                                              'bg-info': AllBookingTestsDataRow?.paymentDate && AllBookingTestsDataRow?.paymentDate !== 'null',
-                                              'bg-danger': !AllBookingTestsDataRow?.paymentDate || AllBookingTestsDataRow?.paymentDate === 'null'
-                                            }">
-                                                {{
-                                                AllBookingTestsDataRow?.paymentDate &&
-                                                AllBookingTestsDataRow?.paymentDate !== 'null'
-                                                ? AllBookingTestsDataRow?.paymentDate
-                                                : '-NA-'
-                                                }}
-                                            </span>
-                                        </td>
-
-                                        <td class="fw-bold"
-                                            *ngIf=" AllBookingTestsDataRow?.paymentStatus == 'success'; else NA"><button
-                                                class="btn btn-dark btn-sm"
-                                                (click)="openPaymentModal(AllBookingTestsDataRow)">
-                                                <i class="bi bi-cloud-upload"></i>
-
-                                            </button></td>
-                                        <ng-template #NA>
-                                            <td> <span class="badge bg-success">NA</span> </td>
-                                        </ng-template>
-                                    </tr>
-                                </ng-container>
-                            </tbody>
-                        </table>
-                        <div class="row" *ngIf="tmpsBookingData.length > 0">
-                            <div class="col-sm-3 pagination d-flex justify-content-center align-items-center mt-3">
-                                <a class="btn lpu-btn me-3" (click)="prevPage()" [class.disabled]="currentPage === 1">
-                                    Prev
-                                    <!-- <i class="mdi mdi-chevron-left fs-4"></i> -->
-                                </a>
-                                <span class="fs-5">{{ currentPage }} / {{ getTotalPages() }}</span>
-                                <a class="btn lpu-btn ms-3" (click)="nextPage()"
-                                    [class.disabled]="currentPage === getTotalPages()"> Next
-                                    <!-- <i class="mdi mdi-chevron-right fs-4"></i> -->
-                                </a>
-                            </div>
-                        </div>
-                    </div>
+                      </ng-container>
+                      <ng-template #NA>
+                        <span class="status-pill status-neutral">NA</span>
+                      </ng-template>
+                    </td>
+                  </tr>
                 </ng-container>
-                <ng-template #noRecords>
-                    <p class="fs-2 text-danger text-center ">No Grid Data Available.</p>
-                </ng-template>
-            </div>
-        </div>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Bottom Pagination -->
+          <div class="d-flex justify-content-end align-items-center mt-4" *ngIf="tmpsBookingData.length > 0">
+            <nav aria-label="Bottom pagination">
+              <ul class="pagination pagination-sm mb-0">
+                <li class="page-item" [class.disabled]="currentPage === 1">
+                  <a class="page-link" (click)="prevPage()" href="javascript:void(0)">
+                    <i class="bi bi-chevron-left"></i> Prev
+                  </a>
+                </li>
+                <li class="page-item disabled">
+                  <span class="page-link fw-semibold">
+                    <span class="text-brand">{{ currentPage }}</span> / {{ getTotalPages() }}
+                  </span>
+                </li>
+                <li class="page-item" [class.disabled]="currentPage === getTotalPages()">
+                  <a class="page-link" (click)="nextPage()" href="javascript:void(0)">
+                    Next <i class="bi bi-chevron-right"></i>
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          </div>
+        </ng-container>
+
+        <ng-template #noRecords>
+          <div class="empty-state-box text-center py-5">
+            <i class="bi bi-search empty-icon mb-2"></i>
+            <h5 class="fw-bold mb-1">No Grid Data Available</h5>
+            <p class="text-muted small mb-0">Try adjusting your filters or search query.</p>
+          </div>
+        </ng-template>
+      </div>
     </div>
-</div>
+  </div>
+</section>
+
 <ng-template #NoData>
-    <div class="text-center">
-        <h3 class="text-center fs-2 m-5 text-danger pt-5 "> No Record ! </h3>
-        <div class="row mt-4 mb-4">
-            <div class="col-sm-12 text-center">
-                <div class="mb-3 p-4">
-                    <Label class="form-label fs-4 text-danger ">No Booking Found.</Label>
-                </div>
-            </div>
-        </div>
+  <div class="container py-5">
+    <div class="dashboard-card shadow-lg mx-auto" style="max-width: 640px;">
+      <div class="card-accent-bar"></div>
+      <div class="card-inner text-center py-5">
+        <i class="bi bi-folder-x empty-icon mb-3"></i>
+        <h3 class="fw-bold mb-2">No Record!</h3>
+        <p class="text-danger fw-semibold mb-0">No Booking Found.</p>
+      </div>
     </div>
+  </div>
 </ng-template>
 
+<!-- Result Upload Modal -->
 <ng-template #viewDescModal2 let-modal>
-    <div class="modal-header">
-        <h5 class="modal-title" id="exampleModalLabel">Result Upload Screen </h5>
-        <button type="button" class="btn-close" (click)="modal.close('by: close icon')" aria-label="Close"></button>
-    </div>
-    <div class="modal-body">
-
-        <div class=" container-fluid ">
-            <div class="card">
-                <div class="card-body">
-                    <div class="row mb-4">
-                        <div class="col-sm">
-                            <table id="dataTableAllClosedRemarks" class="table">
-                                <thead>
-                                    <tr>
-                                        <th class=" fs-5 ">Booking Id </th>
-                                        <th class=" fs-5 ">Instrument Name </th>
-                                        <th class=" fs-5 ">Upload File </th>
-                                        <th class=" fs-5 ">Remarks (Any)</th>
-                                        <th class=" fs-5 ">Upload Action </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td class=" fs-5 p-4 " style="width: 20%;">{{BookingCase.bookingId}} </td>
-                                        <td class=" fs-5 p-4 " style="width: 20%;">{{BookingCase.instrumentName}} </td>
-                                        <td class=" fs-5 ">
-                                            <input class="" required type="file" id="File" name="File"
-                                                (change)="onFileSelected($event)" accept=".zip, .7z, .rar"
-                                                #fileInput="ngModel" ngModel />
-                                            <div class="col- mt-2"><span class="themeClr"> Allowed Documents format Zip
-                                                    and of Max size 5MB </span></div>
-
-                                        </td>
-                                        <td class=" fs-5 p-4 " style="width: 20%;">
-                                            <textarea required name="remarks" [(ngModel)]="Remarks" rows="5" cols="30"
-                                                class="col-12 p-2 form-control" id="remarks" #remarks="ngModel"
-                                                autocomplete="off">
-                                           </textarea>
-                                        </td>
-                                        <td><button type="submit" class="btn btn-primary me-2"
-                                                [disabled]="this.fileStatus==false "
-                                                (click)="VerifyData(BookingCase, Modal);"> <i class="bi bi-cloud-upload"></i></button></td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
+  <div class="modal-header modal-header-brand">
+    <h5 class="modal-title fw-bold" id="exampleModalLabel">
+      <i class="bi bi-cloud-upload me-2"></i>Result Upload Screen
+    </h5>
+    <button type="button" class="btn-close" (click)="modal.close('by: close icon')" aria-label="Close"></button>
+  </div>
+  <div class="modal-body p-4">
+    <div class="row g-3 mb-4">
+      <div class="col-md-6">
+        <div class="info-tile">
+          <span class="info-label">Booking Id</span>
+          <span class="info-value">{{ BookingCase.bookingId }}</span>
         </div>
+      </div>
+      <div class="col-md-6">
+        <div class="info-tile">
+          <span class="info-label">Instrument Name</span>
+          <span class="info-value">{{ BookingCase.instrumentName }}</span>
+        </div>
+      </div>
     </div>
+
+    <div class="mb-3">
+      <label for="File" class="form-label fw-semibold">Upload Result Archive (.zip, .7z, .rar)</label>
+      <input
+        class="form-control"
+        required
+        type="file"
+        id="File"
+        name="File"
+        (change)="onFileSelected($event)"
+        accept=".zip, .7z, .rar"
+        #fileInput="ngModel"
+        ngModel />
+      <div class="form-text text-brand fw-semibold mt-1">
+        Allowed formats: Zip / 7z / Rar (Max size: 5MB)
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <label for="remarks" class="form-label fw-semibold">Remarks (Any)</label>
+      <textarea
+        required
+        name="remarks"
+        [(ngModel)]="Remarks"
+        rows="4"
+        class="form-control"
+        id="remarks"
+        #remarks="ngModel"
+        placeholder="Enter remarks..."
+        autocomplete="off"></textarea>
+    </div>
+
+    <div class="text-end">
+      <button
+        type="submit"
+        class="btn btn-brand px-4"
+        [disabled]="this.fileStatus == false"
+        (click)="VerifyData(BookingCase, Modal);">
+        <i class="bi bi-cloud-upload me-2"></i> Upload Result
+      </button>
+    </div>
+  </div>
 </ng-template>

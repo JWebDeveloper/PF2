@@ -10,7 +10,7 @@ import { LpuCIFWebService } from 'src/app/_services/lpu-cifweb.service';
 @Component({
   selector: 'app-UserFeedbackForm',
   templateUrl: './UserFeedbackForm.component.html',
-  styleUrls: ['./UserFeedbackForm.component.css']
+  styleUrls: ['./UserFeedbackForm.component.scss']
 })
 export class UserFeedbackFormComponent implements OnInit {
   UserSessionData: any; UserRole: any; UserId: any; user_Email: any; supervisorName: any; departmentName: any; candidateName: any;

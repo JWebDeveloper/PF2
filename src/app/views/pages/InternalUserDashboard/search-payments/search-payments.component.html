@@ -1,338 +1,206 @@
 <app-cif-menu-bar></app-cif-menu-bar>
 
-
-<!-- <div *ngIf="loadingIndicator" class="fullscreen-loader">
-    <div class="loader-spinner"></div>
-    <div class="loader-text">Loading, please wait...</div>
-</div> -->
 <div *ngIf="loadingIndicator" class="fullscreen-loader d-none">
-    <div class="custom-spinner-overlay" *ngIf="loadingIndicator">
-        <div class="custom-spinner-content text-center">
-            <img src="assets/images/spinner.gif" alt="Loading..." />
-           <!-- <p>Loading...</p>-->
-        </div>
+  <div class="custom-spinner-overlay" *ngIf="loadingIndicator">
+    <div class="custom-spinner-content text-center">
+      <img src="assets/images/spinner.gif" alt="Loading..." />
     </div>
+  </div>
 </div>
-<div class=" container-fluid"  >
-    <div class="row" *ngIf="BookingStatusData.length > 0 ;else NoData">
-        <div class="col-12 stretch-card">
-            <div class="card-body">
-                <hr />
-                <div class="row d-flex justify-content-center align-items-center mb-4">
-                        <div class="col-12 mb-2 mb-md-0">
-                            <h4 class="fs-3 mb-0 text-start ">Paid Payment Page</h4>
-                        </div>
-                    </div>
-                    <hr/>
-                <div class="row mt-2 d-flex justify-content-center">
-                    <div class="col-sm-2 text-start">
-                        <div class="mb-3">
-                            <button (click)="exportToExcel()" class="btn btn-dark"
-                                [disabled]="tmpsBookingStatusData.length == 0">Export to Excel</button>
-                        </div>
-                    </div>
-                    <div class="col-sm-4 text-center">
-                        <div class="mb-1 text-start">
-                            <h3 class="text-primary">Paid Payment Records</h3>
-                        </div>
-                    </div>
-                    <div class="col-sm-3 text-start">
-                        <input [(ngModel)]="searchQuery" (keyup)="search()" id="search" type="text" class="form-control" style="width: 14rem;"
-                            placeholder="Search" aria-label="Search" />
-                    </div>
-                </div>
 
-                 
-                <ng-container *ngIf="tmpsBookingStatusData.length > 0; else noRecords">
-                    <div class="table-responsive mt-4 mb-4">
-                        <table id="BookinglDataTable" #table>
-                            <thead>
-                                <tr>
-                                    <th class="form-label">Booking Id</th>
-                                    <th class="form-label">Instrument Name</th>
-                                    <th class="form-label">Amount </th>
-                                    <!-- <th class="form-label">Number of Samples</th> -->
-                                    <th class="form-label">Request Date</th>
-                                    <th class="form-label">Status</th>
-                                    <th class="form-label">Print </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <ng-container *ngFor="let BookingStatusDataRow of getCurrentPageData(); let i = index">
-                                    <tr>
-                                        <td class="fw-bold "> {{BookingStatusDataRow.bookingId}}</td>
-                                        <td class="fw-bold "> {{BookingStatusDataRow.instrumentName}}</td>
-                                        <td class="fw-bold  "> {{ BookingStatusDataRow.amount | currency:'INR':'symbol' }} </td>
-                                        <!-- <td class="fw-bold "> {{BookingStatusDataRow.noOfSamples}}</td> -->
-                                        <td class="fw-bold ">{{ BookingStatusDataRow.requestDate }}</td>
-                                        <td class="fw-bold" [ngSwitch]="BookingStatusDataRow.paymentStatus">
-                                            <div *ngSwitchCase="'success'" class="fw-bold text-success p-2">
-                                              Paid
-                                              <span class="fw-bold text-dark">On</span>
-                                              {{ BookingStatusDataRow.paymentDate }}
-                                            </div>
-                                            <div *ngSwitchCase="'failure'" class="fw-bold text-danger p-2">
-                                              Failed
-                                            </div>
-                                            <div *ngSwitchCase="null" class="fw-bold text-dark p-3">
-                                              Pending
-                                            </div>
-                                          </td>
-                                        
-                                        <td>
-                                            <button class="btn btn-success btn-sm"
-                                                    (click)="paymentReceiptScreen(BookingStatusDataRow)"> Print Receipt</button>
-
-                                        </td>
-                                    </tr>
-                                </ng-container>
-                            </tbody>
-                           
-                        </table>
-                        <div class="pagination">
-                            <a class="" (click)="prevPage()" [class.disabled]="currentPage === 1"> <i
-                                    class="mdi mdi-chevron-left  fs-2"> </i>
-                            </a>
-                            <span class="text-danger p-2">{{ currentPage }} / {{ getTotalPages() }}</span>
-                            <a class="" (click)="nextPage()" [class.disabled]="currentPage === getTotalPages()"><i
-                                    class="mdi mdi-chevron-right  fs-2"> </i></a>
-                        </div>
-                    </div>
-                </ng-container>
-                <ng-template #noRecords>
-                    <p class="fs-2  text-center ">Try Search With Different Text.</p>
-                </ng-template>
-            </div>
+<section class="dashboard-page py-4">
+  <div class="container-fluid px-3 px-lg-4">
+    <div *ngIf="BookingStatusData.length > 0; else NoData">
+      <!-- Page Header -->
+      <div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+          <span class="page-pill page-pill-success mb-2">
+            <i class="bi bi-check-circle me-1"></i> Paid Payments
+          </span>
+          <h1 class="page-title mb-1">Paid Payment Records</h1>
+          <p class="page-subtitle mb-0">
+            Review completed payment transactions, dates, and print official payment receipts.
+          </p>
         </div>
+
+        <button (click)="exportToExcel()" class="btn btn-export" [disabled]="tmpsBookingStatusData.length == 0">
+          <i class="bi bi-file-earmark-excel me-2"></i> Export to Excel
+        </button>
+      </div>
+
+      <!-- Main Card -->
+      <div class="dashboard-card shadow-lg">
+        <div class="card-accent-bar"></div>
+
+        <div class="card-inner">
+          <!-- Toolbar -->
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div class="input-group search-group">
+              <span class="input-group-text search-addon">
+                <i class="bi bi-search"></i>
+              </span>
+              <input
+                [(ngModel)]="searchQuery"
+                (keyup)="search()"
+                id="search"
+                type="text"
+                class="form-control search-input"
+                placeholder="Search paid records..."
+                aria-label="Search" />
+            </div>
+
+            <div class="record-count-pill">
+              Total: <strong>{{ tmpsBookingStatusData.length }}</strong> record(s)
+            </div>
+          </div>
+
+          <ng-container *ngIf="tmpsBookingStatusData.length > 0; else noRecords">
+            <div class="table-responsive table-card">
+              <table id="BookinglDataTable" #table class="table align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Booking Id</th>
+                    <th>Instrument Name</th>
+                    <th>Amount</th>
+                    <th>Request Date</th>
+                    <th>Status</th>
+                    <th class="text-center">Print</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <ng-container *ngFor="let BookingStatusDataRow of getCurrentPageData(); let i = index">
+                    <tr>
+                      <td class="fw-semibold">{{ BookingStatusDataRow.bookingId }}</td>
+                      <td class="fw-semibold">{{ BookingStatusDataRow.instrumentName }}</td>
+                      <td class="fw-bold text-brand">{{ BookingStatusDataRow.amount | currency:'INR':'symbol' }}</td>
+                      <td>{{ BookingStatusDataRow.requestDate }}</td>
+                      <td [ngSwitch]="BookingStatusDataRow.paymentStatus">
+                        <span *ngSwitchCase="'success'" class="status-pill status-paid">
+                          <i class="bi bi-check-circle-fill me-1"></i> Paid On {{ BookingStatusDataRow.paymentDate }}
+                        </span>
+                        <span *ngSwitchCase="'failure'" class="status-pill status-failed">
+                          Failed
+                        </span>
+                        <span *ngSwitchCase="null" class="status-pill status-pending">
+                          Pending
+                        </span>
+                      </td>
+                      <td class="text-center">
+                        <button class="btn btn-sm btn-print-receipt" (click)="paymentReceiptScreen(BookingStatusDataRow)">
+                          <i class="bi bi-printer me-1"></i> Print Receipt
+                        </button>
+                      </td>
+                    </tr>
+                  </ng-container>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="d-flex justify-content-between align-items-center mt-4">
+              <div class="text-muted small fw-medium">
+                Showing page {{ currentPage }} of {{ getTotalPages() }}
+              </div>
+
+              <nav aria-label="Table pagination">
+                <ul class="pagination pagination-sm mb-0">
+                  <li class="page-item" [class.disabled]="currentPage === 1">
+                    <a class="page-link" (click)="prevPage()" href="javascript:void(0)">
+                      <i class="bi bi-chevron-left"></i>
+                    </a>
+                  </li>
+                  <li class="page-item disabled">
+                    <span class="page-link fw-semibold">
+                      <span class="text-brand">{{ currentPage }}</span> / {{ getTotalPages() }}
+                    </span>
+                  </li>
+                  <li class="page-item" [class.disabled]="currentPage === getTotalPages()">
+                    <a class="page-link" (click)="nextPage()" href="javascript:void(0)">
+                      <i class="bi bi-chevron-right"></i>
+                    </a>
+                  </li>
+                </ul>
+              </nav>
+            </div>
+          </ng-container>
+
+          <ng-template #noRecords>
+            <div class="empty-state-box text-center py-5">
+              <i class="bi bi-search empty-icon mb-2"></i>
+              <h5 class="fw-bold mb-1">No Matching Records</h5>
+              <p class="text-muted small mb-0">Try searching with different text.</p>
+            </div>
+          </ng-template>
+        </div>
+      </div>
     </div>
+
     <ng-template #NoData>
-            <div class="card card-warning text-center  p-2 mb-4 ">
-                <hr />
-                <div class="row  mb-4  ">
-                    <h3 class="text-center text-primary fs-2  mb-4 pb-4"> All Paid Payments Page </h3>
-                    <hr />
-                    <div class="  text-center py-5 BottomSpace">
-                        <p class="fs-4 text-danger ">No Details Found.</p>
-                    </div>
-            
-                </div>
-            </div>
-        <!-- <div class="text-center  p-2 mb-4 vh-100">
-            <div class="row mt-4 mb-4 rounded border border-primary">
-                <h3 class="text-center fs-2 pt-5 "> All Payments Records   ! </h3>
-                <div class="col-sm-12 text-center">
-                    <div class="mb-3 p-4">
-                        <h3 class="text-danger" style="color: #ef7d00 !important;">No Payment Record Found.</h3>
-                    </div>
-                </div>
-            </div>
-        </div> -->
+      <div class="container py-5">
+        <div class="dashboard-card shadow-lg mx-auto" style="max-width: 640px;">
+          <div class="card-accent-bar"></div>
+          <div class="card-inner text-center py-5">
+            <i class="bi bi-receipt empty-icon mb-3"></i>
+            <h3 class="fw-bold mb-2">All Paid Payments</h3>
+            <p class="text-danger fw-semibold mb-0">No Details Found.</p>
+          </div>
+        </div>
+      </div>
     </ng-template>
-</div>
+  </div>
+</section>
 
-<ng-template #viewDescModal2 let-modal >
-    <div class="modal-header">
-        <h5 class="modal-title" id="exampleModalLabel">Get Result Screen </h5>
-        <button type="button" class="btn-close" (click)="modal.close('by: close icon')" aria-label="Close"></button>
-    </div>
-    <div class="modal-body" #modalBody>  
-        <div class="col-md-12 grid-margin stretch-card" id="ReceiptData">
-            <div class="modal-body" >
-                <div class="container-fluid">
-                    <p class="text-center mb-5" style="font-size: 30px; border: 2px solid black;">Payment Receipt</p>
-                    
-                    <button class="btn btn-primary mb-3" (click)="printReceipt()">Print Receipt</button>
-                    <div class="row">
-                        <hr>
-                        <div class="col-6">
-                            <span class="">Name</span>
-                        </div>
-                        <div class="col-6">
-                            <span class="text-danger">{{PaymentReceipt.candidateName}}</span>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <hr>
-                        <div class="col-6">
-                            <span class="me-4">Booking Id</span>
-                        </div>
-                        <div class="col-6">
-                            {{PaymentReceipt.bookingId}}
-                        </div>
-                        <hr>
-                    </div>
-                    <div class="row">
-                        <div class="col-6">
-                            <span>Request Date</span>
-                        </div>
-                        <div class="col-6">
-                            {{PaymentReceipt.requestDate}}
-                        </div>
-                        <hr />
-                    </div>
-                    <div class="row">
-                        <div class="col-6">
-                            <span class="text-black">Instrument Name</span>
-                        </div>
-                        <div class="col-6">
-                            <p>{{PaymentReceipt.instrumentName}}</p>
-                        </div>
-                        <hr>
-                    </div>
-                    <!-- <div class="row">
-                        <div class="col-6">
-                            <p>Charges Per sample</p>
-                        </div>
-                        <div class="col-6">
-                            <p class="float-start">{{PaymentReceipt.amount}}</p>
-                        </div>
-                        <hr>
-                    </div> -->
-                    <!-- <div class="row text-black">
-                        <div class="col-6">
-                            <p>Sample Count</p>
-                        </div>
-                        <div class="col-6">
-                            <p class="float-start fw-bold">{{PaymentReceipt.noOfSamples}}</p>
-                        </div>
-                        <hr>
-                    </div> -->
-                    <div class="row text-black">
-                        <div class="col-6">
-                            <p>Payable Amount</p>
-                        </div>
-                        <div class="col-6">
-                            <p class="float-start fw-bold">Total: {{PaymentReceipt.amount}}</p>
-                        </div>
-                        <hr style="border: 2px solid black;">
-                    </div>
-                    <div class="row">
-                        <div class="col-6">
-                            <p>Payment Status</p>
-                        </div>
-                        <div class="col-6">
-                            <div class="fw-bold" [ngSwitch]="PaymentReceipt.paymentStatus">
-                                <div *ngSwitchCase="'success'" class="fw-bold text-success ">
-                                  Paid <span class="fw-bold text-dark">Payment Date</span>{{ PaymentReceipt.paymentDate }}
-                                </div>
-                                <div *ngSwitchCase="'failure'" class="fw-bold text-danger ">
-                                  Failed <span class="fw-bolder text-dark ms-4 me-3">Payment Date  </span> {{ PaymentReceipt.paymentDate }} 
-                                </div>
-                                <div *ngSwitchCase="null" class="fw-bold text-dark p-3">
-                                  Pending
-                                </div>
-                            </div>
-                            <!-- <p class="float-start text-danger fw-bold">{{PaymentReceipt.paymentStatus === null ? 'Failed' : '-'}}</p> -->
-                            
-                        </div>
-                        <hr style="border: 2px solid black;">
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</ng-template>
-<!-- 
+<!-- Payment Receipt Modal -->
 <ng-template #viewDescModal2 let-modal>
-    <div class="modal-header">
-        <h5 class="modal-title" id="exampleModalLabel">Get Result Screen </h5>
-        <button type="button" class="btn-close" (click)="modal.close('by: close icon')" aria-label="Close"></button>
-    </div>
-    <div class="modal-body">
-        <div class="col-md-12 grid-margin stretch-card">
-            <div class="modal-body">
+  <div class="modal-header modal-header-brand">
+    <h5 class="modal-title fw-bold" id="exampleModalLabel">
+      <i class="bi bi-receipt me-2"></i>Payment Receipt
+    </h5>
+    <button type="button" class="btn-close" (click)="modal.close('by: close icon')" aria-label="Close"></button>
+  </div>
+  <div class="modal-body p-4" #modalBody>
+    <div id="ReceiptData">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold mb-0">Payment Receipt</h4>
+        <button class="btn btn-brand btn-sm px-3" (click)="printReceipt()">
+          <i class="bi bi-printer me-1"></i> Print Receipt
+        </button>
+      </div>
 
-                <div class="container-fluid">
-                    <p class=" text-center mb-5" style="font-size: 30px; border: 2px 2px 2px 2px solid black;">Payment
-                        Receipt
-                    </p>
-
-                    <div class="row">
-                        <hr>
-                        <div class="col-xl-6">
-                            <span class="">Name</span>
-                        </div>
-                        <div class="col-xl-6">
-                            <span class="text-danger  ">{{PaymentReceipt.candidateName}} </span>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <hr>
-                        <div class="col-xl-6">
-                            <span class=" me-4">Booking Id</span>
-                        </div>
-                        <div class="col-xl-6">
-                            {{PaymentReceipt.bookingId}}
-                        </div>
-                        <hr>
-                    </div>
-                    <div class="row">
-                        <div class="col-xl-6">
-                            <span>Request Date</span>
-                        </div>
-                        <div class="col-xl-6">
-                            {{PaymentReceipt.requestDate }}
-                        </div>
-                        <hr />
-                    </div>
-                    <div class="row">
-                        <div class="col-xl-6">
-                            <span class="text-black">Instrument Name </span>
-                        </div>
-                        <div class="col-xl-6">
-                            <p>{{PaymentReceipt.instrumentName }} </p>
-                        </div>
-                        <hr>
-                    </div>
-                    <div class="row">
-                        <div class="col-xl-6">
-                            <p>Charges Per sample</p>
-                        </div>
-                        <div class="col-xl-6">
-                            <p class="float-start">{{PaymentReceipt.amount }}
-                            </p>
-                        </div>
-                        <hr>
-                    </div>
-
-                    <div class="row text-black">
-                        <div class="col-xl-6">
-                            <p>Sample Count </p>
-                        </div>
-                        <div class="col-xl-6">
-                            <p class="float-start fw-bold">{{PaymentReceipt.noOfSamples }}
-                            </p>
-                        </div>
-                        <hr>
-                    </div>
-                    <div class="row text-black">
-                        <div class="col-xl-6">
-                            <p>Payable Amount </p>
-                        </div>
-                        <div class="col-xl-6">
-                            <p class="float-start fw-bold">Total: {{PaymentReceipt.totalCharges }}
-                            </p>
-                        </div>
-                        <hr style="border: 2px solid black;">
-                    </div>
-                    <div class="row">
-                        <div class="col-xl-6">
-                            <p>Payment Status </p>
-                        </div>
-                        <div class="col-xl-6">
-                            <p class="float-start text-danger fw-bold ">{{PaymentReceipt.paymentStatus ===null ?
-                                'Failed':'-' }}
-                            </p>
-                            <span class="ms-4 text-end "> Payment Date: {{ PaymentReceipt.paymentDate>0 ?
-                                PaymentReceipt.paymentDate: 'NA' }}</span>
-                        </div>
-                        <hr style="border: 2px solid black;">
-                    </div>
-
-
-                </div>
-
-            </div>
+      <div class="receipt-card">
+        <div class="receipt-row">
+          <span class="receipt-label">Name</span>
+          <span class="receipt-val text-danger fw-bold">{{ PaymentReceipt.candidateName }}</span>
         </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Booking Id</span>
+          <span class="receipt-val fw-semibold">{{ PaymentReceipt.bookingId }}</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Request Date</span>
+          <span class="receipt-val">{{ PaymentReceipt.requestDate }}</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Instrument Name</span>
+          <span class="receipt-val">{{ PaymentReceipt.instrumentName }}</span>
+        </div>
+        <div class="receipt-row receipt-total">
+          <span class="receipt-label">Payable Amount</span>
+          <span class="receipt-val fw-bold text-brand fs-6">Total: {{ PaymentReceipt.amount }}</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Payment Status</span>
+          <span class="receipt-val" [ngSwitch]="PaymentReceipt.paymentStatus">
+            <span *ngSwitchCase="'success'" class="fw-bold text-success">
+              Paid ({{ PaymentReceipt.paymentDate }})
+            </span>
+            <span *ngSwitchCase="'failure'" class="fw-bold text-danger">
+              Failed ({{ PaymentReceipt.paymentDate }})
+            </span>
+            <span *ngSwitchCase="null" class="fw-bold text-dark">Pending</span>
+          </span>
+        </div>
+      </div>
     </div>
-</ng-template> -->
+  </div>
+</ng-template>

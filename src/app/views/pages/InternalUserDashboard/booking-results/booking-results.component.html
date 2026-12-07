@@ -1,181 +1,187 @@
 <app-cif-menu-bar></app-cif-menu-bar>
 
 <div *ngIf="loadingIndicator" class="fullscreen-loader d-none">
-    <div class="custom-spinner-overlay" *ngIf="loadingIndicator">
-        <div class="custom-spinner-content text-center">
-            <img src="assets/images/spinner.gif" alt="Loading..." />
-        </div>
+  <div class="custom-spinner-overlay" *ngIf="loadingIndicator">
+    <div class="custom-spinner-content text-center">
+      <img src="assets/images/spinner.gif" alt="Loading..." />
     </div>
+  </div>
 </div>
 
-<div class="container-fluid BottomSpace" *ngIf="BookingData.length > 0; else noDataTemplate">
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-body">
-                    <hr />
-                    <div class="row mt-2 mb-3 align-items-center">
-                        <div class="col-12 col-md-3 col-lg-2 text-center text-md-start mb-2 mb-md-0">
-                            <button (click)="exportToExcel()" class="btn btn-dark btn-sm"
-                                [disabled]="tmpsBookingData.length == 0">
-                                <i class="bi bi-file-earmark-excel me-1"></i>Export to Excel
-                            </button>
-                        </div>
-                        <div class="col-12 col-md-6 col-lg-6 text-center text-md-start mb-2 mb-md-0">
-                            <h3 class="mb-0 text-primary">Results Details</h3>
-                        </div>
-                        <div class="col-12 col-md-3 col-lg-4">
-                            <input [(ngModel)]="searchQuery" (keyup)="search()" id="search" type="text" 
-                                class="form-control" placeholder="Search" aria-label="Search" />
-                        </div>
-                    </div>
-                    <hr />
+<section class="dashboard-page py-4">
+  <div class="container-fluid px-3 px-lg-4" *ngIf="BookingData.length > 0; else noDataTemplate">
+    <!-- Page Header -->
+    <div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <span class="page-pill mb-2">
+          <i class="bi bi-file-earmark-bar-graph me-1"></i> Test Results
+        </span>
+        <h1 class="page-title mb-1">Results Details</h1>
+        <p class="page-subtitle mb-0">
+          View completed test bookings, download submitted sample sheets, and fetch your analysis results.
+        </p>
+      </div>
 
-                    <ng-container *ngIf="tmpsBookingData.length > 0; else noRecords">
-                        <div class="table-responsive mt-4 mb-4">
-                            <table id="BookinglDataTable" #table class="table table-hover table-striped">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th>Booking Id</th>
-                                        <th class="d-none d-md-table-cell">Instrument Name</th>
-                                        <th>Request Date</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <ng-container *ngFor="let BookingDataRow of getCurrentPageData(); let i = index">
-                                        <tr>
-                                            <td class="fw-bold">{{BookingDataRow.bookingId}}</td>
-                                            <td class="fw-bold d-none d-md-table-cell">{{BookingDataRow.instrumentName}}</td>
-                                            <td class="fw-bold">{{BookingDataRow.bookingRequestDate | date:'dd/MM/yyyy'}}</td>
-                                            <td class="fw-bold">
-                                                <button class="btn btn-dark btn-sm" (click)="openPaymentModal(BookingDataRow)">
-                                                    Fetch Result
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    </ng-container>
-                                </tbody>
-                            </table>
-                            
-                            <!-- Pagination -->
-                            <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 gap-3">
-                                <div class="d-flex align-items-center gap-2">
-                                    <label for="itemsPerPage" class="mb-0">Items per page:</label>
-                                    <select id="itemsPerPage" [value]="itemsPerPage" (change)="onItemsPerPageChange($event)" 
-                                        class="form-select form-select-sm" style="width: auto;">
-                                        <option [value]="2">Select</option>
-                                        <option *ngFor="let option of itemsPerPageOptions" [value]="option">{{option}}</option>
-                                    </select>
-                                </div>
-                                <nav aria-label="Table pagination">
-                                    <ul class="pagination pagination-sm mb-0">
-                                        <li class="page-item" [class.disabled]="currentPage === 1">
-                                            <a class="page-link" (click)="prevPage()" href="javascript:void(0)">
-                                                <i class="bi bi-chevron-left"></i>
-                                            </a>
-                                        </li>
-                                        <li class="page-item disabled">
-                                            <span class="page-link text-danger">
-                                                {{currentPage}} / {{getTotalPages()}}
-                                            </span>
-                                        </li>
-                                        <li class="page-item" [class.disabled]="currentPage === getTotalPages()">
-                                            <a class="page-link" (click)="nextPage()" href="javascript:void(0)">
-                                                <i class="bi bi-chevron-right"></i>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </nav>
-                            </div>
-                        </div>
-                    </ng-container>
-                    
-                    <ng-template #noRecords>
-                        <div class="text-center py-5">
-                            <p class="fs-2 text-muted">No Grid Data Available.</p>
-                        </div>
-                    </ng-template>
-                </div>
+      <button (click)="exportToExcel()" class="btn btn-export" [disabled]="tmpsBookingData.length == 0">
+        <i class="bi bi-file-earmark-excel me-2"></i> Export to Excel
+      </button>
+    </div>
+
+    <!-- Main Card -->
+    <div class="dashboard-card shadow-lg">
+      <div class="card-accent-bar"></div>
+
+      <div class="card-inner">
+        <!-- Toolbar -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+          <div class="input-group search-group">
+            <span class="input-group-text search-addon">
+              <i class="bi bi-search"></i>
+            </span>
+            <input
+              [(ngModel)]="searchQuery"
+              (keyup)="search()"
+              id="search"
+              type="text"
+              class="form-control search-input"
+              placeholder="Search by ID or instrument..."
+              aria-label="Search" />
+          </div>
+
+          <div class="record-count-pill">
+            Total: <strong>{{ tmpsBookingData.length }}</strong> result(s)
+          </div>
+        </div>
+
+        <ng-container *ngIf="tmpsBookingData.length > 0; else noRecords">
+          <div class="table-responsive table-card">
+            <table id="BookinglDataTable" #table class="table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Booking Id</th>
+                  <th class="d-none d-md-table-cell">Instrument Name</th>
+                  <th>Request Date</th>
+                  <th class="text-center">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <ng-container *ngFor="let BookingDataRow of getCurrentPageData(); let i = index">
+                  <tr>
+                    <td class="fw-semibold">{{ BookingDataRow.bookingId }}</td>
+                    <td class="fw-semibold d-none d-md-table-cell">{{ BookingDataRow.instrumentName }}</td>
+                    <td>{{ BookingDataRow.bookingRequestDate | date:'dd/MM/yyyy' }}</td>
+                    <td class="text-center">
+                      <button class="btn btn-brand btn-sm px-3" (click)="openPaymentModal(BookingDataRow)">
+                        <i class="bi bi-cloud-arrow-down me-1"></i> Fetch Result
+                      </button>
+                    </td>
+                  </tr>
+                </ng-container>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 gap-3">
+            <div class="d-flex align-items-center gap-2">
+              <label for="itemsPerPage" class="small fw-semibold text-secondary mb-0">Items per page:</label>
+              <select
+                id="itemsPerPage"
+                [value]="itemsPerPage"
+                (change)="onItemsPerPageChange($event)"
+                class="form-select form-select-sm"
+                style="width: auto;">
+                <option [value]="2">Select</option>
+                <option *ngFor="let option of itemsPerPageOptions" [value]="option">{{ option }}</option>
+              </select>
             </div>
-        </div>
+
+            <nav aria-label="Table pagination">
+              <ul class="pagination pagination-sm mb-0">
+                <li class="page-item" [class.disabled]="currentPage === 1">
+                  <a class="page-link" (click)="prevPage()" href="javascript:void(0)">
+                    <i class="bi bi-chevron-left"></i>
+                  </a>
+                </li>
+                <li class="page-item disabled">
+                  <span class="page-link fw-semibold">
+                    <span class="text-brand">{{ currentPage }}</span> / {{ getTotalPages() }}
+                  </span>
+                </li>
+                <li class="page-item" [class.disabled]="currentPage === getTotalPages()">
+                  <a class="page-link" (click)="nextPage()" href="javascript:void(0)">
+                    <i class="bi bi-chevron-right"></i>
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          </div>
+        </ng-container>
+
+        <ng-template #noRecords>
+          <div class="empty-state-box text-center py-5">
+            <i class="bi bi-search empty-icon mb-2"></i>
+            <h5 class="fw-bold mb-1">No Grid Data Available</h5>
+            <p class="text-muted small mb-0">Try searching with a different keyword.</p>
+          </div>
+        </ng-template>
+      </div>
     </div>
-</div>
+  </div>
+</section>
 
 <!-- No Data Template -->
 <ng-template #noDataTemplate>
-     <div class="card card-warning text-center  p-2 mb-4 ">
-            <hr />
-            <div class="row  mb-4  ">
-                <h3 class="text-center fs-2 text-primary mb-4 pb-4"> Booking Results Page </h3>
-                <hr />
-                <div class="text-center py-5 BottomSpace">
-                    <!-- <i class="mdi mdi-check-circle-outline fs-1 d-block mb-3"></i> -->
-                    <p class="fs-4 text-danger ">No Booking Found.</p>
-                </div>
-
-            </div>
-        </div>
-    <!-- <div class="container-fluid BottomSpace">
-        <div class="text-center p-4">
-            <div class="row justify-content-center mt-4 mb-4">
-                <div class="col-12 col-md-8 col-lg-6">
-                    <div class="card border-primary">
-                        <div class="card-body text-center py-5">
-                            <h3 class="text-primary mb-3">Booking Results Page!</h3>
-                            <h4 class="text-danger">No Record Found.</h4>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div> -->
+  <div class="container py-5">
+    <div class="dashboard-card shadow-lg mx-auto" style="max-width: 640px;">
+      <div class="card-accent-bar"></div>
+      <div class="card-inner text-center py-5">
+        <i class="bi bi-folder-x empty-icon mb-3"></i>
+        <h3 class="fw-bold mb-2">Booking Results Page</h3>
+        <p class="text-danger fw-semibold mb-0">No Booking Found.</p>
+      </div>
+    </div>
+  </div>
 </ng-template>
 
 <!-- Result Modal -->
 <ng-template #viewDescModal2 let-modal>
-    <div class="modal-header">
-        <h5 class="modal-title" id="exampleModalLabel">Get Result Screen</h5>
-        <button type="button" class="btn-close" (click)="modal.close('by: close icon')" aria-label="Close"></button>
+  <div class="modal-header modal-header-brand">
+    <h5 class="modal-title fw-bold" id="exampleModalLabel">
+      <i class="bi bi-clipboard2-check me-2"></i>Get Result Screen
+    </h5>
+    <button type="button" class="btn-close" (click)="modal.close('by: close icon')" aria-label="Close"></button>
+  </div>
+  <div class="modal-body p-4">
+    <div class="table-responsive table-card">
+      <table id="dataTableTestsResults" class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Booking Id</th>
+            <th>Instrument Name</th>
+            <th>Excel File</th>
+            <th>Remarks</th>
+            <th>Results File</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="fw-semibold">{{ BookingCase?.bookingId }}</td>
+            <td>{{ BookingCase?.instrumentName }}</td>
+            <td>
+              <button type="submit" class="btn btn-sm btn-outline-portal" (click)="ExcelSheetDownload(this.ResultData);">
+                <i class="bi bi-file-earmark-excel me-1"></i> Download Sheet
+              </button>
+            </td>
+            <td class="remarks-cell">{{ BookingCase?.remarks }}</td>
+            <td>
+              <button type="submit" class="btn btn-brand btn-sm px-3" (click)="VerifyData(this.ResultData);">
+                <i class="bi bi-download me-1"></i> Download Result
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-    <div class="modal-body">
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-body">
-                    <div class="row mb-4">
-                        <div class="col-sm">
-                            <table id="dataTableTestsResults" class="table">
-                                <thead>
-                                    <tr>
-                                        <th>Booking Id</th>
-                                        <th>Instrument Name</th>
-                                        <th>Excel File</th>
-                                        <th>Remarks</th>
-                                        <th>Results File</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td class="p-4">{{BookingCase?.bookingId}}</td>
-                                        <td class="p-4">{{BookingCase?.instrumentName}}</td>
-                                        <td>
-                                            <button type="submit" class="btn btn-dark me-2" (click)="ExcelSheetDownload(this.ResultData);">
-                                                Download Sheet
-                                            </button>
-                                        </td>
-                                        <td class="p-4">{{BookingCase?.remarks}}</td>
-                                        <td>
-                                            <button type="submit" class="btn btn-dark me-2" (click)="VerifyData(this.ResultData);">
-                                                Download Result
-                                            </button>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+  </div>
 </ng-template>

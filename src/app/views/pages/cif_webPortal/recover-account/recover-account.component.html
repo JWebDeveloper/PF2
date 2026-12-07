@@ -1,95 +1,546 @@
-<div class="container-fluid  p-0 mt-3">
-  <div class="row">
-    <div class="col-md-12 grid-margin stretch-card">
-      <div class="card-body">
-        <h1 class="mb-4 text-center">Central Instrumentation Facility </h1>
-        <br />
-        <h2 class="mb-2 text-center"> Account Recovery </h2>
-      </div>
-    </div>
-  </div>
-</div>
-<div class="wizard-container vh-100 ">
-  <div class="container-fluid cif-login">
+<section class="auth-section py-4 py-md-5">
+  <div class="container">
+    <div class="row align-items-stretch justify-content-center g-4">
+      <!-- Left Showcase Column -->
+      <div class="col-lg-6 d-none d-lg-flex">
+        <div class="auth-showcase showcase-panel w-100 h-100 d-flex flex-column justify-content-between">
+          <div class="showcase-top">
 
-    <div class="row ">
-      <div class="col-md-12 grid-margin stretch-card">
-        <div class="card-body">
-          <!-- Step 1: Email Form -->
-          <div *ngIf="currentStep === 1" class="container">
-            <h3> Provide Your Email</h3>
-            <form [formGroup]="emailFormGroup">
-              <!-- <label for="email">Email</label> -->
-              <input type="email" id="email" formControlName="email" required [autocomplete]="false"
-                autocomplete="false" />
-              <div *ngIf="emailFormGroup.get('email')?.touched && emailFormGroup.get('email')?.invalid">
-                <small *ngIf="emailFormGroup.get('email')?.hasError('required')">Email is required.</small>
-                <small *ngIf="emailFormGroup.get('email')?.hasError('email')">Enter a valid email.</small>
-              </div>
-              <button class="col-sm-2 mt-4" (click)="checkEmail()" [disabled]="emailFormGroup.invalid">Next</button>
-            </form>
+            <h1 class="showcase-title mb-2">
+              Central Instrumentation <span class="text-brand">Facility</span>
+            </h1>
+            <p class="showcase-subtitle mb-0">
+              Access world-class analytical &amp; characterization instruments, track sample bookings, and manage
+              payments seamlessly.
+            </p>
           </div>
 
-          <!-- Step 2: ID Proof Verification -->
-          <div *ngIf="currentStep === 2" class="container">
-            <h2 class="col-md-12 fs-2 "> Verify {{ idProofType }} Number</h2>
-            <form [formGroup]="idProofFormGroup">
-              <input type="password" id="idProofNumber" formControlName="idProofNumber" required />
-              <div
-                *ngIf="idProofFormGroup.get('idProofNumber')?.touched && idProofFormGroup.get('idProofNumber')?.invalid">
-                <small>ID Proof Number is required.</small>
-              </div>
-              <div class="row d-flex justify-content-between mt-4 mb-2 ">
-                <button class="col-2 me-4 " type="button" (click)="previousStep()">Back</button>
-                <button class="col-2 me-4 " (click)="verifyIdProof()"
-                  [disabled]="idProofFormGroup.invalid">Next</button>
-              </div>
-              <p *ngIf="errorMessage" class="error text-danger fs-5 p-4 fw-bolder">{{ errorMessage }}</p>
-            </form>
+          <div class="showcase-img-wrap mx-auto my-4">
+            <img src="https://www.lpu.in/lpu-assets/images/cif/login-left.png" alt="CIF Portal Illustration"
+              class="img-fluid" />
           </div>
 
-          <!-- Step 3: Reset Password -->
-          <div *ngIf="currentStep === 3" class="container">
-            <h2> Reset Your Password</h2>
-            <form [formGroup]="resetPasswordFormGroup">
-              <label for="password">New Password</label>
-              <input type="password" id="password" formControlName="password" required />
-              <label for="confirmPassword">Confirm Password</label>
-              <input type="password" id="confirmPassword" formControlName="confirmPassword" required />
-              <div
-                *ngIf="resetPasswordFormGroup.get('password')?.invalid && resetPasswordFormGroup.get('password')?.touched">
-                <small>Password must be at least 8 characters long.</small>
-              </div>
-              <div
-                *ngIf="resetPasswordFormGroup.get('confirmPassword')?.touched && resetPasswordFormGroup.get('confirmPassword')?.invalid">
-                <small>Confirm Password is required.</small>
-              </div>
-              <div class="row d-flex justify-content-between mt-4 mb-2 ">
-                <button class="col-2 me-4 " type="button" (click)="previousStep()">Back</button>
-                <button class="col-4 LpuLogin" (click)="resetPassword()"
-                  [disabled]="resetPasswordFormGroup.invalid">Reset
-                  Password</button>
-              </div>
-            </form>
+          <div class="showcase-bottom">
+            <div class="showcase-quick-links d-flex align-items-center justify-content-between flex-wrap gap-2 pt-3">
+              <a routerLink="/LpuLogin" class="quick-link">
+                <i class="bi bi-building me-1"></i> Internal Login
+              </a>
+              <a routerLink="/recoverAccount" class="quick-link">
+                <i class="bi bi-key me-1"></i> Recover Account
+              </a>
+            </div>
           </div>
         </div>
-        <!-- Error Message -->
-
-      </div>
-    </div>
-    <div class="container border-0">
-      <div class="d-flex justify-content-between"> <a routerLink="/LpuLogin"
-          class="link-btn justify-content-start">Internal User Login</a>
-        <a routerLink="/Login" class="link-btn justify-content-end" style="color: #ef7d00 !important;">Login Page</a>
-      </div>
-      <div class="mt-3 mb-4">
-        Don’t have an account? <a class="reg-link" routerLink="/Register"><strong>Register</strong></a>
-      </div>
-      <div class="mt-3 mb-4">
-        By Login you agree with <a href="">terms and conditions</a> and <a href="">privacy policy</a>
       </div>
 
+      <!-- Right Login Card Column -->
+      <div class="col-md-10 col-lg-6 d-flex">
+        <div class="auth-card shadow-lg w-100 h-100 d-flex flex-column">
+          <div class="card-accent-bar"></div>
+
+          <div class="card-inner flex-grow-1 d-flex flex-column justify-content-between">
+            <div>
+              <!-- Header -->
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-4 border-bottom">
+                <div>
+
+                  <div class="card-inner">
+
+                    <div class="card-header-block text-center mb-4">
+                      <div class="brand-badge mx-auto mb-3">
+                        <i class="bi bi-key-fill"></i>
+                      </div>
+                      <h1 class="title mb-2">Account Recovery</h1>
+                      <p class="subtitle mb-0">Central Instrumentation Facility &bull; Reset Your Password</p>
+                    </div>
+
+
+                    <div class="progress-steps mb-4">
+                      <div class="step" [class.active]="currentStep === 1" [class.completed]="currentStep > 1">
+                        <div class="step-number">
+                          <i *ngIf="currentStep > 1" class="bi bi-check-lg"></i>
+                          <span *ngIf="currentStep <= 1">1</span>
+                        </div>
+                        <div class="step-label">Email</div>
+                      </div>
+
+                      <div class="step-connector" [class.completed]="currentStep > 1"></div>
+
+                      <div class="step" [class.active]="currentStep === 2" [class.completed]="currentStep > 2">
+                        <div class="step-number">
+                          <i *ngIf="currentStep > 2" class="bi bi-check-lg"></i>
+                          <span *ngIf="currentStep <= 2">2</span>
+                        </div>
+                        <div class="step-label">Verify ID</div>
+                      </div>
+
+                      <div class="step-connector" [class.completed]="currentStep > 2"></div>
+
+                      <div class="step" [class.active]="currentStep === 3">
+                        <div class="step-number">3</div>
+                        <div class="step-label">New Password</div>
+                      </div>
+                    </div>
+
+
+                    <div *ngIf="errorMessage" class="status-alert status-alert-danger mb-4" role="alert">
+                      <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
+                        <span>{{ errorMessage }}</span>
+                      </div>
+                      <button type="button" class="btn-close-alert" (click)="errorMessage = ''" aria-label="Close">
+                        <i class="bi bi-x-lg"></i>
+                      </button>
+                    </div>
+
+
+                    <div *ngIf="currentStep === 1" class="form-section fade-in">
+                      <div class="section-header mb-3">
+                        <span class="step-pill">Step 1 of 3</span>
+                        <h3 class="section-title mb-0">Provide Your Email</h3>
+                      </div>
+                      <p class="section-desc mb-3">
+                        Enter the email address associated with your CIF account to verify your identity.
+                      </p>
+
+                      <form [formGroup]="emailFormGroup" novalidate>
+                        <div class="form-group mb-4">
+                          <label for="email" class="form-label fw-semibold">
+                            Registered Email Address <span class="text-danger">*</span>
+                          </label>
+                          <div class="input-icon-wrapper">
+                            <i class="bi bi-envelope input-leading-icon"></i>
+                            <input type="email" id="email" formControlName="email" required autocomplete="off"
+                              placeholder="name@example.com" class="form-control custom-input"
+                              [ngClass]="{'is-invalid': emailFormGroup.get('email')?.touched && emailFormGroup.get('email')?.invalid}" />
+                          </div>
+                          <div *ngIf="emailFormGroup.get('email')?.touched && emailFormGroup.get('email')?.invalid"
+                            class="invalid-feedback d-block mt-1">
+                            <span *ngIf="emailFormGroup.get('email')?.hasError('required')">Email is required.</span>
+                            <span *ngIf="emailFormGroup.get('email')?.hasError('email')">Enter a valid email
+                              address.</span>
+                          </div>
+                        </div>
+
+                        <button type="button" class="btn btn-brand w-100" (click)="checkEmail()"
+                          [disabled]="emailFormGroup.invalid">
+                          Next <i class="bi bi-arrow-right ms-2"></i>
+                        </button>
+                      </form>
+                    </div>
+
+
+                    <div *ngIf="currentStep === 2" class="form-section fade-in">
+                      <div class="section-header mb-3">
+                        <span class="step-pill">Step 2 of 3</span>
+                        <h3 class="section-title mb-0">Verify {{ idProofType }} Number</h3>
+                      </div>
+                      <p class="section-desc mb-3">
+                        Please enter your registered <strong>{{ idProofType || 'ID Proof' }}</strong> number to
+                        continue.
+                      </p>
+
+                      <form [formGroup]="idProofFormGroup" novalidate>
+                        <div class="form-group mb-4">
+                          <label for="idProofNumber" class="form-label fw-semibold">
+                            {{ idProofType || 'ID Proof' }} Number <span class="text-danger">*</span>
+                          </label>
+                          <div class="input-icon-wrapper">
+                            <i class="bi bi-person-vcard input-leading-icon"></i>
+                            <input [type]="showIdProof ? 'text' : 'password'" id="idProofNumber"
+                              formControlName="idProofNumber" required placeholder="Enter your ID proof number"
+                              class="form-control custom-input has-trailing-btn"
+                              [ngClass]="{'is-invalid': idProofFormGroup.get('idProofNumber')?.touched && idProofFormGroup.get('idProofNumber')?.invalid}" />
+                            <button type="button" class="btn-toggle-eye" (click)="showIdProof = !showIdProof"
+                              [attr.aria-label]="showIdProof ? 'Hide ID proof number' : 'Show ID proof number'">
+                              <i class="bi" [ngClass]="showIdProof ? 'bi-eye-slash' : 'bi-eye'"></i>
+                            </button>
+                          </div>
+                          <div
+                            *ngIf="idProofFormGroup.get('idProofNumber')?.touched && idProofFormGroup.get('idProofNumber')?.invalid"
+                            class="invalid-feedback d-block mt-1">
+                            ID Proof Number is required.
+                          </div>
+                        </div>
+
+                        <div class="d-flex gap-3">
+                          <button type="button" class="btn btn-back flex-shrink-0" (click)="previousStep()">
+                            <i class="bi bi-arrow-left me-1"></i> Back
+                          </button>
+                          <button type="button" class="btn btn-brand flex-grow-1" (click)="verifyIdProof()"
+                            [disabled]="idProofFormGroup.invalid">
+                            Verify &amp; Continue <i class="bi bi-arrow-right ms-2"></i>
+                          </button>
+                        </div>
+                      </form>
+                    </div>
+
+                    <div *ngIf="currentStep === 3" class="form-section fade-in">
+                      <div class="section-header mb-3">
+                        <span class="step-pill step-pill-success">Step 3 of 3</span>
+                        <h3 class="section-title mb-0">Reset Your Password</h3>
+                      </div>
+                      <p class="section-desc mb-3">
+                        Choose a strong new password with at least 8 characters.
+                      </p>
+
+                      <form [formGroup]="resetPasswordFormGroup" novalidate>
+                        <div class="form-group mb-3">
+                          <label for="password" class="form-label fw-semibold">
+                            New Password <span class="text-danger">*</span>
+                          </label>
+                          <div class="input-icon-wrapper">
+                            <i class="bi bi-lock input-leading-icon"></i>
+                            <input [type]="showPassword ? 'text' : 'password'" id="password" formControlName="password"
+                              required placeholder="Enter at least 8 characters"
+                              class="form-control custom-input has-trailing-btn"
+                              [ngClass]="{'is-invalid': resetPasswordFormGroup.get('password')?.invalid && resetPasswordFormGroup.get('password')?.touched}" />
+                            <button type="button" class="btn-toggle-eye" (click)="showPassword = !showPassword"
+                              [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+                              <i class="bi" [ngClass]="showPassword ? 'bi-eye-slash' : 'bi-eye'"></i>
+                            </button>
+                          </div>
+                          <div
+                            *ngIf="resetPasswordFormGroup.get('password')?.invalid && resetPasswordFormGroup.get('password')?.touched"
+                            class="invalid-feedback d-block mt-1">
+                            Password must be at least 8 characters long.
+                          </div>
+                          <div class="password-rule-hint mt-2"
+                            [class.rule-met]="(resetPasswordFormGroup.get('password')?.value?.length || 0) >= 8">
+                            <i class="bi"
+                              [ngClass]="(resetPasswordFormGroup.get('password')?.value?.length || 0) >= 8 ? 'bi-check-circle-fill' : 'bi-circle'"></i>
+                            <span>At least 8 characters long</span>
+                          </div>
+                        </div>
+
+                        <div class="form-group mb-4">
+                          <label for="confirmPassword" class="form-label fw-semibold">
+                            Confirm Password <span class="text-danger">*</span>
+                          </label>
+                          <div class="input-icon-wrapper">
+                            <i class="bi bi-shield-lock input-leading-icon"></i>
+                            <input [type]="showConfirmPassword ? 'text' : 'password'" id="confirmPassword"
+                              formControlName="confirmPassword" required placeholder="Re-enter your new password"
+                              class="form-control custom-input has-trailing-btn"
+                              [ngClass]="{'is-invalid': resetPasswordFormGroup.get('confirmPassword')?.touched && resetPasswordFormGroup.get('confirmPassword')?.invalid}" />
+                            <button type="button" class="btn-toggle-eye"
+                              (click)="showConfirmPassword = !showConfirmPassword"
+                              [attr.aria-label]="showConfirmPassword ? 'Hide password' : 'Show password'">
+                              <i class="bi" [ngClass]="showConfirmPassword ? 'bi-eye-slash' : 'bi-eye'"></i>
+                            </button>
+                          </div>
+                          <div
+                            *ngIf="resetPasswordFormGroup.get('confirmPassword')?.touched && resetPasswordFormGroup.get('confirmPassword')?.invalid"
+                            class="invalid-feedback d-block mt-1">
+                            Confirm Password is required (minimum 8 characters).
+                          </div>
+                        </div>
+
+                        <div class="d-flex gap-3">
+                          <button type="button" class="btn btn-back flex-shrink-0" (click)="previousStep()">
+                            <i class="bi bi-arrow-left me-1"></i> Back
+                          </button>
+                          <button type="button" class="btn btn-brand flex-grow-1 LpuLogin" (click)="resetPassword()"
+                            [disabled]="resetPasswordFormGroup.invalid">
+                            <i class="bi bi-check2-circle me-2"></i> Reset Password
+                          </button>
+                        </div>
+                      </form>
+                    </div>
+
+                    <div class="card-footer-links mt-4 pt-3">
+                      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                        <a routerLink="/LpuLogin" class="footer-link">
+                          <i class="bi bi-person-badge me-1"></i> Internal User Login
+                        </a>
+                        <a routerLink="/Login" class="footer-link footer-link-brand">
+                          Login Page <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                      </div>
+
+                      <div class="text-center small text-muted mb-2">
+                        Don’t have an account?
+                        <a class="footer-link-brand fw-bold text-decoration-none ms-1"
+                          routerLink="/Register">Register</a>
+                      </div>
+
+                      <div class="text-center policy-note">
+                        By logging in, you agree with our
+                        <a routerLink="/CifTermsConditions" class="text-dark text-decoration-underline">Terms &amp;
+                          Conditions</a>
+                        and
+                        <a routerLink="/CifTermsConditions" class="text-dark text-decoration-underline">Privacy
+                          Policy</a>.
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
+</section>
+<!-- <section class="recovery-section d-flex align-items-center py-4 py-md-5">
+  <div class="container">
+    <div class="recovery-card shadow-lg">
 
-</div>
+      <div class="card-accent-bar"></div>
+
+      <div class="card-inner">
+
+        <div class="card-header-block text-center mb-4">
+          <div class="brand-badge mx-auto mb-3">
+            <i class="bi bi-key-fill"></i>
+          </div>
+          <h1 class="title mb-2">Account Recovery</h1>
+          <p class="subtitle mb-0">Central Instrumentation Facility &bull; Reset Your Password</p>
+        </div>
+
+
+        <div class="progress-steps mb-4">
+          <div class="step" [class.active]="currentStep === 1" [class.completed]="currentStep > 1">
+            <div class="step-number">
+              <i *ngIf="currentStep > 1" class="bi bi-check-lg"></i>
+              <span *ngIf="currentStep <= 1">1</span>
+            </div>
+            <div class="step-label">Email</div>
+          </div>
+
+          <div class="step-connector" [class.completed]="currentStep > 1"></div>
+
+          <div class="step" [class.active]="currentStep === 2" [class.completed]="currentStep > 2">
+            <div class="step-number">
+              <i *ngIf="currentStep > 2" class="bi bi-check-lg"></i>
+              <span *ngIf="currentStep <= 2">2</span>
+            </div>
+            <div class="step-label">Verify ID</div>
+          </div>
+
+          <div class="step-connector" [class.completed]="currentStep > 2"></div>
+
+          <div class="step" [class.active]="currentStep === 3">
+            <div class="step-number">3</div>
+            <div class="step-label">New Password</div>
+          </div>
+        </div>
+
+
+        <div *ngIf="errorMessage" class="status-alert status-alert-danger mb-4" role="alert">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
+            <span>{{ errorMessage }}</span>
+          </div>
+          <button type="button" class="btn-close-alert" (click)="errorMessage = ''" aria-label="Close">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+
+
+        <div *ngIf="currentStep === 1" class="form-section fade-in">
+          <div class="section-header mb-3">
+            <span class="step-pill">Step 1 of 3</span>
+            <h3 class="section-title mb-0">Provide Your Email</h3>
+          </div>
+          <p class="section-desc mb-3">
+            Enter the email address associated with your CIF account to verify your identity.
+          </p>
+
+          <form [formGroup]="emailFormGroup" novalidate>
+            <div class="form-group mb-4">
+              <label for="email" class="form-label fw-semibold">
+                Registered Email Address <span class="text-danger">*</span>
+              </label>
+              <div class="input-icon-wrapper">
+                <i class="bi bi-envelope input-leading-icon"></i>
+                <input
+                  type="email"
+                  id="email"
+                  formControlName="email"
+                  required
+                  autocomplete="off"
+                  placeholder="name@example.com"
+                  class="form-control custom-input"
+                  [ngClass]="{'is-invalid': emailFormGroup.get('email')?.touched && emailFormGroup.get('email')?.invalid}" />
+              </div>
+              <div *ngIf="emailFormGroup.get('email')?.touched && emailFormGroup.get('email')?.invalid" class="invalid-feedback d-block mt-1">
+                <span *ngIf="emailFormGroup.get('email')?.hasError('required')">Email is required.</span>
+                <span *ngIf="emailFormGroup.get('email')?.hasError('email')">Enter a valid email address.</span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="btn btn-brand w-100"
+              (click)="checkEmail()"
+              [disabled]="emailFormGroup.invalid">
+              Next <i class="bi bi-arrow-right ms-2"></i>
+            </button>
+          </form>
+        </div>
+
+
+        <div *ngIf="currentStep === 2" class="form-section fade-in">
+          <div class="section-header mb-3">
+            <span class="step-pill">Step 2 of 3</span>
+            <h3 class="section-title mb-0">Verify {{ idProofType }} Number</h3>
+          </div>
+          <p class="section-desc mb-3">
+            Please enter your registered <strong>{{ idProofType || 'ID Proof' }}</strong> number to continue.
+          </p>
+
+          <form [formGroup]="idProofFormGroup" novalidate>
+            <div class="form-group mb-4">
+              <label for="idProofNumber" class="form-label fw-semibold">
+                {{ idProofType || 'ID Proof' }} Number <span class="text-danger">*</span>
+              </label>
+              <div class="input-icon-wrapper">
+                <i class="bi bi-person-vcard input-leading-icon"></i>
+                <input
+                  [type]="showIdProof ? 'text' : 'password'"
+                  id="idProofNumber"
+                  formControlName="idProofNumber"
+                  required
+                  placeholder="Enter your ID proof number"
+                  class="form-control custom-input has-trailing-btn"
+                  [ngClass]="{'is-invalid': idProofFormGroup.get('idProofNumber')?.touched && idProofFormGroup.get('idProofNumber')?.invalid}" />
+                <button
+                  type="button"
+                  class="btn-toggle-eye"
+                  (click)="showIdProof = !showIdProof"
+                  [attr.aria-label]="showIdProof ? 'Hide ID proof number' : 'Show ID proof number'">
+                  <i class="bi" [ngClass]="showIdProof ? 'bi-eye-slash' : 'bi-eye'"></i>
+                </button>
+              </div>
+              <div *ngIf="idProofFormGroup.get('idProofNumber')?.touched && idProofFormGroup.get('idProofNumber')?.invalid" class="invalid-feedback d-block mt-1">
+                ID Proof Number is required.
+              </div>
+            </div>
+
+            <div class="d-flex gap-3">
+              <button type="button" class="btn btn-back flex-shrink-0" (click)="previousStep()">
+                <i class="bi bi-arrow-left me-1"></i> Back
+              </button>
+              <button
+                type="button"
+                class="btn btn-brand flex-grow-1"
+                (click)="verifyIdProof()"
+                [disabled]="idProofFormGroup.invalid">
+                Verify &amp; Continue <i class="bi bi-arrow-right ms-2"></i>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div *ngIf="currentStep === 3" class="form-section fade-in">
+          <div class="section-header mb-3">
+            <span class="step-pill step-pill-success">Step 3 of 3</span>
+            <h3 class="section-title mb-0">Reset Your Password</h3>
+          </div>
+          <p class="section-desc mb-3">
+            Choose a strong new password with at least 8 characters.
+          </p>
+
+          <form [formGroup]="resetPasswordFormGroup" novalidate>
+            <div class="form-group mb-3">
+              <label for="password" class="form-label fw-semibold">
+                New Password <span class="text-danger">*</span>
+              </label>
+              <div class="input-icon-wrapper">
+                <i class="bi bi-lock input-leading-icon"></i>
+                <input
+                  [type]="showPassword ? 'text' : 'password'"
+                  id="password"
+                  formControlName="password"
+                  required
+                  placeholder="Enter at least 8 characters"
+                  class="form-control custom-input has-trailing-btn"
+                  [ngClass]="{'is-invalid': resetPasswordFormGroup.get('password')?.invalid && resetPasswordFormGroup.get('password')?.touched}" />
+                <button
+                  type="button"
+                  class="btn-toggle-eye"
+                  (click)="showPassword = !showPassword"
+                  [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+                  <i class="bi" [ngClass]="showPassword ? 'bi-eye-slash' : 'bi-eye'"></i>
+                </button>
+              </div>
+              <div *ngIf="resetPasswordFormGroup.get('password')?.invalid && resetPasswordFormGroup.get('password')?.touched" class="invalid-feedback d-block mt-1">
+                Password must be at least 8 characters long.
+              </div>
+              <div class="password-rule-hint mt-2" [class.rule-met]="(resetPasswordFormGroup.get('password')?.value?.length || 0) >= 8">
+                <i class="bi" [ngClass]="(resetPasswordFormGroup.get('password')?.value?.length || 0) >= 8 ? 'bi-check-circle-fill' : 'bi-circle'"></i>
+                <span>At least 8 characters long</span>
+              </div>
+            </div>
+
+            <div class="form-group mb-4">
+              <label for="confirmPassword" class="form-label fw-semibold">
+                Confirm Password <span class="text-danger">*</span>
+              </label>
+              <div class="input-icon-wrapper">
+                <i class="bi bi-shield-lock input-leading-icon"></i>
+                <input
+                  [type]="showConfirmPassword ? 'text' : 'password'"
+                  id="confirmPassword"
+                  formControlName="confirmPassword"
+                  required
+                  placeholder="Re-enter your new password"
+                  class="form-control custom-input has-trailing-btn"
+                  [ngClass]="{'is-invalid': resetPasswordFormGroup.get('confirmPassword')?.touched && resetPasswordFormGroup.get('confirmPassword')?.invalid}" />
+                <button
+                  type="button"
+                  class="btn-toggle-eye"
+                  (click)="showConfirmPassword = !showConfirmPassword"
+                  [attr.aria-label]="showConfirmPassword ? 'Hide password' : 'Show password'">
+                  <i class="bi" [ngClass]="showConfirmPassword ? 'bi-eye-slash' : 'bi-eye'"></i>
+                </button>
+              </div>
+              <div *ngIf="resetPasswordFormGroup.get('confirmPassword')?.touched && resetPasswordFormGroup.get('confirmPassword')?.invalid" class="invalid-feedback d-block mt-1">
+                Confirm Password is required (minimum 8 characters).
+              </div>
+            </div>
+
+            <div class="d-flex gap-3">
+              <button type="button" class="btn btn-back flex-shrink-0" (click)="previousStep()">
+                <i class="bi bi-arrow-left me-1"></i> Back
+              </button>
+              <button
+                type="button"
+                class="btn btn-brand flex-grow-1 LpuLogin"
+                (click)="resetPassword()"
+                [disabled]="resetPasswordFormGroup.invalid">
+                <i class="bi bi-check2-circle me-2"></i> Reset Password
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card-footer-links mt-4 pt-3">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <a routerLink="/LpuLogin" class="footer-link">
+              <i class="bi bi-person-badge me-1"></i> Internal User Login
+            </a>
+            <a routerLink="/Login" class="footer-link footer-link-brand">
+              Login Page <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+          </div>
+
+          <div class="text-center small text-muted mb-2">
+            Don’t have an account?
+            <a class="footer-link-brand fw-bold text-decoration-none ms-1" routerLink="/Register">Register</a>
+          </div>
+
+          <div class="text-center policy-note">
+            By logging in, you agree with our
+            <a routerLink="/CifTermsConditions" class="text-dark text-decoration-underline">Terms &amp; Conditions</a>
+            and
+            <a routerLink="/CifTermsConditions" class="text-dark text-decoration-underline">Privacy Policy</a>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section> -->

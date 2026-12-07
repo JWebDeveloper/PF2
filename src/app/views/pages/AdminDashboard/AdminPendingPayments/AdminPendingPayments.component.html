@@ -1,348 +1,331 @@
 <app-AdminDashboard></app-AdminDashboard>
- 
-<div *ngIf="loadingIndicator" class="fullscreen-loader d-none">
-    <div class="custom-spinner-overlay" *ngIf="loadingIndicator">
-        <div class="custom-spinner-content text-center">
-            <img src="assets/images/spinner.gif" alt="Loading..." />
-           <!-- <p>Loading...</p>-->
-        </div>
+
+<div *ngIf="loadingIndicator" class="fullscreen-loader">
+  <div class="custom-spinner-overlay">
+    <div class="custom-spinner-content text-center">
+      <img src="assets/images/spinner.gif" alt="Loading..." />
     </div>
+  </div>
 </div>
-<div class="row" *ngIf="AllPaymentData.length > 0 ;else NoData">
-    <div class="col-12 stretch-card">
-        <div class="card">
-            <hr />
-            <div class="row d-flex justify-content-center">
-                <h2 class="fs-1 text-center">User Payments Details </h2>
+
+<section class="dashboard-page py-4" *ngIf="!loadingIndicator">
+  <div class="container-fluid px-3 px-lg-4" *ngIf="AllPaymentData.length > 0; else NoData">
+    <!-- Page Header -->
+    <div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <span class="page-pill mb-2">
+          <i class="bi bi-wallet2 me-1"></i> Admin Portal
+        </span>
+        <h1 class="page-title mb-1">User Payments Details</h1>
+        <p class="page-subtitle mb-0">
+          Filter and track paid, failed, and pending payments across all CIF bookings.
+        </p>
+      </div>
+
+      <button (click)="exportToExcel()" class="btn btn-export" [disabled]="tmpsAllPaymentData.length === 0">
+        <i class="bi bi-file-earmark-excel me-2"></i> Export to Excel
+      </button>
+    </div>
+
+    <!-- Main Card -->
+    <div class="dashboard-card shadow-lg">
+      <div class="card-accent-bar"></div>
+
+      <div class="card-inner">
+        <!-- Toolbar -->
+        <div class="row g-3 align-items-center mb-4">
+          <div class="col-12 col-md-4">
+            <div class="input-group search-group">
+              <span class="input-group-text search-addon">
+                <i class="bi bi-search"></i>
+              </span>
+              <input
+                [(ngModel)]="searchQuery"
+                (keyup)="search()"
+                id="search"
+                type="text"
+                class="form-control search-input"
+                placeholder="Search payments..."
+                aria-label="Search"
+                [disabled]="tmpsAllPaymentData.length === 0" />
             </div>
-            <hr />
-            <div class="card-body">
+          </div>
 
-                <div class="row d-flex justify-content-center">
-                    <div class="col-sm-4 text-center">
-                        <button (click)="exportToExcel()" class="btn btn-dark "
-                            [disabled]="tmpsAllPaymentData.length === 0">Export to Excel</button>
-                    </div>
+          <div class="col-12 col-md-4">
+            <select
+              [(ngModel)]="selectedStatus"
+              (change)="filterData()"
+              class="form-select custom-filter-select"
+              aria-label="Filter by payment status">
+              <option *ngFor="let item of statusOptions" [value]="item.value">
+                {{
+                  item.value === ''
+                    ? '-- All Payments --'
+                    : item.value === 'success'
+                    ? 'Paid Payments'
+                    : item.value === 'failure'
+                    ? 'Failed Payments'
+                    : 'Pending Payments'
+                }}
+              </option>
+            </select>
+          </div>
 
-                    <div class="col-sm-4">  
-                        <ng-select [(ngModel)]="selectedStatus" (change)="filterData()" [items]="statusOptions" bindLabel="label"
-                            bindValue="value" [clearable]="false" [searchable]="false" class="custom-filter w-100">
-                            <ng-template ng-option-tmp let-item="item">
-                                <span
-                                    [ngStyle]="{'color': item.value === 'success' ? '#28a745' :  item.value === 'failure' ? '#dc3545' :  item.value === 'null' ? '#ffc107' : '#666'}">
-                                    ●
-                                </span>
-                                <span *ngIf="item.value === ''">-- All Payments --</span>
-                                <span *ngIf="item.value === 'success'">Paid Payments</span>
-                                <span *ngIf="item.value === 'failure'">Failed Payments</span>
-                                <span *ngIf="item.value === 'null'">Pending Payments</span>
-                            </ng-template>
-                        
-                            <ng-template ng-label-tmp let-item="item">
-                                <span *ngIf="item.value === ''">-- All Payments --</span>
-                                <span *ngIf="item.value === 'success'">Paid Payments</span>
-                                <span *ngIf="item.value === 'failure'">Failed Payments</span>
-                                <span *ngIf="item.value === 'null'">Pending Payments</span>
-                            </ng-template>
-                        
-                        </ng-select>
-                        <!-- <ng-select [(ngModel)]="selectedStatus" (change)="filterData()" [items]="statusOptions"
-                            bindLabel="label" bindValue="value" placeholder="-- Select Payments --" class="w-100"
-                            [disabled]="tmpsAllPaymentData.length === 0">
-                            <ng-template ng-option-tmp let-item="item">
-                                <span *ngIf="item.value === ''">-- All Payments --</span>
-                                <span *ngIf="item.value === 'success'">Paid Payments</span>
-                                <span *ngIf="item.value === 'failure'">Failed Payments</span>
-                                <span *ngIf="item.value === 'null'">Pending Payments</span>
-                            </ng-template>
+          <div class="col-12 col-md-4 d-flex justify-content-md-end">
+            <div class="record-count-pill">
+              Records: <strong>{{ getTotalRecords() }}</strong>
+            </div>
+          </div>
+        </div>
 
-                            <ng-template ng-label-tmp let-item="item">
-                                <span *ngIf="item.value === ''">-- All Payments --</span>
-                                <span *ngIf="item.value === 'success'">Paid Payments</span>
-                                <span *ngIf="item.value === 'failure'">Failed Payments</span>
-                                <span *ngIf="item.value === 'null'">Pending Payments</span>
-                            </ng-template>
-                        </ng-select> -->
+        <!-- Top Pagination & Page Size -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3"
+          *ngIf="tmpsAllPaymentData.length > 0">
+          <div class="d-flex align-items-center gap-2">
+            <span class="small fw-semibold text-secondary">Items per page:</span>
+            <select
+              class="form-select form-select-sm"
+              style="width: auto;"
+              [value]="isAllSelected ? 'all' : itemsPerPage"
+              (change)="onItemsPerPageChange($event)">
+              <option *ngFor="let option of itemsPerPageOptions" [value]="option.value">
+                {{ option.label }}
+              </option>
+            </select>
+          </div>
 
+          <nav aria-label="Top pagination">
+            <ul class="pagination pagination-sm mb-0">
+              <li class="page-item" [class.disabled]="currentPage === 1">
+                <a class="page-link" (click)="prevPage()" href="javascript:void(0)">
+                  <i class="bi bi-chevron-left"></i> Prev
+                </a>
+              </li>
+              <li class="page-item disabled">
+                <span class="page-link fw-semibold">
+                  <span class="text-brand">{{ currentPage }}</span> / {{ getTotalPages() }}
+                </span>
+              </li>
+              <li class="page-item" [class.disabled]="currentPage === getTotalPages()">
+                <a class="page-link" (click)="nextPage()" href="javascript:void(0)">
+                  Next <i class="bi bi-chevron-right"></i>
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
 
-                    </div>
-
-                    <div class="col-sm-4 mb-4 ">
-                        <input [(ngModel)]="searchQuery" (keyup)="search()" id="search" type="text"
-                            class="form-control " placeholder="Search" aria-label="Search"
-                            aria-describedby="basic-addon1" [disabled]="tmpsAllPaymentData.length === 0" />
-                    </div>
-                    <hr />
-                </div>
-                <hr />
-                <!-- Top Pagination and Controls -->
-                <div class="row d-flex justify-content-center align-items-center mb-3" *ngIf="tmpsAllPaymentData.length > 0">
-                    <div class="col-md-4 text-end">
-                        <span class="text-dark fs-5 fw-bolder" style="border:1px solid #ef7d00; padding: 8px 12px;">
-                            Records: {{ getTotalRecords() }}
-                        </span>
-                    </div>
-                    
-                    <div class="col-md-4 ">
-                        <span class="text-dark me-2 fs-5 fw-bolder" style="border:1px solid #ef7d00; padding: 8px 12px;">Items per page:</span>
-                        <select class="ms-4 form-select d-inline-block" style="width: auto; " 
-                            [value]="isAllSelected ? 'all' : itemsPerPage"
-                            (change)="onItemsPerPageChange($event)">
-                            <option *ngFor="let option of itemsPerPageOptions" [value]="option.value">
-                                {{ option.label }}
-                            </option>
-                        </select>
-                    </div>
-                    <div class="col-md-4 text-center">
-                        <div class="pagination">
-                            <a (click)="prevPage()" class="btn lpu-btn" [class.disabled]="currentPage === 1"> Prev
-                                <!-- <i class="mdi mdi-chevron-left  fs-4"> </i>  -->
-                                </a>
-                            <span class="p-2">{{ currentPage }} / {{ getTotalPages() }}</span>
-                            <a class="btn lpu-btn" (click)="nextPage()"
-                                [class.disabled]="currentPage === getTotalPages()"> Next 
-                                <!-- <i class="mdi mdi-chevron-right  fs-4"> </i> -->
-                            </a>
-                        </div>
-                    </div>
-                </div>
-                <ng-container *ngIf="tmpsAllPaymentData.length > 0; else noRecords">
-                    <div class="table-responsive mt-4 mb-4">
-                        <table id="AdminPendingPayments" #table c>
-                            <thead>
-                                <tr class="bg-primary">
-                                    <th class="text-dark">Booking #</th>
-                                    <th class="text-dark">Instrument Name</th>
-                                    <th class="text-dark">Candidate Name</th>
-                                    <th class="text-dark">OrganisationName</th>
-                                    <th class="text-dark">User Type </th>
-                                    <th class="text-dark">User EmailId</th>
-                                    <th class="text-dark">No of Samples</th>
-                                    <th class="text-dark">Request Date</th>
-                                    <th class="text-dark">Amount</th>
-                                    <th class="text-dark">Payment Status</th>
-                                    <!-- <th class="text-dark">Receipt </th> -->
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <ng-container *ngFor="let AllPaymentDataRow of getCurrentPageData(); let i = index">
-                                    <tr>
-                                        <td class="fw-bold ">{{AllPaymentDataRow.bookingId}}</td>
-                                        <td class="fw-bold ">{{AllPaymentDataRow.instrumentName}}</td>
-                                        <td class="fw-bold ">{{AllPaymentDataRow.candidateName}} </td>
-                                        <td class="fw-bold ">{{AllPaymentDataRow.organisationName}} </td>
-                                        <td class="fw-bold ">{{AllPaymentDataRow.userRole}} </td>
-                                        <td class="fw-bold ">{{AllPaymentDataRow.userEmailId}} </td>
-                                        <td class="fw-bold "> {{AllPaymentDataRow.noOfSamples}}</td>
-                                        <td class="fw-bold ">{{ AllPaymentDataRow.requestDate }}</td>
-                                        <td class="fw-bold"> {{AllPaymentDataRow?.amount &&
-                                            AllPaymentDataRow.amount!='null'
-                                            ? (AllPaymentDataRow.amount | currency:'INR':'symbol'): 'NA'}}</td>
-
-                                        <td>
-                                            <span class="badge" [ngClass]="{
-                                                                                            'bg-success': AllPaymentDataRow?.paymentStatus === 'success',
-                                                                                            'bg-danger': AllPaymentDataRow?.paymentStatus === 'failure',
-                                                                                            'bg-warning text-dark': !AllPaymentDataRow?.paymentStatus || AllPaymentDataRow?.paymentStatus === 'null'
-                                                                                          }">
-                                                {{
-                                                AllPaymentDataRow?.paymentStatus === 'success' ? 'Done' :
-                                                AllPaymentDataRow?.paymentStatus === 'failure' ? 'Failed' :
-                                                'Pending'
-                                                }}
-                                            </span>
-                                        </td>
-
-                                        <!-- <td>
-                                            <button class="btn btn-success btn-sm"
-                                                (click)="paymentReceiptScreen(AllPaymentDataRow)"> Receipt</button>
-
-                                        </td> -->
-
-                                    </tr>
-                                </ng-container>
-                            </tbody>
-                        </table>
-                        <div class="pagination mt-3" *ngIf="tmpsAllPaymentData.length > 0">
-                            <a (click)="prevPage()" class="btn lpu-btn" [class.disabled]="currentPage === 1"> Prev
-                                <!-- <i class="mdi mdi-chevron-left  fs-4"> </i>  -->
-                            </a>
-                            <span class=" p-2">{{ currentPage }} / {{ getTotalPages() }}</span>
-                            <a class="btn lpu-btn" (click)="nextPage()"
-                                [class.disabled]="currentPage === getTotalPages()"> Next
-                                <!-- <i class="mdi mdi-chevron-right  fs-4"> </i> -->
-                            </a>
-                        </div>
-
-                    </div>
+        <!-- Data Table -->
+        <ng-container *ngIf="tmpsAllPaymentData.length > 0; else noRecords">
+          <div class="table-responsive table-card">
+            <table id="AdminPendingPayments" #table class="table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Booking #</th>
+                  <th>Instrument Name</th>
+                  <th>Candidate Name</th>
+                  <th>Organisation</th>
+                  <th>User Type</th>
+                  <th>User EmailId</th>
+                  <th>Samples</th>
+                  <th>Request Date</th>
+                  <th>Amount</th>
+                  <th>Payment Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <ng-container *ngFor="let AllPaymentDataRow of getCurrentPageData(); let i = index">
+                  <tr>
+                    <td class="fw-semibold">{{ AllPaymentDataRow.bookingId }}</td>
+                    <td class="fw-semibold">{{ AllPaymentDataRow.instrumentName }}</td>
+                    <td>{{ AllPaymentDataRow.candidateName }}</td>
+                    <td>{{ AllPaymentDataRow.organisationName }}</td>
+                    <td>{{ AllPaymentDataRow.userRole }}</td>
+                    <td>{{ AllPaymentDataRow.userEmailId }}</td>
+                    <td>
+                      <span class="count-pill">{{ AllPaymentDataRow.noOfSamples }}</span>
+                    </td>
+                    <td>{{ AllPaymentDataRow.requestDate }}</td>
+                    <td class="fw-bold text-brand">
+                      {{
+                        AllPaymentDataRow?.amount && AllPaymentDataRow.amount != 'null'
+                          ? (AllPaymentDataRow.amount | currency:'INR':'symbol')
+                          : 'NA'
+                      }}
+                    </td>
+                    <td>
+                      <span
+                        class="status-pill"
+                        [ngClass]="{
+                          'status-paid': AllPaymentDataRow?.paymentStatus === 'success',
+                          'status-failed': AllPaymentDataRow?.paymentStatus === 'failure',
+                          'status-pending': !AllPaymentDataRow?.paymentStatus || AllPaymentDataRow?.paymentStatus === 'null'
+                        }">
+                        {{
+                          AllPaymentDataRow?.paymentStatus === 'success'
+                            ? 'Done'
+                            : AllPaymentDataRow?.paymentStatus === 'failure'
+                            ? 'Failed'
+                            : 'Pending'
+                        }}
+                      </span>
+                    </td>
+                  </tr>
                 </ng-container>
-                <ng-template #noRecords>
-                    <p class="fs-2  text-center ">No Data Available.</p>
-                </ng-template>
-            </div>
-        </div>
-    </div>
+              </tbody>
+            </table>
+          </div>
 
-</div>
+          <!-- Bottom Pagination -->
+          <div class="d-flex justify-content-end align-items-center mt-4" *ngIf="tmpsAllPaymentData.length > 0">
+            <nav aria-label="Bottom pagination">
+              <ul class="pagination pagination-sm mb-0">
+                <li class="page-item" [class.disabled]="currentPage === 1">
+                  <a class="page-link" (click)="prevPage()" href="javascript:void(0)">
+                    <i class="bi bi-chevron-left"></i> Prev
+                  </a>
+                </li>
+                <li class="page-item disabled">
+                  <span class="page-link fw-semibold">
+                    <span class="text-brand">{{ currentPage }}</span> / {{ getTotalPages() }}
+                  </span>
+                </li>
+                <li class="page-item" [class.disabled]="currentPage === getTotalPages()">
+                  <a class="page-link" (click)="nextPage()" href="javascript:void(0)">
+                    Next <i class="bi bi-chevron-right"></i>
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          </div>
+        </ng-container>
+
+        <ng-template #noRecords>
+          <div class="empty-state-box text-center py-5">
+            <i class="bi bi-search empty-icon mb-2"></i>
+            <h5 class="fw-bold mb-1">No Data Available</h5>
+            <p class="text-muted small mb-0">Try adjusting your status filter or search query.</p>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+</section>
+
 <ng-template #NoData>
-    <div class="text-center">
-        <h3 class="text-center fs-2 m-5 pt-5 "> No Record ! </h3>
-        <div class="row mt-4 mb-4">
-            <div class="col-sm-12 text-center">
-                <div class="mb-3 p-4">
-                    <Label class="form-label fs-4">No Booking Found.</Label>
-                </div>
-            </div>
-        </div>
+  <div class="container py-5">
+    <div class="dashboard-card shadow-lg mx-auto" style="max-width: 640px;">
+      <div class="card-accent-bar"></div>
+      <div class="card-inner text-center py-5">
+        <i class="bi bi-wallet2 empty-icon mb-3"></i>
+        <h3 class="fw-bold mb-2">No Record!</h3>
+        <p class="text-danger fw-semibold mb-0">No Booking Found.</p>
+      </div>
     </div>
+  </div>
 </ng-template>
 
-
-
-
-
+<!-- Payment Receipt Modal -->
 <ng-template #viewDescModal2 let-modal>
-    <div class="modal-header">
-        <h5 class="modal-title" id="exampleModalLabel">Get Result Screen </h5>
-        <button type="button" class="btn-close" (click)="modal.close('by: close icon')" aria-label="Close"></button>
-    </div>
-    <div class="modal-body" #modalBody>
-        <div class="col-md-12 grid-margin stretch-card" id="ReceiptData">
-            <div class="modal-body">
-                <div class="container-fluid">
-                    <p class="text-center mb-5" style="font-size: 30px; border: 2px solid black;">Payment Receipt</p>
+  <div class="modal-header modal-header-brand">
+    <h5 class="modal-title fw-bold" id="exampleModalLabel">
+      <i class="bi bi-receipt me-2"></i>Payment Receipt
+    </h5>
+    <button type="button" class="btn-close" (click)="modal.close('by: close icon')" aria-label="Close"></button>
+  </div>
+  <div class="modal-body p-4" #modalBody>
+    <div id="ReceiptData">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold mb-0">Payment Receipt</h4>
+        <button class="btn btn-brand btn-sm px-3" (click)="printReceipt()">
+          <i class="bi bi-printer me-1"></i> Print Receipt
+        </button>
+      </div>
 
-                    <button class="btn btn-primary mb-3" (click)="printReceipt()">Print Receipt</button>
-                    <div class="row">
-                        <hr>
-                        <div class="col-6">
-                            <span class="">Name</span>
-                        </div>
-                        <div class="col-6">
-                            <span class="text-danger">{{PaymentReceipt.candidateName}}</span>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <hr>
-                        <div class="col-6">
-                            <span class="me-4">Booking Id</span>
-                        </div>
-                        <div class="col-6">
-                            {{PaymentReceipt.bookingId}}
-                        </div>
-                        <hr>
-                    </div>
-                    <div class="row">
-                        <div class="col-6">
-                            <span>Request Date</span>
-                        </div>
-                        <div class="col-6">
-                            {{PaymentReceipt.requestDate}}
-                        </div>
-                        <hr />
-                    </div>
-                    <div class="row">
-                        <div class="col-6">
-                            <span class="text-black">Instrument Name</span>
-                        </div>
-                        <div class="col-6">
-                            <p>{{PaymentReceipt.instrumentName}}</p>
-                        </div>
-                        <hr>
-                    </div>
-
-                    <div class="row text-black">
-                        <div class="col-6">
-                            <p>Payable Amount</p>
-                        </div>
-                        <div class="col-6">
-                            <p class="float-start fw-bold">Total: {{PaymentReceipt.amount | currency:'INR':'symbol'}}
-                            </p>
-                        </div>
-                        <hr style="border: 2px solid black;">
-                    </div>
-                    <div class="row">
-                        <div class="col-6">
-                            <p>Payment Status</p>
-                        </div>
-                        <div class="col-6">
-                            <div class="fw-bold" [ngSwitch]="PaymentReceipt.paymentStatus">
-                                <div *ngSwitchCase="'success'" class="fw-bold text-success ">
-                                    Paid <span class="fw-bold text-dark">Payment Date</span>{{
-                                    PaymentReceipt.paymentDate }}
-                                </div>
-                                <div *ngSwitchCase="'failure'" class="fw-bold text-danger ">
-                                    Failed <span class="fw-bolder text-dark  me-3">Payment Date </span> {{
-                                    PaymentReceipt.paymentDate }}
-                                </div>
-                                <div *ngSwitchCase="null" class="fw-bold text-dark ">
-                                    Pending
-                                </div>
-                            </div>
-
-                        </div>
-                        <hr style="border: 2px solid black;">
-                    </div>
-                </div>
-            </div>
+      <div class="receipt-card">
+        <div class="receipt-row">
+          <span class="receipt-label">Name</span>
+          <span class="receipt-val text-danger fw-bold">{{ PaymentReceipt.candidateName }}</span>
         </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Booking Id</span>
+          <span class="receipt-val fw-semibold">{{ PaymentReceipt.bookingId }}</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Request Date</span>
+          <span class="receipt-val">{{ PaymentReceipt.requestDate }}</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Instrument Name</span>
+          <span class="receipt-val">{{ PaymentReceipt.instrumentName }}</span>
+        </div>
+        <div class="receipt-row receipt-total">
+          <span class="receipt-label">Payable Amount</span>
+          <span class="receipt-val fw-bold text-brand fs-6">
+            Total: {{ PaymentReceipt.amount | currency:'INR':'symbol' }}
+          </span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Payment Status</span>
+          <span class="receipt-val" [ngSwitch]="PaymentReceipt.paymentStatus">
+            <span *ngSwitchCase="'success'" class="fw-bold text-success">
+              Paid ({{ PaymentReceipt.paymentDate }})
+            </span>
+            <span *ngSwitchCase="'failure'" class="fw-bold text-danger">
+              Failed ({{ PaymentReceipt.paymentDate }})
+            </span>
+            <span *ngSwitchCase="null" class="fw-bold text-dark">Pending</span>
+          </span>
+        </div>
+      </div>
     </div>
+  </div>
 </ng-template>
 
-
+<!-- Additional Payment Modal -->
 <ng-template #PendingPaymentModal let-modal>
-    <form [formGroup]="paymentForm" (ngSubmit)="onUpdatePayment()">
-        <div class="modal-header">
-            <h5 class="modal-title">Additional Payment Screen</h5>
-            <button type="button" class="btn-close" (click)="modal.close('by: close icon')" aria-label="Close"></button>
+  <form [formGroup]="paymentForm" (ngSubmit)="onUpdatePayment()">
+    <div class="modal-header modal-header-brand">
+      <h5 class="modal-title fw-bold">
+        <i class="bi bi-cash-coin me-2"></i>Additional Payment Screen
+      </h5>
+      <button type="button" class="btn-close" (click)="modal.close('by: close icon')" aria-label="Close"></button>
+    </div>
+
+    <div class="modal-body p-4">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Booking ID</label>
+          <input class="form-control bg-light" [value]="CurrentbookingId" readonly />
         </div>
-
-        <div class="modal-body">
-            <div class="container-fluid">
-                <p class="text-center mb-4 border border-dark p-2 fs-4 fw-bold">Additional Payment</p>
-
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold">Booking ID</label>
-                        <input class="form-control" [value]="CurrentbookingId" readonly />
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold">Instrument Name</label>
-                        <input class="form-control" [value]="CurrentinstrumentName" readonly />
-                    </div>
-                </div>
-
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold">Candidate Name</label>
-                        <input class="form-control" [value]="CurrentcandidateName" readonly />
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold">Request Date</label>
-                        <input class="form-control" [value]="CurrentrequestDate" readonly />
-                    </div>
-                </div>
-
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold">Amount (₹)</label>
-                        <input type="number" class="form-control" formControlName="amount" placeholder="Enter amount"
-                            required />
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold">Remarks</label>
-                        <input type="text" class="form-control" formControlName="remarks" placeholder="Enter remarks"
-                            required />
-                    </div>
-                </div>
-            </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Instrument Name</label>
+          <input class="form-control bg-light" [value]="CurrentinstrumentName" readonly />
         </div>
-
-        <div class="modal-footer">
-            <button type="submit" class="btn btn-primary" [disabled]="paymentForm.invalid">
-                Update Payment
-            </button>
-            <button type="button" class="btn btn-secondary" (click)="modal.close()">Close</button>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Candidate Name</label>
+          <input class="form-control bg-light" [value]="CurrentcandidateName" readonly />
         </div>
-    </form>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Request Date</label>
+          <input class="form-control bg-light" [value]="CurrentrequestDate" readonly />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Amount (₹)</label>
+          <input type="number" class="form-control" formControlName="amount" placeholder="Enter amount" required />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Remarks</label>
+          <input type="text" class="form-control" formControlName="remarks" placeholder="Enter remarks" required />
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline-portal" (click)="modal.close()">Close</button>
+      <button type="submit" class="btn btn-brand px-4" [disabled]="paymentForm.invalid">
+        Update Payment
+      </button>
+    </div>
+  </form>
 </ng-template>

@@ -8,425 +8,413 @@
   </div>
 </div>
 
-<div class="container-fluid BottomSpace" *ngIf="BookingData.length > 0; else noDataTemplate">
-  <div class="row mt-4">
-    <div class="col-10" style="margin-left: 10%;">
-      <div class="alert alert-warning border-start border-4 border-warning shadow-sm d-flex align-items-start gap-3 mb-0" role="alert">
-        <i class="bi bi-exclamation-triangle-fill fs-4 text-warning flex-shrink-0 mt-1"></i>
-        <div>
-          <h6 class="alert-heading fw-bold fs-4 mb-1">Important Note</h6>
-          <p class="mb-1">
-            Due to a temporary technical issue, please reupload or email your sample Excel sheets for bookings made between
-            <strong>19 Sep 2026</strong> and today.
-            Include your Booking Id along with your cif login id or email id against each sample excel sheet .
-          </p>
-          <p class="mb-0 ">
-            Email id to send samples -
-            <a href="mailto:cif@lpu.co.in" class="alert-link text-decoration-underline text-danger">cif@lpu.co.in</a>. <br/>
-          </p>
-        </div>
+<section class="dashboard-page py-4">
+  <div class="container-fluid px-3 px-lg-4" *ngIf="BookingData.length > 0; else noDataTemplate">
+    <!-- Important Notice Banner -->
+    <div class="notice-banner mb-4" role="alert">
+      <i class="bi bi-exclamation-triangle-fill notice-icon"></i>
+      <div>
+        <h6 class="fw-bold mb-1">Important Note</h6>
+        <p class="mb-1">
+          Due to a temporary technical issue, please reupload or email your sample Excel sheets for bookings made between
+          <strong>19 Sep 2026</strong> and today.
+          Include your Booking Id along with your CIF login id or email id against each sample excel sheet.
+        </p>
+        <p class="mb-0">
+          Email id to send samples:
+          <a href="mailto:cif@lpu.co.in" class="fw-semibold text-decoration-underline text-danger">cif@lpu.co.in</a>
+        </p>
       </div>
     </div>
-  </div>
-  <div class="row mt-5">
-    <div class="col-12 mb-5">
-      <div class="card">
-        <div class="card-body">
-          <div class="row mt-2 mb-3 align-items-center">
-            <div class="col-12 col-md-4 col-lg-3 text-center text-md-start mb-2 mb-md-0">
-              <button (click)="exportToExcel()" class="btn btn-dark" [disabled]="tmpsBookingData.length == 0">
-                Export to Excel
-              </button>
-            </div>
-            <div class="col-12 col-md-4 col-lg-6 text-center text-md-start mb-2 mb-md-0">
-              <h3 class="mb-0">Payment and Booking Details</h3>
-            </div>
-            <div class="col-12 col-md-4 col-lg-3">
-              <input [(ngModel)]="searchQuery" (keyup)="search()" id="search" type="text" class="form-control"
-                placeholder="Search" aria-label="Search" />
-            </div>
+
+    <!-- Page Header -->
+    <div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <span class="page-pill mb-2">
+          <i class="bi bi-journal-check me-1"></i> My Bookings
+        </span>
+        <h1 class="page-title mb-1">Payment and Booking Details</h1>
+        <p class="page-subtitle mb-0">
+          View your instrument bookings, download or reupload sample sheets, pay pending charges, and check sample status.
+        </p>
+      </div>
+
+      <button (click)="exportToExcel()" class="btn btn-export" [disabled]="tmpsBookingData.length == 0">
+        <i class="bi bi-file-earmark-excel me-2"></i> Export to Excel
+      </button>
+    </div>
+
+    <!-- Main Data Card -->
+    <div class="dashboard-card shadow-lg">
+      <div class="card-accent-bar"></div>
+
+      <div class="card-inner">
+        <!-- Toolbar -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+          <div class="input-group search-group">
+            <span class="input-group-text search-addon">
+              <i class="bi bi-search"></i>
+            </span>
+            <input
+              [(ngModel)]="searchQuery"
+              (keyup)="search()"
+              id="search"
+              type="text"
+              class="form-control search-input"
+              placeholder="Search by ID, instrument, analysis..."
+              aria-label="Search" />
           </div>
 
-          <hr />
-
-          <ng-container *ngIf="tmpsBookingData.length > 0; else noRecords">
-            <div class="table-responsive mt-4 mb-4">
-              <table id="BookinglDataTable" #table class="table table-hover table-striped">
-                <thead class="table-light">
-                  <tr>
-                    <th class="d-none d-md-table-cell">Booking Id</th>
-                    <th class="d-none d-md-table-cell">Instrument Name</th>
-                    <th class="d-none d-lg-table-cell">Analysis Type</th>
-                    <th class="d-none d-lg-table-cell">Analysis Charges</th>
-                    <th class="d-none d-lg-table-cell">Number of Samples</th>
-                    <th class="d-none d-lg-table-cell">Request Date</th>
-                    <th class="d-none d-lg-table-cell">Request Sheet</th>
-                    <th>Total charges</th>
-                    <th>Payment Status</th>
-                    <th>Upload Receipt</th>
-                    <th>Sample Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <ng-container *ngFor="let BookingDataRow of getCurrentPageData(); let i = index">
-                    <tr>
-                      <td class="fw-bold d-none d-md-table-cell">{{BookingDataRow.id}}</td>
-                      <td class="fw-bold d-none d-md-table-cell">{{BookingDataRow.instrumentName}}</td>
-                      <td class="fw-bold d-none d-lg-table-cell">{{BookingDataRow.analysisType}}</td>
-                      <td class="fw-bold d-none d-lg-table-cell">
-                        {{BookingDataRow.analysisCharges | currency:'INR':'symbol'}}
-                      </td>
-                      <td class="fw-bold d-none d-lg-table-cell">{{BookingDataRow.noOfSamples}}</td>
-                      <td class="fw-bold d-none d-lg-table-cell">
-                        {{BookingDataRow.bookingRequestDate | date:'dd/MM/yyyy'}}
-                        <!-- {{BookingDataRow.bookingRequestDate }} -->
-                      </td>
-                      <td class="fw-bold d-none d-lg-table-cell text-center">
-                        <ng-container *ngIf="BookingDataRow.fileName; else NoFile">
-                          <div class="d-inline-flex align-items-center justify-content-center gap-2">
-                            <button type="button"
-                              class="btn btn-dark btn-sm d-inline-flex align-items-center justify-content-center"
-                              (click)="downloadFile(BookingDataRow.fileName)"
-                              title="View Request Sheet" aria-label="View Request Sheet">
-                              <span class="btn-icon view"></span>
-                            </button>
-
-                            <button type="button"
-                              class="btn btn-danger btn-sm d-inline-flex align-items-center justify-content-center"
-                              *ngIf="isReuploadAllowed(BookingDataRow.bookingRequestDate)"
-                              (click)="openReuploadSampleModal(BookingDataRow)"
-                              title="Reupload Excel Sample Sheet" aria-label="Reupload Excel Sample Sheet">
-                              <span class="btn-icon upload"></span>
-                            </button>
-                          </div>
-                        </ng-container>
-
-                        <ng-template #NoFile>
-                          <span>No Sheet Found</span>
-                        </ng-template>
-                      </td>
-                      <td class="fw-bold">{{BookingDataRow.totalCharges | currency:'INR':'symbol'}}</td>
-                      <td>
-                        <ng-container *ngIf="BookingDataRow.paymentDate?.length > 0; else NoPayment">
-                          <span class="badge bg-dark">Payment Date {{BookingDataRow.paymentDate}}</span>
-                        </ng-container>
-                        <ng-template #NoPayment>
-                          <span class="badge bg-danger mb-3">Payment Pending</span> <br />
-                          <button class="btn btn-warning" (click)="openPaymentModal(BookingDataRow)">
-                            <!-- <i class="mdi mdi-cash fs-5"></i> -->
-                            <i class=" feather icon-dollar-sign ms-1 me-1"></i>
-                          </button>
-                        </ng-template>
-                      </td>
-                      <!-- <td class="fw-bold d-lg-table-cell">
-                        <button type="button"
-                          class="btn btn-danger btn-sm d-inline-flex align-items-center justify-content-center"
-                          (click)="openReuploadSampleModal(BookingDataRow)"
-                          title="Reupload Excel Sample Sheet" aria-label="Reupload Excel Sample Sheet">
-                          <span class="btn-icon upload"></span>
-                        </button>
-                      </td> -->
-                      <td>
-                                                <ng-container *ngIf="hasProofUploaded(BookingDataRow.id); else uploadBtnTemplate">
-                                                    <span class="badge bg-success">
-
-                                                        <i class="fa icon-check-circle me-1"></i> Already Uploaded
-                                                    </span>
-
-                                                </ng-container>
-                                                <ng-template #uploadBtnTemplate>
-                                                    <button class="btn btn-dark btn-sm" (click)="openReceiptUploadModal(BookingDataRow)">
-
-                                                        <i class="fa icon-upload "></i>
-                                                    </button>
-
-                                                </ng-template>
-                                            </td>
-                      <td>
-                        <button type="button"
-                          class="btn btn-dark btn-sm d-inline-flex align-items-center justify-content-center"
-                          (click)="GetStatus(BookingDataRow);"
-                          title="View Sample Status" aria-label="View Sample Status">
-                          <span class="btn-icon view"></span>
-                        </button>
-                      </td>
-                    </tr>
-                  </ng-container>
-                </tbody>
-              </table>
-            </div>
-
-            <!-- Pagination -->
-            <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 gap-3">
-              <div class="d-flex align-items-center gap-2">
-                <span class="fw-bold me-3">Records per Page:</span>
-                <select id="itemsPerPage" [value]="itemsPerPage" (change)="onItemsPerPageChange($event)"
-                  class="form-select form-select-sm" style="width: auto;">
-                  <option [value]="2">{{'Select'}}</option>
-                  <option *ngFor="let option of itemsPerPageOptions" [value]="option">{{option}}</option>
-                </select>
-              </div>
-              <nav aria-label="Table pagination">
-                <ul class="pagination pagination-sm mb-0">
-                  <li class="page-item" [class.disabled]="currentPage === 1">
-                    <a class="page-link" (click)="prevPage()" href="javascript:void(0)">
-                      <i class="bi bi-chevron-left"></i>
-                    </a>
-                  </li>
-                  <li class="page-item disabled">
-                    <span class="page-link">
-                      <span class="text-danger">{{currentPage}}</span> / {{getTotalPages()}}
-                    </span>
-                  </li>
-                  <li class="page-item" [class.disabled]="currentPage === getTotalPages()">
-                    <a class="page-link" (click)="nextPage()" href="javascript:void(0)">
-                      <i class="bi bi-chevron-right"></i>
-                    </a>
-                  </li>
-                </ul>
-              </nav>
-            </div>
-          </ng-container>
-
-          <ng-template #noRecords>
-            <div class="text-center py-5">
-              <p class="fs-2 text-center">No Result Found.</p>
-            </div>
-          </ng-template>
+          <div class="record-count-pill">
+            Showing <strong>{{ tmpsBookingData.length }}</strong> booking(s)
+          </div>
         </div>
+
+        <ng-container *ngIf="tmpsBookingData.length > 0; else noRecords">
+          <div class="table-responsive table-card">
+            <table id="BookinglDataTable" #table class="table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th class="d-none d-md-table-cell">Booking Id</th>
+                  <th class="d-none d-md-table-cell">Instrument Name</th>
+                  <th class="d-none d-lg-table-cell">Analysis Type</th>
+                  <th class="d-none d-lg-table-cell">Analysis Charges</th>
+                  <th class="d-none d-lg-table-cell">Samples</th>
+                  <th class="d-none d-lg-table-cell">Request Date</th>
+                  <th class="d-none d-lg-table-cell text-center">Request Sheet</th>
+                  <th>Total Charges</th>
+                  <th>Payment Status</th>
+                  <th>Upload Receipt</th>
+                  <th class="text-center">Sample Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <ng-container *ngFor="let BookingDataRow of getCurrentPageData(); let i = index">
+                  <tr>
+                    <td class="fw-semibold d-none d-md-table-cell">{{ BookingDataRow.id }}</td>
+                    <td class="fw-semibold d-none d-md-table-cell">{{ BookingDataRow.instrumentName }}</td>
+                    <td class="d-none d-lg-table-cell">{{ BookingDataRow.analysisType }}</td>
+                    <td class="d-none d-lg-table-cell">
+                      {{ BookingDataRow.analysisCharges | currency:'INR':'symbol' }}
+                    </td>
+                    <td class="d-none d-lg-table-cell">
+                      <span class="count-pill">{{ BookingDataRow.noOfSamples }}</span>
+                    </td>
+                    <td class="d-none d-lg-table-cell">
+                      {{ BookingDataRow.bookingRequestDate | date:'dd/MM/yyyy' }}
+                    </td>
+                    <td class="d-none d-lg-table-cell text-center">
+                      <ng-container *ngIf="BookingDataRow.fileName; else NoFile">
+                        <div class="d-inline-flex align-items-center justify-content-center gap-2">
+                          <button
+                            type="button"
+                            class="btn btn-icon-action btn-action-dark"
+                            (click)="downloadFile(BookingDataRow.fileName)"
+                            title="View Request Sheet"
+                            aria-label="View Request Sheet">
+                            <i class="bi bi-eye"></i>
+                          </button>
+
+                          <button
+                            type="button"
+                            class="btn btn-icon-action btn-action-danger"
+                            *ngIf="isReuploadAllowed(BookingDataRow.bookingRequestDate)"
+                            (click)="openReuploadSampleModal(BookingDataRow)"
+                            title="Reupload Excel Sample Sheet"
+                            aria-label="Reupload Excel Sample Sheet">
+                            <i class="bi bi-upload"></i>
+                          </button>
+                        </div>
+                      </ng-container>
+
+                      <ng-template #NoFile>
+                        <span class="text-muted small">No Sheet Found</span>
+                      </ng-template>
+                    </td>
+                    <td class="fw-bold text-brand">{{ BookingDataRow.totalCharges | currency:'INR':'symbol' }}</td>
+                    <td>
+                      <ng-container *ngIf="BookingDataRow.paymentDate?.length > 0; else NoPayment">
+                        <span class="status-pill status-paid">
+                          <i class="bi bi-check-circle-fill me-1"></i> Paid {{ BookingDataRow.paymentDate }}
+                        </span>
+                      </ng-container>
+                      <ng-template #NoPayment>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                          <span class="status-pill status-pending">Pending</span>
+                          <button
+                            type="button"
+                            class="btn btn-sm btn-pay-now"
+                            (click)="openPaymentModal(BookingDataRow)"
+                            title="Pay Now">
+                            <i class="feather icon-dollar-sign me-1"></i>Pay
+                          </button>
+                        </div>
+                      </ng-template>
+                    </td>
+                    <td>
+                      <ng-container *ngIf="hasProofUploaded(BookingDataRow.id); else uploadBtnTemplate">
+                        <span class="status-pill status-paid">
+                          <i class="bi bi-check-circle-fill me-1"></i> Already Uploaded
+                        </span>
+                      </ng-container>
+                      <ng-template #uploadBtnTemplate>
+                        <button
+                          type="button"
+                          class="btn btn-icon-action btn-action-brand"
+                          (click)="openReceiptUploadModal(BookingDataRow)"
+                          title="Upload Payment Receipt">
+                          <i class="bi bi-upload"></i>
+                        </button>
+                      </ng-template>
+                    </td>
+                    <td class="text-center">
+                      <button
+                        type="button"
+                        class="btn btn-icon-action btn-action-dark"
+                        (click)="GetStatus(BookingDataRow);"
+                        title="View Sample Status"
+                        aria-label="View Sample Status">
+                        <i class="bi bi-eye"></i>
+                      </button>
+                    </td>
+                  </tr>
+                </ng-container>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 gap-3">
+            <div class="d-flex align-items-center gap-2">
+              <label for="itemsPerPage" class="small fw-semibold text-secondary mb-0">Records per page:</label>
+              <select
+                id="itemsPerPage"
+                [value]="itemsPerPage"
+                (change)="onItemsPerPageChange($event)"
+                class="form-select form-select-sm"
+                style="width: auto;">
+                <option [value]="2">Select</option>
+                <option *ngFor="let option of itemsPerPageOptions" [value]="option">{{ option }}</option>
+              </select>
+            </div>
+
+            <nav aria-label="Table pagination">
+              <ul class="pagination pagination-sm mb-0">
+                <li class="page-item" [class.disabled]="currentPage === 1">
+                  <a class="page-link" (click)="prevPage()" href="javascript:void(0)">
+                    <i class="bi bi-chevron-left"></i>
+                  </a>
+                </li>
+                <li class="page-item disabled">
+                  <span class="page-link fw-semibold">
+                    <span class="text-brand">{{ currentPage }}</span> / {{ getTotalPages() }}
+                  </span>
+                </li>
+                <li class="page-item" [class.disabled]="currentPage === getTotalPages()">
+                  <a class="page-link" (click)="nextPage()" href="javascript:void(0)">
+                    <i class="bi bi-chevron-right"></i>
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          </div>
+        </ng-container>
+
+        <ng-template #noRecords>
+          <div class="empty-state-box text-center py-5">
+            <i class="bi bi-search empty-icon mb-2"></i>
+            <h5 class="fw-bold mb-1">No Result Found</h5>
+            <p class="text-muted small mb-0">Try adjusting your search query.</p>
+          </div>
+        </ng-template>
       </div>
     </div>
   </div>
-</div>
+</section>
 
 <!-- No Data Template -->
 <ng-template #noDataTemplate>
-  <div class="card card-warning text-center  p-2 mb-4 ">
-    <hr />
-    <div class="row  mb-4  ">
-      <h3 class="text-center fs-2 text-primary mb-4 pb-4"> My Bookings Page </h3>
-      <hr />
-      <div class="  text-center py-5 BottomSpace">
-        <p class="fs-4 text-danger ">No Bookings Found.</p>
+  <div class="container py-5">
+    <div class="dashboard-card shadow-lg mx-auto" style="max-width: 640px;">
+      <div class="card-accent-bar"></div>
+      <div class="card-inner text-center py-5">
+        <i class="bi bi-journal-x empty-icon mb-3"></i>
+        <h3 class="fw-bold mb-2">My Bookings Page</h3>
+        <p class="text-danger fw-semibold mb-0">No Bookings Found.</p>
       </div>
-
     </div>
   </div>
-
 </ng-template>
 
 <!-- Payment Screen Modal -->
 <ng-template #viewDescModal2 let-modal>
-  <div class="modal-header">
-    <h2 class="modal-title" id="exampleModalLabel">Payment Screen</h2>
+  <div class="modal-header modal-header-brand">
+    <h5 class="modal-title fw-bold" id="exampleModalLabel">
+      <i class="bi bi-credit-card me-2"></i>Payment Screen
+    </h5>
     <button type="button" class="btn-close" (click)="modal.close('by: close icon')" aria-label="Close"></button>
   </div>
-  <div class="modal-body">
-    <div class="col-md-12">
-      <div class="card">
-        <div class="card-body">
-          <div class="row mb-4">
-            <div class="col-sm">
-              <table id="dataTableAllClosedRemarks" #table class="table">
-                <thead>
-                  <tr>
-                    <th class="form-label">Booking Id</th>
-                    <th class="form-label">Instrument Name</th>
-                    <th class="form-label">Analysis Name</th>
-                    <th class="form-label">Samples Requested</th>
-                    <th class="form-label">Total Amount</th>
-                    <th class="form-label">Pay Now</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="p-4" style="width: 20%;">{{BookingCase?.id}}</td>
-                    <td class="p-4" style="width: 20%;">{{BookingCase?.instrumentName}}</td>
-                    <td>{{BookingCase?.analysisType}}</td>
-                    <td>{{BookingCase?.noOfSamples}}</td>
-                    <td>{{BookingCase?.totalCharges | currency:'INR':'symbol'}}</td>
-                    <td>
-                      <button type="submit" class="btn btn-warning me-2" (click)="VerifyData(BookingCase);">
-                        <!-- <i class="mdi mdi-credit-card-check fs-3"></i> -->
-                        <i class="bi bi-check "></i>
-                      </button>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
+  <div class="modal-body p-4">
+    <div class="table-responsive table-card">
+      <table id="dataTableAllClosedRemarks" #table class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Booking Id</th>
+            <th>Instrument Name</th>
+            <th>Analysis Name</th>
+            <th>Samples Requested</th>
+            <th>Total Amount</th>
+            <th class="text-center">Pay Now</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="fw-semibold">{{ BookingCase?.id }}</td>
+            <td>{{ BookingCase?.instrumentName }}</td>
+            <td>{{ BookingCase?.analysisType }}</td>
+            <td>{{ BookingCase?.noOfSamples }}</td>
+            <td class="fw-bold text-brand">{{ BookingCase?.totalCharges | currency:'INR':'symbol' }}</td>
+            <td class="text-center">
+              <button type="submit" class="btn btn-brand btn-sm px-3" (click)="VerifyData(BookingCase);">
+                <i class="bi bi-check-lg me-1"></i> Pay Now
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </ng-template>
 
 <!-- Sample Status Modal -->
 <ng-template #ViewUpdateStatusModal let-modal>
-  <div class="modal-header">
-    <h2 class="modal-title fs-2" id="exampleModalLabel">Sample Status</h2>
+  <div class="modal-header modal-header-brand">
+    <h5 class="modal-title fw-bold" id="exampleModalLabel">
+      <i class="bi bi-clipboard2-pulse me-2"></i>Sample Status
+    </h5>
     <button type="button" class="btn-close" (click)="modal.close('by: close icon')" aria-label="Close"></button>
   </div>
-  <div class="modal-body">
-    <div class="col-md-12">
-      <div class="card">
-        <div class="card-body">
-          <div class="row mb-4" *ngIf="SampleStatusData && SampleStatusData.length > 0; else NoSampleData">
-            <div class="col-sm">
-              <table id="dataTableAllClosedRemarks" class="table">
-                <thead>
-                  <tr>
-                    <th class="fs-5 text-dark">Booking Id</th>
-                    <th class="fs-5 text-dark">Instrument Id</th>
-                    <th class="fs-5 text-dark">Sample Condition</th>
-                    <th class="fs-5 text-dark">Received on</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="fs-5 p-4" style="width: 20%;">{{SampleStatusData[0]?.bookingId}}</td>
-                    <td class="fs-5 p-4" style="width: 20%;">{{SampleStatusData[0]?.instrumentId}}</td>
-                    <td class="fs-5 p-4" style="width: 20%;">{{SampleStatusData[0]?.sampleCondition}}</td>
-                    <td class="fs-5 p-4" style="width: 20%;">{{SampleStatusData[0]?.receivedOn}}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-          <ng-template #NoSampleData>
-            <div class="text-center p-2 mb-4 vh-100">
-              <div class="row mt-4 mb-4 rounded border border-primary">
-                <h3 class="fs-2 pt-5">No Record!</h3>
-                <div class="col-sm-12 text-center">
-                  <div class="mb-3 p-4 mb-5 mt-5">
-                    <h3 class="fs-3 fw-bolder" style="color: #ef7d00 !important;">No Status Updates Found</h3>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </ng-template>
-        </div>
+  <div class="modal-body p-4">
+    <div *ngIf="SampleStatusData && SampleStatusData.length > 0; else NoSampleData">
+      <div class="table-responsive table-card">
+        <table id="dataTableAllClosedRemarks" class="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Booking Id</th>
+              <th>Instrument Id</th>
+              <th>Sample Condition</th>
+              <th>Received On</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="fw-semibold">{{ SampleStatusData[0]?.bookingId }}</td>
+              <td>{{ SampleStatusData[0]?.instrumentId }}</td>
+              <td>{{ SampleStatusData[0]?.sampleCondition }}</td>
+              <td>{{ SampleStatusData[0]?.receivedOn }}</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
+    <ng-template #NoSampleData>
+      <div class="empty-state-box text-center py-5">
+        <i class="bi bi-info-circle empty-icon mb-2"></i>
+        <h5 class="fw-bold mb-1">No Record!</h5>
+        <p class="fw-semibold mb-0" style="color: #ef7d00;">No Status Updates Found</p>
+      </div>
+    </ng-template>
   </div>
 </ng-template>
 
 <!-- Payment Receipt Upload Modal -->
 <ng-template #PaymentReceiptUploadModal let-modal>
-  <div class="modal-header">
-    <h5 class="modal-title" id="receiptUploadModalLabel">Payment Receipt Upload</h5>
-    <button type="button" class="btn-close" (click)="modal.close('by: close icon')" aria-label="Close">
-    </button>
+  <div class="modal-header modal-header-brand">
+    <h5 class="modal-title fw-bold" id="receiptUploadModalLabel">
+      <i class="bi bi-receipt me-2"></i>Payment Receipt Upload
+    </h5>
+    <button type="button" class="btn-close" (click)="modal.close('by: close icon')" aria-label="Close"></button>
   </div>
-  <div class="modal-body">
-    <div class="card">
-      <div class="card-body">
-        <form id="paymentReceiptForm">
-          <div class="row">
-            <!-- Booking ID -->
-            <div class="col-12 col-md-6 mb-3">
-              <label class="form-label fw-bold">Booking ID</label>
-              <div class="form-control-plaintext">{{BookingCase?.bookingId}}</div>
-            </div>
-
-            <!-- Payment Amount -->
-            <div class="col-12 col-md-6 mb-3">
-              <label class="form-label fw-bold">Payment Amount</label>
-              <div class="form-control-plaintext">
-                {{BookingCase?.totalCharges | currency:'INR':'symbol'}}
-              </div>
-            </div>
-
-            <!-- File Upload -->
-            <div class="col-12 col-md-6 mb-3">
-              <label for="paymentReceiptFile" class="form-label fw-bold">
-                Payment Receipt File
-              </label>
-              <input class="form-control" type="file" id="paymentReceiptFile" name="paymentReceiptFile"
-                (change)="onFileXSelected($event, BookingCase?.bookingId)"
-                accept=".pdf, .jpg, .jpeg, .png, .zip, .rar, .7z" />
-              <div class="form-text">Maximum file size: 10MB</div>
-            </div>
-
-            <!-- Comments/Remarks -->
-            <div class="col-12 col-md-6 mb-3">
-              <label for="receiptRemarks" class="form-label fw-bold">
-                Comments/Remarks
-              </label>
-              <input class="form-control" type="text" id="receiptRemarks" name="receiptRemarks"
-                [(ngModel)]="ReceiptRemarks" placeholder="Enter remarks..." />
-            </div>
+  <div class="modal-body p-4">
+    <form id="paymentReceiptForm">
+      <div class="row g-3">
+        <div class="col-12 col-md-6">
+          <div class="info-tile">
+            <span class="info-label">Booking ID</span>
+            <span class="info-value">{{ BookingCase?.bookingId }}</span>
           </div>
+        </div>
 
-          <!-- Submit Button -->
-          <div class="row mt-3">
-            <div class="col-12 text-center">
-              <button type="submit" class="btn btn-primary" [disabled]="!fileChosen[BookingCase?.bookingId]"
-                (click)="UpdateFileDocument(BookingCase?.bookingId, modal)">
-                <!-- (click)="UpdateFileDocument(BookingCase?.bookingId)"> -->
-                <i class="mdi mdi-upload me-1"></i> Upload Receipt
-              </button>
-            </div>
+        <div class="col-12 col-md-6">
+          <div class="info-tile">
+            <span class="info-label">Payment Amount</span>
+            <span class="info-value text-brand">{{ BookingCase?.totalCharges | currency:'INR':'symbol' }}</span>
           </div>
-        </form>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label for="paymentReceiptFile" class="form-label fw-semibold">Payment Receipt File</label>
+          <input class="form-control" type="file" id="paymentReceiptFile" name="paymentReceiptFile"
+            (change)="onFileXSelected($event, BookingCase?.bookingId)"
+            accept=".pdf, .jpg, .jpeg, .png, .zip, .rar, .7z" />
+          <div class="form-text">Maximum file size: 10MB</div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label for="receiptRemarks" class="form-label fw-semibold">Comments / Remarks</label>
+          <input class="form-control" type="text" id="receiptRemarks" name="receiptRemarks"
+            [(ngModel)]="ReceiptRemarks" placeholder="Enter remarks..." />
+        </div>
       </div>
-    </div>
+
+      <div class="text-center mt-4">
+        <button type="submit" class="btn btn-brand px-4" [disabled]="!fileChosen[BookingCase?.bookingId]"
+          (click)="UpdateFileDocument(BookingCase?.bookingId, modal)">
+          <i class="mdi mdi-upload me-1"></i> Upload Receipt
+        </button>
+      </div>
+    </form>
   </div>
 </ng-template>
 
-
-
-
 <!-- Reupload Excel Sample Sheet Modal -->
 <ng-template #ReuploadSampleSheetModal let-modal>
-  <div class="modal-header">
-    <h5 class="modal-title" id="reuploadSampleModalLabel">Reupload Excel Sample Sheet</h5>
-    <button type="button" class="btn-close" (click)="modal.close('by: close icon')" aria-label="Close">
-    </button>
+  <div class="modal-header modal-header-brand">
+    <h5 class="modal-title fw-bold" id="reuploadSampleModalLabel">
+      <i class="bi bi-file-earmark-spreadsheet me-2"></i>Reupload Excel Sample Sheet
+    </h5>
+    <button type="button" class="btn-close" (click)="modal.close('by: close icon')" aria-label="Close"></button>
   </div>
-  <div class="modal-body">
-    <div class="card">
-      <div class="card-body">
-        <form id="reuploadSampleSheetForm">
-          <div class="row">
-            <!-- Booking ID (Non-editable) -->
-            <div class="col-12 col-md-6 mb-3">
-              <label for="reuploadBookingId" class="form-label fw-bold">Booking ID</label>
-              <input type="text" id="reuploadBookingId" class="form-control bg-light"
-                [value]="BookingCase?.id || BookingCase?.bookingId" readonly />
-            </div>
+  <div class="modal-body p-4">
+    <form id="reuploadSampleSheetForm">
+      <div class="row g-3">
+        <div class="col-12 col-md-6">
+          <label for="reuploadBookingId" class="form-label fw-semibold">Booking ID</label>
+          <input type="text" id="reuploadBookingId" class="form-control bg-light"
+            [value]="BookingCase?.id || BookingCase?.bookingId" readonly />
+        </div>
 
-            <!-- Instrument Name (Non-editable) -->
-            <div class="col-12 col-md-6 mb-3">
-              <label for="reuploadInstrumentName" class="form-label fw-bold">Instrument Name</label>
-              <input type="text" id="reuploadInstrumentName" class="form-control bg-light"
-                [value]="BookingCase?.instrumentName" readonly />
-            </div>
+        <div class="col-12 col-md-6">
+          <label for="reuploadInstrumentName" class="form-label fw-semibold">Instrument Name</label>
+          <input type="text" id="reuploadInstrumentName" class="form-control bg-light"
+            [value]="BookingCase?.instrumentName" readonly />
+        </div>
 
-            <!-- File Upload -->
-            <div class="col-12 mb-3">
-              <label for="reuploadSampleFile" class="form-label fw-bold">
-                Upload New Excel Sample Sheet
-              </label>
-              <input class="form-control" type="file" id="reuploadSampleFile" name="reuploadSampleFile"
-                (change)="onSampleSheetSelected($event)"
-                accept=".xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
-              <div class="form-text">Allowed formats: .xls, .xlsx (Maximum file size: 5MB)</div>
-            </div>
-          </div>
-
-          <!-- Submit Button -->
-          <div class="row mt-3">
-            <div class="col-12 text-center">
-              <button type="button" class="btn btn-primary" [disabled]="!sampleSheetFileChosen"
-                (click)="uploadNewSampleSheet(modal)">
-                <i class="mdi mdi-upload me-1"></i> Upload Excel Sheet
-              </button>
-            </div>
-          </div>
-        </form>
+        <div class="col-12">
+          <label for="reuploadSampleFile" class="form-label fw-semibold">Upload New Excel Sample Sheet</label>
+          <input class="form-control" type="file" id="reuploadSampleFile" name="reuploadSampleFile"
+            (change)="onSampleSheetSelected($event)"
+            accept=".xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+          <div class="form-text">Allowed formats: .xls, .xlsx (Maximum file size: 5MB)</div>
+        </div>
       </div>
-    </div>
+
+      <div class="text-center mt-4">
+        <button type="button" class="btn btn-brand px-4" [disabled]="!sampleSheetFileChosen"
+          (click)="uploadNewSampleSheet(modal)">
+          <i class="mdi mdi-upload me-1"></i> Upload Excel Sheet
+        </button>
+      </div>
+    </form>
   </div>
 </ng-template>

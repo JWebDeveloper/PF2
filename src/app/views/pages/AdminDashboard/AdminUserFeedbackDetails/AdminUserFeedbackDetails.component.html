@@ -1,119 +1,168 @@
 <app-AdminDashboard></app-AdminDashboard>
-<!-- Full Screen Loader -->
-<!-- <div *ngIf="showLoader" class="fullscreen-loader">
-    <div class="loader-spinner"></div>
-    <div class="loader-text">Fetching details, please wait...</div>
-</div> -->
+
 <div *ngIf="showLoader" class="fullscreen-loader d-none">
-    <div class="custom-spinner-overlay" *ngIf="showLoader">
-        <div class="custom-spinner-content text-center">
-            <img src="assets/images/spinner.gif" alt="Loading..." />
-           <!-- <p>Loading...</p>-->
-        </div>
+  <div class="custom-spinner-overlay" *ngIf="showLoader">
+    <div class="custom-spinner-content text-center">
+      <img src="assets/images/spinner.gif" alt="Loading..." />
     </div>
+  </div>
 </div>
-<div class="col-12 stretch-card">
-    <div class="card">
-        <div class="card-body d-flex justify-content-center">
-            
-            <div class="row ">
-                <Label class="fs-4 ">All User Feedback Details </Label>
+
+<section class="dashboard-page py-4">
+  <div class="container-fluid px-3 px-lg-4" *ngIf="AllFeedbackData.length > 0; else NoData">
+    <!-- Page Header -->
+    <div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <span class="page-pill mb-2">
+          <i class="bi bi-chat-square-quote me-1"></i> Admin Portal
+        </span>
+        <h1 class="page-title mb-1">All User Feedback Details</h1>
+        <p class="page-subtitle mb-0">
+          Review satisfaction ratings, comments, and improvement suggestions submitted by CIF users.
+        </p>
+      </div>
+
+      <button (click)="exportToExcel()" class="btn btn-export" [disabled]="tmpsAllFeedbackData.length === 0">
+        <i class="bi bi-file-earmark-excel me-2"></i> Export to Excel
+      </button>
+    </div>
+
+    <!-- Main Card -->
+    <div class="dashboard-card shadow-lg">
+      <div class="card-accent-bar"></div>
+
+      <div class="card-inner">
+        <!-- Toolbar -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+          <div class="input-group search-group">
+            <span class="input-group-text search-addon">
+              <i class="bi bi-search"></i>
+            </span>
+            <input
+              [(ngModel)]="searchQuery"
+              (keyup)="search()"
+              id="search"
+              type="text"
+              class="form-control search-input"
+              placeholder="Search feedback..."
+              aria-label="Search" />
+          </div>
+
+          <div class="d-flex align-items-center gap-3">
+            <div class="record-count-pill">
+              Total: <strong>{{ tmpsAllFeedbackData.length }}</strong> feedback(s)
             </div>
+
+            <nav aria-label="Top pagination">
+              <ul class="pagination pagination-sm mb-0">
+                <li class="page-item" [class.disabled]="currentPage === 1">
+                  <a class="page-link" (click)="prevPage()" href="javascript:void(0)">
+                    <i class="bi bi-arrow-left"></i>
+                  </a>
+                </li>
+                <li class="page-item disabled">
+                  <span class="page-link fw-semibold">
+                    <span class="text-brand">{{ currentPage }}</span> / {{ getTotalPages() }}
+                  </span>
+                </li>
+                <li class="page-item" [class.disabled]="currentPage === getTotalPages()">
+                  <a class="page-link" (click)="nextPage()" href="javascript:void(0)">
+                    <i class="bi bi-arrow-right"></i>
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          </div>
         </div>
-    </div>
-</div>
-<div class="row" *ngIf="AllFeedbackData.length > 0 ;else NoData">
-    <div class="col-12 stretch-card">
-        <div class="card">
-            <div class="card-body">
-                <hr />
-                <div class="row d-flex justify-content-center">
-                    <div class="col-sm-3">
-                        <div class="mb-3">
-                            <button (click)="exportToExcel()" class="btn btn-dark "
-                                [disabled]="tmpsAllFeedbackData.length ===0">Export to
-                                Excel</button>
-                        </div>
-                    </div>
-                      <div class="col-sm-3">
-                         <div class="pagination">
-                            <a class="btn lpu-btn" (click)="prevPage()" [class.disabled]="currentPage === 1"> 
-                                <i class="bi bi-arrow-left"></i>
-                                </a>
-                            <span class="text-danger p-2">{{ currentPage }} / {{ getTotalPages() }}</span>
-                            <a class="btn lpu-btn" (click)="nextPage()" [class.disabled]="currentPage === getTotalPages()">
-                                <i class="bi bi-arrow-right"></i>
-                            </a>
-                        </div>
-                    </div> 
-                    <div class="col-sm-3 mb-4 ">
-                        <input [(ngModel)]="searchQuery" (keyup)="search()" id="search" type="text"
-                            class="form-control " placeholder="Search" aria-label="Search"
-                            aria-describedby="basic-addon1" />
-                    </div>
-                    <hr />
-                </div>
-                <ng-container *ngIf="tmpsAllFeedbackData.length > 0; else noRecords">
-                    <div class="table-responsive mt-4 mb-4">
-                        <table id="BookingDetailsDataTable" #table >
-                            <thead>
-                                <tr class=" bg-primary">
-                                    <th class="text-dark">Candidate Name</th>
-                                    <th class="text-dark">Email Id</th>
-                                    <th class="text-dark">Address</th>
-                                    <th class="text-dark">Ratings</th>
-                                    <th class="text-dark">Comments</th>
-                                    <th class="text-dark">Feedback Details</th>
-                                    <th class="text-dark">Feedback Date</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <ng-container *ngFor="let AllFeedbackDataRow of getCurrentPageData(); let i = index">
-                                  <tr>
-                                        <td class="fw-bold"> {{AllFeedbackDataRow.candidateName}}</td>
-                                        <td class="fw-bold "> {{AllFeedbackDataRow.emailId.length>0 || AllFeedbackDataRow.emailId != null ? AllFeedbackDataRow.emailId: 'NA' }} </td>
-                                        <td class="fw-bold"> {{AllFeedbackDataRow.address.length>0? AllFeedbackDataRow.address : 'NA'}}</td>
-                                        <td class="fw-bold">{{AllFeedbackDataRow.rating>0? AllFeedbackDataRow.rating :'NA'}}</td>
-                                        <td class="fw-bold">{{AllFeedbackDataRow.comments!= null? AllFeedbackDataRow.comments:'NA'}}</td>
-                                        <td class="fw-bold">{{AllFeedbackDataRow.suggestions.length>0?AllFeedbackDataRow.suggestions: 'NA'}} </td>
-                                        <td class="fw-bold"> {{AllFeedbackDataRow.feedbackDate != null? AllFeedbackDataRow.feedbackDate:'NA'}}</td>
-                                    </tr>
-                                </ng-container>
-                            </tbody>
-                        </table>
-                        <div class="pagination text-center ">
-                            <a class="btn lpu-btn" (click)="prevPage()" [class.disabled]="currentPage === 1"> 
-                                <i class="bi bi-arrow-left"></i>
-                                <!-- <i class="mdi mdi-chevron-left  fs-2"> </i>  -->
-                                </a>
-                            <span class="text-danger p-2">{{ currentPage }} / {{ getTotalPages() }}</span>
-                            <a class="btn lpu-btn" (click)="nextPage()" [class.disabled]="currentPage === getTotalPages()">
-                                <i class="bi bi-arrow-right"></i>
-                                <!-- <i class="mdi mdi-chevron-right  fs-2"> </i> -->
-                            </a>
-                        </div>
-                    </div>
+
+        <ng-container *ngIf="tmpsAllFeedbackData.length > 0; else noRecords">
+          <div class="table-responsive table-card">
+            <table id="BookingDetailsDataTable" #table class="table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Candidate Name</th>
+                  <th>Email Id</th>
+                  <th>Address</th>
+                  <th>Ratings</th>
+                  <th>Comments</th>
+                  <th>Feedback Details</th>
+                  <th>Feedback Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                <ng-container *ngFor="let AllFeedbackDataRow of getCurrentPageData(); let i = index">
+                  <tr>
+                    <td class="fw-semibold">{{ AllFeedbackDataRow.candidateName }}</td>
+                    <td>
+                      {{ AllFeedbackDataRow.emailId.length > 0 || AllFeedbackDataRow.emailId != null ? AllFeedbackDataRow.emailId : 'NA' }}
+                    </td>
+                    <td>{{ AllFeedbackDataRow.address.length > 0 ? AllFeedbackDataRow.address : 'NA' }}</td>
+                    <td>
+                      <span class="rating-badge" *ngIf="AllFeedbackDataRow.rating > 0; else naRating">
+                        <i class="bi bi-star-fill me-1"></i>{{ AllFeedbackDataRow.rating }} / 5
+                      </span>
+                      <ng-template #naRating>
+                        <span class="text-muted">NA</span>
+                      </ng-template>
+                    </td>
+                    <td class="text-wrap-cell">
+                      {{ AllFeedbackDataRow.comments != null ? AllFeedbackDataRow.comments : 'NA' }}
+                    </td>
+                    <td class="text-wrap-cell">
+                      {{ AllFeedbackDataRow.suggestions.length > 0 ? AllFeedbackDataRow.suggestions : 'NA' }}
+                    </td>
+                    <td>{{ AllFeedbackDataRow.feedbackDate != null ? AllFeedbackDataRow.feedbackDate : 'NA' }}</td>
+                  </tr>
                 </ng-container>
-                <ng-template #noRecords>
-                    <p class="fs-2 text-danger text-center ">No Grid Data Available.</p>
-                </ng-template>
-            </div>
-        </div>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Bottom Pagination -->
+          <div class="d-flex justify-content-end align-items-center mt-4">
+            <nav aria-label="Bottom pagination">
+              <ul class="pagination pagination-sm mb-0">
+                <li class="page-item" [class.disabled]="currentPage === 1">
+                  <a class="page-link" (click)="prevPage()" href="javascript:void(0)">
+                    <i class="bi bi-arrow-left"></i>
+                  </a>
+                </li>
+                <li class="page-item disabled">
+                  <span class="page-link fw-semibold">
+                    <span class="text-brand">{{ currentPage }}</span> / {{ getTotalPages() }}
+                  </span>
+                </li>
+                <li class="page-item" [class.disabled]="currentPage === getTotalPages()">
+                  <a class="page-link" (click)="nextPage()" href="javascript:void(0)">
+                    <i class="bi bi-arrow-right"></i>
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          </div>
+        </ng-container>
+
+        <ng-template #noRecords>
+          <div class="empty-state-box text-center py-5">
+            <i class="bi bi-search empty-icon mb-2"></i>
+            <h5 class="fw-bold mb-1">No Grid Data Available</h5>
+            <p class="text-muted small mb-0">Try adjusting your search query.</p>
+          </div>
+        </ng-template>
+      </div>
     </div>
-</div>
+  </div>
+</section>
+
 <ng-template #NoData>
-    <div class="card">
-        <div class="card-body">
-            <div class="text-center ">
-                <h3 class="text-center fs-2 m-5 text-danger pt-5 "> No Record(s) ! </h3>
-                <div class="row mt-4 mb-4">
-                    <div class="col-sm-12 text-center">
-                        <div class="mb-3 p-4">
-                            <Label class="form-label fs-4 text-danger ">No Feedback details !</Label>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+  <div class="container py-5">
+    <div class="dashboard-card shadow-lg mx-auto" style="max-width: 640px;">
+      <div class="card-accent-bar"></div>
+      <div class="card-inner text-center py-5">
+        <i class="bi bi-chat-square-text empty-icon mb-3"></i>
+        <h3 class="fw-bold mb-2">No Record(s)!</h3>
+        <p class="text-danger fw-semibold mb-0">No Feedback details!</p>
+      </div>
     </div>
+  </div>
 </ng-template>

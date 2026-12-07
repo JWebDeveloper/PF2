@@ -16,6 +16,15 @@ export class CifRegisterPageComponent implements OnInit {
   userRoles: string[] = ['Student', 'Researcher', 'Faculty', 'Industry'];
   loadingIndicator = false;
   serverConnectionError = false;
+  showPassword = false;
+  showConfirmPassword = false;
+  currentStep = 1;
+
+  private readonly stepControls: Record<number, string[]> = {
+    1: ['EmailId', 'CandidateName', 'Supervisorname', 'MobileNumber'],
+    2: ['InstituteName', 'DepartmentName', 'IdProofType', 'IdProofNumber', 'Address'],
+    3: ['UserRole', 'Password', 'ConfirmPassword'],
+  };
   constructor(
     private CIFwebService: LpuCIFWebServiceNewService,
     private fb: FormBuilder,
@@ -86,6 +95,30 @@ OnReset(): void {
     ConfirmPassword: ''
   });
   this.isForm1Submitted = false;
+  this.currentStep = 1;
+}
+
+nextStep(): void {
+  const fields = this.stepControls[this.currentStep] || [];
+  let isStepValid = true;
+
+  for (const field of fields) {
+    const control = this.cifUserForm.get(field);
+    if (control && control.invalid) {
+      control.markAsTouched();
+      isStepValid = false;
+    }
+  }
+
+  if (isStepValid && this.currentStep < 3) {
+    this.currentStep++;
+  }
+}
+
+prevStep(): void {
+  if (this.currentStep > 1) {
+    this.currentStep--;
+  }
 }
 
   Onsubmit(): void {

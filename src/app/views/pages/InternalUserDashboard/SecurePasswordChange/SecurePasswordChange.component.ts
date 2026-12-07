@@ -69,9 +69,19 @@ export class SecurePasswordChangeComponent implements OnInit {
       confirmNewPassword: ['', [Validators.required]]
     }, { validators: this.passwordMatchValidator });
   }
+  showNewPassword = false;
+  showConfirmPassword = false;
+
   togglePasswordVisibility(field: 'newPassword' | 'confirmNewPassword'): void {
-    const input = document.getElementById(field) as HTMLInputElement;
-    input.type = input.type === 'password' ? 'text' : 'password';
+    if (field === 'newPassword') {
+      this.showNewPassword = !this.showNewPassword;
+    } else {
+      this.showConfirmPassword = !this.showConfirmPassword;
+    }
+    const input = document.getElementById(field) as HTMLInputElement | null;
+    if (input) {
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
   }
 
   ngOnInit(): void {

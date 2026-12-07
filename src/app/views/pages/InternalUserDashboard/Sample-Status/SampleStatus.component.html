@@ -1,164 +1,173 @@
 <app-cif-menu-bar></app-cif-menu-bar>
 
-
 <div *ngIf="loadingIndicator" class="fullscreen-loader d-none">
-    <div class="custom-spinner-overlay" *ngIf="loadingIndicator">
-        <div class="custom-spinner-content text-center">
-            <img src="assets/images/spinner.gif" alt="Loading..." />
-            <!-- <p>Loading...</p>-->
-        </div>
+  <div class="custom-spinner-overlay" *ngIf="loadingIndicator">
+    <div class="custom-spinner-content text-center">
+      <img src="assets/images/spinner.gif" alt="Loading..." />
     </div>
+  </div>
 </div>
 
-<div class=" container-fluid BottomSpace ">
-    <div class="row" *ngIf="SamplesStatusData.length > 0 ;else NoData">
-        <div class="col-12 stretch-card">
-            <div class="card-body">
-                <hr />
-                <div class="row mt-2 d-flex justify-content-center">
-                    <div class="col-sm-2 text-start">
-                        <div class="mb-3">
-                            <button (click)="exportToExcel()" class="btn btn-dark"
-                                [disabled]="tmpsSamplesStatusData.length == 0">Export to Excel</button>
-                        </div>
-                    </div>
-                    <div class="col-sm-4 text-center">
-                        <div class="mb-1 text-start">
-                            <h2>Samples Recevied with condition Details</h2>
-                        </div>
-                    </div>
-                    <div class="col-sm-3 text-start">
-                        <input [(ngModel)]="searchQuery" (keyup)="search()" id="search" type="text" class="form-control"
-                            style="width: 14rem;" placeholder="Search" aria-label="Search" />
-                    </div>
-                </div>
-                <hr />
-                <ng-container *ngIf="tmpsSamplesStatusData.length > 0; else noRecords">
-                    <div class="table-responsive mt-4 mb-4">
-                        <table id="SampleslDataTable" #table>
-                            <thead>
-                                <tr>
-                                    <th class="form-label">Booking Id</th>
-                                    <th class="form-label">Instrument Name</th>
-                                    <th class="form-label">Recevied By </th>
-                                    <th class="form-label">Recevied On</th>
-                                    <th class="form-label">Number of Samples</th>
-                                    <th class="form-label">Sample Status Remarks </th>
-
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <ng-container *ngFor="let SamplesStatusDataRow of getCurrentPageData(); let i = index">
-                                    <tr>
-                                        <td class="fw-bold "> {{SamplesStatusDataRow.bookingId}}</td>
-                                        <td class="fw-bold "> {{SamplesStatusDataRow.instrumentName}}</td>
-                                        <td class="fw-bold text-danger ">{{SamplesStatusDataRow.receivedBy }} </td>
-                                        <td class="fw-bold text-danger ">{{SamplesStatusDataRow.receivedDate }} </td>
-                                        <td class="fw-bold "> {{SamplesStatusDataRow.sampleCount}}</td>
-                                        <td class="fw-bold ">{{ SamplesStatusDataRow.sampleCondition }}</td>
-
-                                    </tr>
-                                </ng-container>
-                            </tbody>
-                        </table>
-                        <div class="pagination">
-                            <a class="" (click)="prevPage()" [class.disabled]="currentPage === 1"> <i
-                                    class="mdi mdi-chevron-left  fs-2"> </i>
-                            </a>
-                            <span class="text-danger p-2">{{ currentPage }} / {{ getTotalPages() }}</span>
-                            <a class="" (click)="nextPage()" [class.disabled]="currentPage === getTotalPages()"><i
-                                    class="mdi mdi-chevron-right  fs-2"> </i></a>
-                        </div>
-                    </div>
-                </ng-container>
-                <ng-template #noRecords>
-                    <p class="fs-2 text-danger text-center ">Try Search With Different Text.</p>
-                </ng-template>
-            </div>
+<section class="dashboard-page py-4">
+  <div class="container-fluid px-3 px-lg-4">
+    <div *ngIf="SamplesStatusData.length > 0; else NoData">
+      <!-- Page Header -->
+      <div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+          <span class="page-pill mb-2">
+            <i class="bi bi-box-seam me-1"></i> Sample Tracking
+          </span>
+          <h1 class="page-title mb-1">Samples Received &amp; Condition Details</h1>
+          <p class="page-subtitle mb-0">
+            Check sample receipt dates, receiving personnel, sample counts, and condition remarks.
+          </p>
         </div>
+
+        <button (click)="exportToExcel()" class="btn btn-export" [disabled]="tmpsSamplesStatusData.length == 0">
+          <i class="bi bi-file-earmark-excel me-2"></i> Export to Excel
+        </button>
+      </div>
+
+      <!-- Main Card -->
+      <div class="dashboard-card shadow-lg">
+        <div class="card-accent-bar"></div>
+
+        <div class="card-inner">
+          <!-- Toolbar -->
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div class="input-group search-group">
+              <span class="input-group-text search-addon">
+                <i class="bi bi-search"></i>
+              </span>
+              <input
+                [(ngModel)]="searchQuery"
+                (keyup)="search()"
+                id="search"
+                type="text"
+                class="form-control search-input"
+                placeholder="Search samples..."
+                aria-label="Search" />
+            </div>
+
+            <div class="record-count-pill">
+              Total: <strong>{{ tmpsSamplesStatusData.length }}</strong> sample record(s)
+            </div>
+          </div>
+
+          <ng-container *ngIf="tmpsSamplesStatusData.length > 0; else noRecords">
+            <div class="table-responsive table-card">
+              <table id="SampleslDataTable" #table class="table align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Booking Id</th>
+                    <th>Instrument Name</th>
+                    <th>Received By</th>
+                    <th>Received On</th>
+                    <th>Number of Samples</th>
+                    <th>Sample Status Remarks</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <ng-container *ngFor="let SamplesStatusDataRow of getCurrentPageData(); let i = index">
+                    <tr>
+                      <td class="fw-semibold">{{ SamplesStatusDataRow.bookingId }}</td>
+                      <td class="fw-semibold">{{ SamplesStatusDataRow.instrumentName }}</td>
+                      <td class="fw-semibold text-brand">{{ SamplesStatusDataRow.receivedBy }}</td>
+                      <td>{{ SamplesStatusDataRow.receivedDate }}</td>
+                      <td>
+                        <span class="count-pill">{{ SamplesStatusDataRow.sampleCount }}</span>
+                      </td>
+                      <td class="remarks-cell">{{ SamplesStatusDataRow.sampleCondition }}</td>
+                    </tr>
+                  </ng-container>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="d-flex justify-content-between align-items-center mt-4">
+              <div class="text-muted small fw-medium">
+                Showing page {{ currentPage }} of {{ getTotalPages() }}
+              </div>
+
+              <nav aria-label="Table pagination">
+                <ul class="pagination pagination-sm mb-0">
+                  <li class="page-item" [class.disabled]="currentPage === 1">
+                    <a class="page-link" (click)="prevPage()" href="javascript:void(0)">
+                      <i class="bi bi-chevron-left"></i>
+                    </a>
+                  </li>
+                  <li class="page-item disabled">
+                    <span class="page-link fw-semibold">
+                      <span class="text-brand">{{ currentPage }}</span> / {{ getTotalPages() }}
+                    </span>
+                  </li>
+                  <li class="page-item" [class.disabled]="currentPage === getTotalPages()">
+                    <a class="page-link" (click)="nextPage()" href="javascript:void(0)">
+                      <i class="bi bi-chevron-right"></i>
+                    </a>
+                  </li>
+                </ul>
+              </nav>
+            </div>
+          </ng-container>
+
+          <ng-template #noRecords>
+            <div class="empty-state-box text-center py-5">
+              <i class="bi bi-search empty-icon mb-2"></i>
+              <h5 class="fw-bold mb-1">No Matching Records</h5>
+              <p class="text-muted small mb-0">Try searching with different text.</p>
+            </div>
+          </ng-template>
+        </div>
+      </div>
     </div>
-    <!-- No Data / No Records Found Template -->
+
+    <!-- No Data Template -->
     <ng-template #NoData>
-        <div class="card card-warning text-center  p-2 mb-4 ">
-            <hr />
-            <div class="row  mb-4  ">
-                <h3 class="text-center fs-2 text-primary mb-4 pb-4"> All Samples Page </h3>
-                <hr />
-                <div class="  text-center py-5 BottomSpace">
-                    <!-- <i class="mdi mdi-check-circle-outline fs-1 d-block mb-3"></i> -->
-                    <p class="fs-4 text-danger ">No Samples Found.</p>
-                </div>
-
-            </div>
+      <div class="container py-5">
+        <div class="dashboard-card shadow-lg mx-auto" style="max-width: 640px;">
+          <div class="card-accent-bar"></div>
+          <div class="card-inner text-center py-5">
+            <i class="bi bi-box-seam empty-icon mb-3"></i>
+            <h3 class="fw-bold mb-2">All Samples Page</h3>
+            <p class="text-danger fw-semibold mb-0">No Samples Found.</p>
+          </div>
         </div>
-        <!-- <div class="row justify-content-center ">
-                <div class="col-12 ">
-                    <div class="card card-warning text-center py-5 BottomSpace">
-                        <h3 mb-4>All Samples Records!</h3>
-                        <i class="mdi mdi-check-circle-outline fs-1 d-block mb-3"></i>
-                        <p class="fs-4 text-dark ">No Samples Found.</p>
-                    </div>
-                </div>
-        </div> -->
+      </div>
     </ng-template>
-    <!-- <ng-template #NoData>
-        <div class="text-center">
-            <h3 class="text-center fs-2 m-5 text-danger pt-5 "> No Record ! </h3>
-            <div class="row mt-4 mb-4">
-                <div class="col-sm-12 text-center">
-                    <div class="mb-3 p-4">
-                        <Label class="form-label fs-4 text-danger ">No Samples Found.</Label>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </ng-template> -->
-</div>
-
-
-
+  </div>
+</section>
 
 <ng-template #viewDescModal2 let-modal>
-    <div class="modal-header">
-        <h5 class="modal-title" id="exampleModalLabel">Get Result Screen </h5>
-        <button type="button" class="btn-close" (click)="modal.close('by: close icon')" aria-label="Close"></button>
+  <div class="modal-header modal-header-brand">
+    <h5 class="modal-title fw-bold" id="exampleModalLabel">
+      <i class="bi bi-clipboard2-data me-2"></i>Get Result Screen
+    </h5>
+    <button type="button" class="btn-close" (click)="modal.close('by: close icon')" aria-label="Close"></button>
+  </div>
+  <div class="modal-body p-4">
+    <div class="table-responsive table-card">
+      <table id="dataTableTestsResults" class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Booking Id</th>
+            <th>Instrument Name</th>
+            <th>Excel File</th>
+            <th>Remarks</th>
+            <th>Results File</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="fw-semibold">{{ SamplesCase.bookingId }}</td>
+            <td>{{ SamplesCase.instrumentName }}</td>
+            <td></td>
+            <td>{{ SamplesCase.remarks }}</td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-    <div class="modal-body">
-        <div class="col-md-12 grid-margin stretch-card">
-            <div class="card">
-                <div class="card-body">
-                    <div class="row mb-4">
-                        <div class="col-sm">
-                            <table id="dataTableTestsResults" class="table">
-                                <thead>
-                                    <tr>
-                                        <!-- <th class=" fs-5 ">User </th> -->
-                                        <th class=" fs-5 ">Booking Id </th>
-                                        <th class=" fs-5 ">Instrument Name </th>
-                                        <th class=" fs-5 ">Excel File </th>
-                                        <th class=" fs-5 ">Remarks </th>
-                                        <th class=" fs-5 ">Results File </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <!-- <td class=" fs-5 p-4 " style="width: 20%;">{{BookingCase.userEmailId != null || SamplesCase.userEmailId !== 'undefined' ? SamplesCase.userEmailId: 'NA' }}</td> -->
-                                        <td class=" fs-5 p-4 " style="width: 20%;">{{SamplesCase.bookingId}} </td>
-                                        <td class=" fs-5 p-4 " style="width: 20%;">{{SamplesCase.instrumentName}} </td>
-                                        <td class=" fs-5 ">
-
-                                        </td>
-                                        <td class=" fs-5 p-4 " style="width: 20%;">
-                                            {{SamplesCase.remarks}}
-                                        </td>
-                                        <td> </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+  </div>
 </ng-template>

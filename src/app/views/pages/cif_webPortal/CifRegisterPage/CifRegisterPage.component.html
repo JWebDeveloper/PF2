@@ -1,4 +1,5 @@
 <app-HomePageTopBar (facilitiesClicked)="gotoFacilities()"></app-HomePageTopBar>
+
 <div class="sticky-bar">
   <ul>
     <li class="apply-now-outer">
@@ -51,185 +52,342 @@
     </div>
   </div>
 </div>
-<section class="section">
+
+<section class="register-section py-4 py-md-5">
   <div class="container">
-    <div class="heading-wraper mb-5">
-      <div class="main-head">
-        <h1>Central Instrumentation Facility</h1>
-        <h2 class="text-center"><span>Registration Page</span></h2>
-      </div>
-    </div>
+    <div class="row align-items-stretch justify-content-center g-4">
+      <!-- Left Showcase Column -->
+      <div class="col-lg-6 d-none d-lg-flex">
+        <div class="register-showcase showcase-panel w-100 h-100 d-flex flex-column justify-content-between">
+          <div class="showcase-top">
+            <span class="portal-pill mb-3">
+              <i class="bi bi-person-plus-fill me-2"></i>New User Registration
+            </span>
+            <h1 class="showcase-title mb-2">
+              Central Instrumentation <span class="text-brand">Facility</span>
+            </h1>
+            <p class="showcase-subtitle mb-0">
+              Create your External Academia or Industry account to request analytical testing, track samples, and manage bookings online.
+            </p>
+          </div>
 
-    <div class="row">
-      <div class="col-md-6 d-none d-lg-block">
-        <img src="https://www.lpu.in/lpu-assets/images/cif/login-left.png" alt="CIF Login" />
-      </div>
+          <div class="showcase-img-wrap mx-auto my-4">
+            <img src="https://www.lpu.in/lpu-assets/images/cif/login-left.png" alt="CIF Registration Illustration" class="img-fluid" />
+          </div>
 
-      <div class="col-md-6 reg-div" >
-
-
-        <form [formGroup]="cifUserForm" (ngSubmit)="Onsubmit()" class="forms-sample" >
-          <div class="cif-register">
-            <div class="row">
-              <div class="col-md-12 mb-3">
-                If you already have an account, just
-                <a class="login-link" routerLink="/Login"><strong>sign in</strong></a>
+          <div class="showcase-bottom ">
+            <div class="info-highlights-card d-none mb-3">
+              <div class="highlight-item">
+                <i class="bi bi-check-circle-fill"></i>
+                <span>Quick online instrument slot booking &amp; fee estimation</span>
               </div>
-
-              <!-- Email -->
-              <div class="col-md-6 mb-3">
-                <label for="EmailId">Email</label>
-                <input type="email" id="EmailId" formControlName="EmailId" class="form-control"
-                  placeholder="Enter Email"
-                  [ngClass]="{'is-invalid': form1.EmailId.invalid && (form1.EmailId.touched || form1.EmailId.dirty || isForm1Submitted)}">
-                <div
-                  *ngIf="form1.EmailId.errors?.required && (form1.EmailId.touched || form1.EmailId.dirty || isForm1Submitted)"
-                  class="invalid-feedback">Required</div>
-                <div
-                  *ngIf="form1.EmailId.errors?.email && (form1.EmailId.touched || form1.EmailId.dirty || isForm1Submitted)"
-                  class="invalid-feedback">Invalid Email</div>
+              <div class="highlight-item">
+                <i class="bi bi-check-circle-fill"></i>
+                <span>Real-time sample processing &amp; result tracking</span>
               </div>
-
-              <!-- Candidate Name -->
-              <div class="col-md-6 mb-3">
-                <label for="CandidateName">Name</label>
-                <input type="text" id="CandidateName" formControlName="CandidateName" class="form-control"
-                  placeholder="Enter Your Name"
-                  [ngClass]="{'is-invalid': form1.CandidateName.invalid && (form1.CandidateName.touched || form1.CandidateName.dirty || isForm1Submitted)}">
-                <div *ngIf="form1.CandidateName.errors?.required && (form1.CandidateName.touched || isForm1Submitted)"
-                  class="invalid-feedback">Required</div>
+              <div class="highlight-item">
+                <i class="bi bi-check-circle-fill"></i>
+                <span>Dedicated support for Academia &amp; Industry researchers</span>
               </div>
-
-              <!-- Supervisor -->
-              <div class="col-md-6 mb-3">
-                <label for="SupervisorName">Supervisor Name</label>
-                <input type="text" id="SupervisorName" formControlName="Supervisorname" class="form-control"
-                  placeholder="Enter Supervisor Name"
-                  [ngClass]="{'is-invalid': form1.Supervisorname.invalid && (form1.Supervisorname.touched || form1.Supervisorname.dirty || isForm1Submitted)}">
-                <div *ngIf="form1.Supervisorname.errors?.required && (form1.Supervisorname.touched || isForm1Submitted)"
-                  class="invalid-feedback">Required</div>
-              </div>
-
-              <!-- Mobile -->
-              <div class="col-md-6 mb-3">
-                <label for="MobileNumber">Mobile</label>
-                <input type="text" id="MobileNumber" formControlName="MobileNumber" class="form-control"
-                  placeholder="Enter Mobile No."
-                  [ngClass]="{'is-invalid': form1.MobileNumber.invalid && (form1.MobileNumber.touched || form1.MobileNumber.dirty || isForm1Submitted)}">
-                <div *ngIf="form1.MobileNumber.errors?.required && (form1.MobileNumber.touched || isForm1Submitted)"
-                  class="invalid-feedback">Required</div>
-                <div *ngIf="form1.MobileNumber.errors?.pattern && (form1.MobileNumber.touched || isForm1Submitted)"
-                  class="invalid-feedback">Invalid Mobile Number</div>
-              </div>
-
-              <!-- Institute -->
-              <div class="col-md-6 mb-3">
-                <label for="InstituteName">Organization</label>
-                <input type="text" id="InstituteName" formControlName="InstituteName" class="form-control"
-                  placeholder="Enter Organization Name"
-                  [ngClass]="{'is-invalid': form1.InstituteName.invalid && (form1.InstituteName.touched || form1.InstituteName.dirty || isForm1Submitted)}">
-                <div *ngIf="form1.InstituteName.errors?.required && (form1.InstituteName.touched || isForm1Submitted)"
-                  class="invalid-feedback">Required</div>
-              </div>
-
-              <!-- Department -->
-              <div class="col-md-6 mb-3">
-                <label for="DepartmentName">Department</label>
-                <input type="text" id="DepartmentName" formControlName="DepartmentName" class="form-control"
-                  placeholder="Enter Department Name"
-                  [ngClass]="{'is-invalid': form1.DepartmentName.invalid && (form1.DepartmentName.touched || form1.DepartmentName.dirty || isForm1Submitted)}">
-                <div *ngIf="form1.DepartmentName.errors?.required && (form1.DepartmentName.touched || isForm1Submitted)"
-                  class="invalid-feedback">Required</div>
-              </div>
-
-              <!-- ID Proof Type -->
-              <div class="col-md-6 mb-3">
-                <label for="IdProofType">ID Proof Type</label>
-                <select id="IdProofType" formControlName="IdProofType" class="form-select"
-                  [ngClass]="{'is-invalid': form1.IdProofType.invalid && (form1.IdProofType.touched || form1.IdProofType.dirty || isForm1Submitted)}">
-                  <option value="" selected>Select</option>
-                  <option value="AadharCard">Aadhar Card</option>
-                  <option value="RegistrationCard">Organisation Card</option>
-                  <option value="PanCard">Pan Card</option>
-                  <option value="LicenseCard">License Card</option>
-                </select>
-                <div *ngIf="form1.IdProofType.errors?.required && (form1.IdProofType.touched || isForm1Submitted)"
-                  class="invalid-feedback">Required</div>
-              </div>
-
-              <!-- ID Proof Number -->
-              <div class="col-md-6 mb-3">
-                <label for="IdProofNumber">ID Proof Number</label>
-                <input type="text" id="IdProofNumber" formControlName="IdProofNumber" class="form-control"
-                  placeholder="Enter ID Proof Number"
-                  [ngClass]="{'is-invalid': form1.IdProofNumber.invalid && (form1.IdProofNumber.touched || form1.IdProofNumber.dirty || isForm1Submitted)}">
-                <div *ngIf="form1.IdProofNumber.errors?.required && (form1.IdProofNumber.touched || isForm1Submitted)"
-                  class="invalid-feedback">Required</div>
-              </div>
-
-              <!-- Address -->
-              <div class="col-md-12 mb-3">
-                <label for="Address">Address</label>
-                <textarea id="Address" formControlName="Address" class="form-control" placeholder="Enter Address"
-                  [ngClass]="{'is-invalid': form1.Address.invalid && (form1.Address.touched || form1.Address.dirty || isForm1Submitted)}"></textarea>
-                <div *ngIf="form1.Address.errors?.required && (form1.Address.touched || isForm1Submitted)"
-                  class="invalid-feedback">Required</div>
-              </div>
-
-              <!-- Password -->
-              <div class="col-md-6 mb-3">
-                <label for="Password">Password</label>
-                <input type="password" id="Password" formControlName="Password" class="form-control"
-                  placeholder="Enter Password"
-                  [ngClass]="{'is-invalid': form1.Password.invalid && (form1.Password.touched || form1.Password.dirty || isForm1Submitted)}">
-                <div *ngIf="form1.Password.errors?.required && (form1.Password.touched || isForm1Submitted)"
-                  class="invalid-feedback">Required</div>
-                <div *ngIf="form1.Password.errors?.minlength && (form1.Password.touched || isForm1Submitted)"
-                  class="invalid-feedback">Password must be at least 6 characters</div>
-              </div>
-
-              <!-- Confirm Password -->
-              <div class="col-md-6 mb-3">
-                <label for="ConfirmPassword">Confirm Password</label>
-                <input type="password" id="ConfirmPassword" formControlName="ConfirmPassword" class="form-control"
-                  placeholder="Confirm Password"
-                  [ngClass]="{'is-invalid': form1.ConfirmPassword.invalid && (form1.ConfirmPassword.touched || form1.ConfirmPassword.dirty || isForm1Submitted)}">
-                <div
-                  *ngIf="form1.ConfirmPassword.errors?.required && (form1.ConfirmPassword.touched || isForm1Submitted)"
-                  class="invalid-feedback">Required</div>
-                <div
-                  *ngIf="form1.ConfirmPassword.errors?.mismatch && (form1.ConfirmPassword.touched || isForm1Submitted)"
-                  class="invalid-feedback">Passwords do not match</div>
-              </div>
-
-              <!-- Role -->
-              <div class="col-md-6 mb-3">
-                <label for="UserRole">Role</label>
-                <select id="UserRole" formControlName="UserRole" class="form-select"
-                  [ngClass]="{'is-invalid': form1.UserRole.invalid && (form1.UserRole.touched || form1.UserRole.dirty || isForm1Submitted)}">
-                  <option value="" selected>Select Role</option>
-                  <option value="400001">External Academia</option>
-                  <option value="400002">Industry Users</option>
-                </select>
-                <div *ngIf="form1.UserRole.errors?.required && (form1.UserRole.touched || isForm1Submitted)"
-                  class="invalid-feedback">Required</div>
-              </div>
-
             </div>
 
-            <div class="col-md-12 mb-4 text-center">
-              <button type="submit" class="btn btn-primary border-0 px-5  "
-                [disabled]="cifUserForm.invalid">Submit</button>
-              <button type="button" class="btn btn-secondary ms-2 border-0 px-5 " (click)="OnReset()">Reset</button>
+            <div class="showcase-quick-links d-flex align-items-center justify-content-between flex-wrap gap-2 pt-3">
+              <a routerLink="/LpuLogin" class="quick-link">
+                <i class="bi bi-building me-1"></i> Internal Login
+              </a>
+              <a routerLink="/recoverAccount" class="quick-link">
+                <i class="bi bi-key me-1"></i> Recover Account
+              </a>
             </div>
           </div>
-        </form>
+        </div>
+      </div>
+
+      <!-- Right Registration Card Column -->
+      <div class="col-lg-6 d-flex">
+        <div class="register-card shadow-lg w-100 h-100">
+          <div class="card-accent-bar"></div>
+
+          <div class="card-inner">
+            <!-- Header -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-4 border-bottom">
+              <div>
+                <h2 class="card-title mb-1">Create <span class="text-brand">Account</span></h2>
+                <p class="card-subtitle mb-0">Fill in your details below to register with CIF @ LPU</p>
+              </div>
+              <div class="signin-pill">
+                Already registered?
+                <a class="login-link ms-1" routerLink="/Login"><strong>Sign in</strong></a>
+              </div>
+            </div>
+
+            <!-- 3-Step Wizard Progress Stepper -->
+            <div class="progress-steps mb-4">
+              <div class="step" [class.active]="currentStep === 1" [class.completed]="currentStep > 1"
+                (click)="currentStep > 1 && (currentStep = 1)" [style.cursor]="currentStep > 1 ? 'pointer' : 'default'">
+                <div class="step-number">
+                  <i *ngIf="currentStep > 1" class="bi bi-check-lg"></i>
+                  <span *ngIf="currentStep <= 1">1</span>
+                </div>
+                <div class="step-label">Personal Info</div>
+              </div>
+
+              <div class="step-connector" [class.completed]="currentStep > 1"></div>
+
+              <div class="step" [class.active]="currentStep === 2" [class.completed]="currentStep > 2"
+                (click)="currentStep > 2 && (currentStep = 2)" [style.cursor]="currentStep > 2 ? 'pointer' : 'default'">
+                <div class="step-number">
+                  <i *ngIf="currentStep > 2" class="bi bi-check-lg"></i>
+                  <span *ngIf="currentStep <= 2">2</span>
+                </div>
+                <div class="step-label">Organization</div>
+              </div>
+
+              <div class="step-connector" [class.completed]="currentStep > 2"></div>
+
+              <div class="step" [class.active]="currentStep === 3">
+                <div class="step-number">3</div>
+                <div class="step-label">Security &amp; Role</div>
+              </div>
+            </div>
+
+            <form [formGroup]="cifUserForm" (ngSubmit)="Onsubmit()" class="forms-sample" novalidate>
+              <!-- Step 1: Personal & Contact -->
+              <div *ngIf="currentStep === 1" class="form-group-section fade-in">
+                <div class="section-label mb-3">
+                  <span class="step-pill">Step 1 of 3</span>
+                  <span>Personal &amp; Contact Information</span>
+                </div>
+
+                <div class="row g-3">
+                  <!-- Email -->
+                  <div class="col-md-6">
+                    <label for="EmailId" class="form-label fw-semibold">
+                      Email Address <span class="text-danger">*</span>
+                    </label>
+                    <input type="email" id="EmailId" formControlName="EmailId" class="form-control custom-input"
+                      placeholder="Enter Email"
+                      [ngClass]="{'is-invalid': form1.EmailId.invalid && (form1.EmailId.touched || form1.EmailId.dirty || isForm1Submitted)}">
+                    <div *ngIf="form1.EmailId.errors?.required && (form1.EmailId.touched || form1.EmailId.dirty || isForm1Submitted)"
+                      class="invalid-feedback d-block">Required</div>
+                    <div *ngIf="form1.EmailId.errors?.email && (form1.EmailId.touched || form1.EmailId.dirty || isForm1Submitted)"
+                      class="invalid-feedback d-block">Invalid Email</div>
+                  </div>
+
+                  <!-- Candidate Name -->
+                  <div class="col-md-6">
+                    <label for="CandidateName" class="form-label fw-semibold">
+                      Full Name <span class="text-danger">*</span>
+                    </label>
+                    <input type="text" id="CandidateName" formControlName="CandidateName" class="form-control custom-input"
+                      placeholder="Enter Your Name"
+                      [ngClass]="{'is-invalid': form1.CandidateName.invalid && (form1.CandidateName.touched || form1.CandidateName.dirty || isForm1Submitted)}">
+                    <div *ngIf="form1.CandidateName.errors?.required && (form1.CandidateName.touched || isForm1Submitted)"
+                      class="invalid-feedback d-block">Required</div>
+                  </div>
+
+                  <!-- Supervisor -->
+                  <div class="col-md-6">
+                    <label for="SupervisorName" class="form-label fw-semibold">
+                      Supervisor Name <span class="text-danger">*</span>
+                    </label>
+                    <input type="text" id="SupervisorName" formControlName="Supervisorname" class="form-control custom-input"
+                      placeholder="Enter Supervisor Name"
+                      [ngClass]="{'is-invalid': form1.Supervisorname.invalid && (form1.Supervisorname.touched || form1.Supervisorname.dirty || isForm1Submitted)}">
+                    <div *ngIf="form1.Supervisorname.errors?.required && (form1.Supervisorname.touched || isForm1Submitted)"
+                      class="invalid-feedback d-block">Required</div>
+                  </div>
+
+                  <!-- Mobile -->
+                  <div class="col-md-6">
+                    <label for="MobileNumber" class="form-label fw-semibold">
+                      Mobile Number <span class="text-danger">*</span>
+                    </label>
+                    <input type="text" id="MobileNumber" formControlName="MobileNumber" class="form-control custom-input"
+                      placeholder="10-digit Mobile No."
+                      [ngClass]="{'is-invalid': form1.MobileNumber.invalid && (form1.MobileNumber.touched || form1.MobileNumber.dirty || isForm1Submitted)}">
+                    <div *ngIf="form1.MobileNumber.errors?.required && (form1.MobileNumber.touched || isForm1Submitted)"
+                      class="invalid-feedback d-block">Required</div>
+                    <div *ngIf="form1.MobileNumber.errors?.pattern && (form1.MobileNumber.touched || isForm1Submitted)"
+                      class="invalid-feedback d-block">Invalid Mobile Number</div>
+                  </div>
+                </div>
+
+                <div class="d-flex flex-column flex-sm-row gap-3 pt-4 mt-2">
+                  <button type="button" class="btn btn-reset flex-shrink-0" (click)="OnReset()">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
+                  </button>
+                  <button type="button" class="btn btn-brand flex-grow-1" (click)="nextStep()">
+                    Next: Organization <i class="bi bi-arrow-right ms-2"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Step 2: Organization & Verification -->
+              <div *ngIf="currentStep === 2" class="form-group-section fade-in">
+                <div class="section-label mb-3">
+                  <span class="step-pill">Step 2 of 3</span>
+                  <span>Organization &amp; Verification</span>
+                </div>
+
+                <div class="row g-3">
+                  <!-- Institute -->
+                  <div class="col-md-6">
+                    <label for="InstituteName" class="form-label fw-semibold">
+                      Organization <span class="text-danger">*</span>
+                    </label>
+                    <input type="text" id="InstituteName" formControlName="InstituteName" class="form-control custom-input"
+                      placeholder="Enter Organization Name"
+                      [ngClass]="{'is-invalid': form1.InstituteName.invalid && (form1.InstituteName.touched || form1.InstituteName.dirty || isForm1Submitted)}">
+                    <div *ngIf="form1.InstituteName.errors?.required && (form1.InstituteName.touched || isForm1Submitted)"
+                      class="invalid-feedback d-block">Required</div>
+                  </div>
+
+                  <!-- Department -->
+                  <div class="col-md-6">
+                    <label for="DepartmentName" class="form-label fw-semibold">
+                      Department <span class="text-danger">*</span>
+                    </label>
+                    <input type="text" id="DepartmentName" formControlName="DepartmentName" class="form-control custom-input"
+                      placeholder="Enter Department Name"
+                      [ngClass]="{'is-invalid': form1.DepartmentName.invalid && (form1.DepartmentName.touched || form1.DepartmentName.dirty || isForm1Submitted)}">
+                    <div *ngIf="form1.DepartmentName.errors?.required && (form1.DepartmentName.touched || isForm1Submitted)"
+                      class="invalid-feedback d-block">Required</div>
+                  </div>
+
+                  <!-- ID Proof Type -->
+                  <div class="col-md-6">
+                    <label for="IdProofType" class="form-label fw-semibold">
+                      ID Proof Type <span class="text-danger">*</span>
+                    </label>
+                    <select id="IdProofType" formControlName="IdProofType" class="form-select custom-input"
+                      [ngClass]="{'is-invalid': form1.IdProofType.invalid && (form1.IdProofType.touched || form1.IdProofType.dirty || isForm1Submitted)}">
+                      <option value="" selected>Select ID Type</option>
+                      <option value="AadharCard">Aadhar Card</option>
+                      <option value="RegistrationCard">Organisation Card</option>
+                      <option value="PanCard">Pan Card</option>
+                      <option value="LicenseCard">License Card</option>
+                    </select>
+                    <div *ngIf="form1.IdProofType.errors?.required && (form1.IdProofType.touched || isForm1Submitted)"
+                      class="invalid-feedback d-block">Required</div>
+                  </div>
+
+                  <!-- ID Proof Number -->
+                  <div class="col-md-6">
+                    <label for="IdProofNumber" class="form-label fw-semibold">
+                      ID Proof Number <span class="text-danger">*</span>
+                    </label>
+                    <input type="text" id="IdProofNumber" formControlName="IdProofNumber" class="form-control custom-input"
+                      placeholder="Enter ID Proof Number"
+                      [ngClass]="{'is-invalid': form1.IdProofNumber.invalid && (form1.IdProofNumber.touched || form1.IdProofNumber.dirty || isForm1Submitted)}">
+                    <div *ngIf="form1.IdProofNumber.errors?.required && (form1.IdProofNumber.touched || isForm1Submitted)"
+                      class="invalid-feedback d-block">Required</div>
+                  </div>
+
+                  <!-- Address -->
+                  <div class="col-md-12">
+                    <label for="Address" class="form-label fw-semibold">
+                      Address <span class="text-danger">*</span>
+                    </label>
+                    <textarea id="Address" formControlName="Address" class="form-control custom-textarea" rows="3"
+                      placeholder="Enter Correspondence Address"
+                      [ngClass]="{'is-invalid': form1.Address.invalid && (form1.Address.touched || form1.Address.dirty || isForm1Submitted)}"></textarea>
+                    <div *ngIf="form1.Address.errors?.required && (form1.Address.touched || isForm1Submitted)"
+                      class="invalid-feedback d-block">Required</div>
+                  </div>
+                </div>
+
+                <div class="d-flex gap-3 pt-4 mt-2">
+                  <button type="button" class="btn btn-reset flex-shrink-0" (click)="prevStep()">
+                    <i class="bi bi-arrow-left me-1"></i> Back
+                  </button>
+                  <button type="button" class="btn btn-brand flex-grow-1" (click)="nextStep()">
+                    Next: Security &amp; Role <i class="bi bi-arrow-right ms-2"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Step 3: Account Security & Role -->
+              <div *ngIf="currentStep === 3" class="form-group-section fade-in">
+                <div class="section-label mb-3">
+                  <span class="step-pill step-pill-success">Step 3 of 3</span>
+                  <span>Account Security &amp; Role</span>
+                </div>
+
+                <div class="row g-3">
+                  <!-- Role -->
+                  <div class="col-md-12">
+                    <label for="UserRole" class="form-label fw-semibold">
+                      Account Role <span class="text-danger">*</span>
+                    </label>
+                    <select id="UserRole" formControlName="UserRole" class="form-select custom-input"
+                      [ngClass]="{'is-invalid': form1.UserRole.invalid && (form1.UserRole.touched || form1.UserRole.dirty || isForm1Submitted)}">
+                      <option value="" selected>Select Role</option>
+                      <option value="400001">External Academia</option>
+                      <option value="400002">Industry Users</option>
+                    </select>
+                    <div *ngIf="form1.UserRole.errors?.required && (form1.UserRole.touched || isForm1Submitted)"
+                      class="invalid-feedback d-block">Required</div>
+                  </div>
+
+                  <!-- Password -->
+                  <div class="col-md-6">
+                    <label for="Password" class="form-label fw-semibold">
+                      Password <span class="text-danger">*</span>
+                    </label>
+                    <div class="input-icon-wrapper">
+                      <input [type]="showPassword ? 'text' : 'password'" id="Password" formControlName="Password"
+                        class="form-control custom-input has-trailing-btn" placeholder="Enter Password (min 6 chars)"
+                        [ngClass]="{'is-invalid': form1.Password.invalid && (form1.Password.touched || form1.Password.dirty || isForm1Submitted)}">
+                      <button type="button" class="btn-toggle-eye" (click)="showPassword = !showPassword"
+                        [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+                        <i class="bi" [ngClass]="showPassword ? 'bi-eye-slash' : 'bi-eye'"></i>
+                      </button>
+                    </div>
+                    <div *ngIf="form1.Password.errors?.required && (form1.Password.touched || isForm1Submitted)"
+                      class="invalid-feedback d-block">Required</div>
+                    <div *ngIf="form1.Password.errors?.minlength && (form1.Password.touched || isForm1Submitted)"
+                      class="invalid-feedback d-block">Password must be at least 6 characters</div>
+                  </div>
+
+                  <!-- Confirm Password -->
+                  <div class="col-md-6">
+                    <label for="ConfirmPassword" class="form-label fw-semibold">
+                      Confirm Password <span class="text-danger">*</span>
+                    </label>
+                    <div class="input-icon-wrapper">
+                      <input [type]="showConfirmPassword ? 'text' : 'password'" id="ConfirmPassword"
+                        formControlName="ConfirmPassword" class="form-control custom-input has-trailing-btn"
+                        placeholder="Confirm Password"
+                        [ngClass]="{'is-invalid': form1.ConfirmPassword.invalid && (form1.ConfirmPassword.touched || form1.ConfirmPassword.dirty || isForm1Submitted)}">
+                      <button type="button" class="btn-toggle-eye" (click)="showConfirmPassword = !showConfirmPassword"
+                        [attr.aria-label]="showConfirmPassword ? 'Hide password' : 'Show password'">
+                        <i class="bi" [ngClass]="showConfirmPassword ? 'bi-eye-slash' : 'bi-eye'"></i>
+                      </button>
+                    </div>
+                    <div *ngIf="form1.ConfirmPassword.errors?.required && (form1.ConfirmPassword.touched || isForm1Submitted)"
+                      class="invalid-feedback d-block">Required</div>
+                    <div *ngIf="form1.ConfirmPassword.errors?.mismatch && (form1.ConfirmPassword.touched || isForm1Submitted)"
+                      class="invalid-feedback d-block">Passwords do not match</div>
+                  </div>
+                </div>
+
+                <div class="d-flex flex-column flex-sm-row gap-3 pt-4 mt-2">
+                  <button type="button" class="btn btn-reset flex-shrink-0" (click)="prevStep()">
+                    <i class="bi bi-arrow-left me-1"></i> Back
+                  </button>
+                  <button type="submit" class="btn btn-brand flex-grow-1" [disabled]="cifUserForm.invalid">
+                    <i class="bi bi-check2-circle me-2"></i> Create Account
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 </section>
-
-
 
 <section class="section bg-dark-yellow d-none" #facilitiesSection>
   <div class="container">
@@ -248,10 +406,9 @@
         measurements, structure determination and chemical analysis. Click on the instrument name in the
         following table to view their description.</p>
     </div>
-    <div class="row cif-facilties"  >
+    <div class="row cif-facilties">
       <div class="col-md-3" *ngFor="let InstrumentData of tmpsInstrumentsDataData; let i = index" [attr.data-index]="i">
         <div class="mb-4">
-
           <div *ngIf="loadingStates[i]"
             class="spinner-border text-primary position-absolute top-50 start-50 translate-middle" role="status">
             <span class="visually-hidden">Loading...</span>
@@ -264,39 +421,30 @@
             data-is-active="instrument.isActive ? 'true' : 'false'}">
             {{InstrumentData.instrumentName}}
           </a>
-          <!-- <a
-                      (click)="VisitUrl('/ourInstruments',InstrumentData.instrumentName.slice(0,10), InstrumentData.id, InstrumentData.categoryId)">
-                      {{InstrumentData.instrumentName}}
-                  </a> -->
         </div>
       </div>
     </div>
   </div>
 </section>
+
 <ng-template #ErrorCard>
-   <div class="text-center" >
-        <h3 class="text-center fs-2 m-5 text-danger pt-5 "> No Record ! </h3>
-        <div class="row mt-4 mb-4">
-            <div class="col-sm-12 text-center">
-                <div class="mb-3 p-4">
-                    <Label class="form-label fs-4 text-danger ">No Data Found.</Label>
-                </div>
-            </div>
+  <div class="text-center">
+    <h3 class="text-center fs-2 m-5 text-danger pt-5"> No Record ! </h3>
+    <div class="row mt-4 mb-4">
+      <div class="col-sm-12 text-center">
+        <div class="mb-3 p-4">
+          <Label class="form-label fs-4 text-danger">No Data Found.</Label>
         </div>
+      </div>
     </div>
-  <!-- <div class="col-md-6 login-div alert alert-danger card mt-3" role="alert">
-    <div class="card-body text-center">
-      <h5 class="card-title">Server Connection Error</h5>
-      <p class="card-text">Error</p>
-    </div>
-  </div> -->
+  </div>
 </ng-template>
 
 <section class="section bg-dark-yellow">
   <div class="container">
     <div class="heading-wraper">
       <div class="main-head">
-        <h2>Events & Happenings</h2>
+        <h2>Events &amp; Happenings</h2>
         <div class="inner-testi-slider-nav">
           <button id="prev_event_slide" class="inner-testi-prev-arrow" (click)="carousel.prev()">
             <img src="https://www.lpu.in/lpu-assets/images/icons/vector-left.svg" />
@@ -323,190 +471,3 @@
     </ngb-carousel>
   </div>
 </section>
-<!-- <section class="section">
-    <div class="container">
-      <div class="heading-wraper mb-5">
-        <div class="main-head">
-          <h1>Central Instrumentation Facility</h1>
-          <h2 class="text-center"><span>Registration Page</span></h2>
-        </div>
-      </div>
-        <div class="row">
-            <div class="col-md-6 d-none d-lg-block">
-              <img src="https://www.lpu.in/lpu-assets/images/cif/login-left.png" />
-                
-            </div>
-            <div class="col-md-6 d-none login-div">
-                <div class="cif-login">
-                    <div class="mb-4 cif-input-group">
-                        <label class="form-label" for="loginid">Login ID</label>
-                        <input type="text" class="form-control" placeholder="Enter Login ID" id="loginid">
-                        <i class="input-user"></i>
-                    </div>
-                    <div class="mb-4 cif-input-group">
-                        <label class="form-label" for="password">Password</label>
-                        <input type="password" class="form-control" id="password" placeholder="enter password">
-                        <i toggle="#password" class="input-eye input-eye-slash toggle-password"></i>
-                    </div>
-                    <div class="mb-4 text-center">
-                        <button type="submit" class="lpu-btn border-0 px-5 mb-3">Submit</button>
-                        <a href="" class="link-btn justify-content-center">
-                            Forget your password?
-                        </a>
-                    </div>
-                </div>
-                <div class="mt-3 mb-4">
-                    Don't have an account? <a class="reg-link"><strong>Register</strong></a>
-                </div>
-                <div class="mt-3 mb-4">
-                    By Login you agree with <a href="">terms and conditions</a> and <a href="">privercy policy</a>
-                </div>
-
-            </div>
-            <div class="col-md-6 reg-div">
-              <form [formGroup]="cifUserForm" (ngSubmit)="Onsubmit()" class="forms-sample">
-                <div class="cif-register">
-                  <div class="row">
-                    <div class="col-md-12 mb-3">
-                      If you already has an account, just <a class="login-link" routerLink="/Login"><strong>sign in</strong></a>
-                    </div>
-                    <form [formGroup]="cifUserForm" (ngSubmit)="Onsubmit()" class="forms-sample">
-                      <div class="row">
-                        <div class="col-md-6 mb-3">
-                          <label for="EmailId">Email</label>
-                          <input type="email" id="EmailId" formControlName="EmailId" class="form-control" [(ngModel)]="emailId"
-                            placeholder="Enter Email" [ngClass]="{'is-invalid': isForm1Submitted && form1.EmailId.errors}">
-                          <div *ngIf="isForm1Submitted && form1.EmailId.errors?.required" class="invalid-feedback">Required
-                          </div>
-                          <div *ngIf="isForm1Submitted && form1.EmailId.errors?.email" class="invalid-feedback">Invalid Email
-                          </div>
-                        </div>
-            
-                        <div class="col-md-6 mb-3">
-                          <label for="CandidateName">Name</label>
-                          <input type="text" id="CandidateName" formControlName="CandidateName" class="form-control"
-                            [(ngModel)]="candidateName" placeholder="Enter Your Name"
-                            [ngClass]="{'is-invalid': isForm1Submitted && form1.CandidateName.errors}">
-                          <div *ngIf="isForm1Submitted && form1.CandidateName.errors?.required" class="invalid-feedback">
-                            Required</div>
-                        </div>
-            
-                        <div class="col-md-6 mb-3">
-                          <label for="SupervisorName">Name of Supervisor</label>
-                          <input type="text" id="SupervisorName" formControlName="Supervisorname" class="form-control"
-                            [(ngModel)]="supervisorName" placeholder="Enter Supervisor Name"
-                            [ngClass]="{'is-invalid': isForm1Submitted && form1.Supervisorname.errors}">
-                          <div *ngIf="isForm1Submitted && form1.Supervisorname.errors?.required" class="invalid-feedback">
-                            Required</div>
-                        </div>
-            
-                        <div class="col-md-6 mb-3">
-                          <label for="MobileNumber">Mobile</label>
-                          <input type="text" id="MobileNumber" formControlName="MobileNumber" class="form-control"
-                            [(ngModel)]="mobileNumber" placeholder="Enter Mobile No."
-                            [ngClass]="{'is-invalid': isForm1Submitted && form1.MobileNumber.errors}">
-                          <div *ngIf="isForm1Submitted && form1.MobileNumber.errors?.required" class="invalid-feedback">Required
-                          </div>
-                          <div *ngIf="isForm1Submitted && form1.MobileNumber.errors?.pattern" class="invalid-feedback">Invalid
-                            Mobile Number</div>
-                        </div>
-            
-                        <div class="col-md-6 mb-3">
-                          <label for="InstituteName">Organization</label>
-                          <input type="text" id="InstituteName" formControlName="InstituteName" class="form-control"
-                            [(ngModel)]="instituteName" placeholder="Enter Organization Name"
-                            [ngClass]="{'is-invalid': isForm1Submitted && form1.InstituteName.errors}">
-                          <div *ngIf="isForm1Submitted && form1.InstituteName.errors?.required" class="invalid-feedback">
-                            Required</div>
-                        </div>
-            
-                        <div class="col-md-6 mb-3">
-                          <label for="DepartmentName">Department</label>
-                          <input type="text" id="DepartmentName" formControlName="DepartmentName" class="form-control"
-                            [(ngModel)]="departmentName" placeholder="Enter Department Name"
-                            [ngClass]="{'is-invalid': isForm1Submitted && form1.DepartmentName.errors}">
-                          <div *ngIf="isForm1Submitted && form1.DepartmentName.errors?.required" class="invalid-feedback">
-                            Required</div>
-                        </div>
-            
-                        <div class="col-md-6 mb-3">
-                          <label for="IdProofType">ID Proof Type</label>
-                          <select id="IdProofType" formControlName="IdProofType" class="form-select" [(ngModel)]="idProofType"
-                            [ngClass]="{'is-invalid': isForm1Submitted && form1.IdProofType.errors}">
-                            <option value="" selected>Select</option>
-                            <option value="AadharCard">Aadhar Card</option>
-                            <option value="RegistrationCard">Organisation Card</option>
-                            <option value="PanCard">Pan Card</option>
-                            <option value="LicenseCard">License Card</option>
-                          </select>
-                          <div *ngIf="isForm1Submitted && form1.IdProofType.errors?.required" class="invalid-feedback">Required
-                          </div>
-                        </div>
-            
-                        <div class="col-md-6 mb-3">
-                          <label for="IdProofNumber">ID Proof Number</label>
-                          <input type="text" id="IdProofNumber" formControlName="IdProofNumber" class="form-control"
-                            [(ngModel)]="idProofNumber" placeholder="Enter ID Proof Number"
-                            [ngClass]="{'is-invalid': isForm1Submitted && form1.IdProofNumber.errors}">
-                          <div *ngIf="isForm1Submitted && form1.IdProofNumber.errors?.required" class="invalid-feedback">
-                            Required</div>
-                        </div>
-            
-                        <div class="col-md-12 mb-3">
-                          <label for="Address">Address</label>
-                          <textarea id="Address" formControlName="Address" class="form-control" [(ngModel)]="address"
-                            placeholder="Enter Address"
-                            [ngClass]="{'is-invalid': isForm1Submitted && form1.Address.errors}"></textarea>
-                          <div *ngIf="isForm1Submitted && form1.Address.errors?.required" class="invalid-feedback">Required
-                          </div>
-                        </div>
-            
-                        <div class="col-md-6 mb-3">
-                          <label for="Password">Password</label>
-                          <input type="password" id="Password" formControlName="Password" class="form-control"
-                            [(ngModel)]="password" placeholder="Enter Password"
-                            [ngClass]="{'is-invalid': isForm1Submitted && form1.Password.errors}">
-                          <div *ngIf="isForm1Submitted && form1.Password.errors?.required" class="invalid-feedback">Required
-                          </div>
-                          <div *ngIf="isForm1Submitted && form1.Password.errors?.minlength" class="invalid-feedback">Password
-                            must be at least 6 characters long</div>
-                        </div>
-            
-                        <div class="col-md-6 mb-3">
-                          <label for="ConfirmPassword">Confirm Password</label>
-                          <input type="password" id="ConfirmPassword" formControlName="ConfirmPassword" class="form-control"
-                            placeholder="Confirm Password"
-                            [ngClass]="{'is-invalid': isForm1Submitted && form1.ConfirmPassword.errors}">
-                          <div *ngIf="isForm1Submitted && form1.ConfirmPassword.errors?.required" class="invalid-feedback">
-                            Required</div>
-                     
-                        </div>
-            
-                        <div class="col-md-6 mb-3">
-                          <label for="UserRole">Role</label>
-                          <select id="UserRole" formControlName="UserRole" class="form-select" [(ngModel)]="userRole"
-                            [ngClass]="{'is-invalid': isForm1Submitted && form1.UserRole.errors}">
-                            <option value="" selected>Select Role</option>
-                         
-                            <option value="400001">External Academia</option>
-                            <option value="400002">Industry Users</option>
-                          </select>
-                          <div *ngIf="isForm1Submitted && form1.UserRole.errors?.required" class="invalid-feedback">Required
-                          </div>
-                        </div>
-            
-                      </div>
-                    </form>
-                  </div>
-            
-            
-                  <div class="col-md-12 mb-4 text-center">
-                    <button type="submit" class="lpu-btn border-0 px-5 mb-3">Submit</button>
-                  </div>
-                </div>
-              </form>
-            </div>
-
-        </div>
-    </div>
-</section> -->

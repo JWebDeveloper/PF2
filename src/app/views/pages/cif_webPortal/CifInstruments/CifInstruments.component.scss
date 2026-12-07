@@ -1,155 +1,342 @@
-.selected-instrument {  
-  color: #fff;   
-  background: #ef7d00 !important; 
-  border-left: 6px solid #ff6a00;
-  outline: 2px solid rgba(239, 125, 0, 0.12);
-   
+$brand-orange: #ef7d00;
+$brand-orange-light: #ff9219;
+$brand-yellow: #fdb913;
+$brand-yellow-bg: #f8c51c;
+$brand-maroon: #b1040e;
+$text-primary: #1f2937;
+$text-secondary: #4b5563;
+$border-subtle: #e5e7eb;
+$success-green: #198754;
+$danger-red: #dc3545;
+
+.text-brand {
+  color: $brand-orange;
 }
 
-.ImageSizes {
-  height: 35rem;
-  width: 50.5rem;
+/* Hero Section */
+.instruments-hero-section {
+  background: linear-gradient(135deg, #fffdf9 0%, #f5f7fa 60%, #fff5e6 100%);
 }
 
-.grid {
-  display: grid;
-  grid-template-rows: repeat(var(--bs-rows, 1), 1fr);
-  grid-template-columns: repeat(var(--bs-columns, 12), 1fr);
-  gap: var(--bs-gap, 1.5rem);
+.hero-card {
+  background-color: #ffffff;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba($brand-orange, 0.14);
+  box-shadow: 0 18px 45px rgba(17, 24, 39, 0.07), 0 4px 12px rgba($brand-orange, 0.05);
+
+  .hero-accent-bar {
+    height: 5px;
+    width: 100%;
+    background: linear-gradient(90deg, $brand-orange 0%, $brand-yellow 60%, $brand-maroon 100%);
+  }
+
+  .hero-inner {
+    padding: 32px 30px 28px;
+  }
+
+  .hero-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    background-color: rgba($brand-orange, 0.12);
+    color: $brand-orange;
+  }
+
+  .hero-title {
+    font-size: 30px;
+    font-weight: 800;
+    color: $text-primary;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-description {
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: $text-secondary;
+  }
 }
 
-.cifInstrumentBlock {
-  background-color: #f5efe3;
-  color: #555;
-  font-size: 15px;
-  font-weight: 500;
-  padding: 12px 16px;
-  text-align: center;
-  display: grid;
+.btn-outline-portal {
+  height: 40px;
+  padding: 0 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  background-color: #ffffff;
+  color: $text-primary;
+  display: inline-flex;
   align-items: center;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.15s ease;
+
+  &:hover {
+    border-color: $brand-orange;
+    color: $brand-orange;
+    background-color: #fffaf2;
+  }
 }
 
-/* CSS file (e.g., styles.css) */
+.btn-brand {
+  height: 40px;
+  padding: 0 18px;
+  font-size: 13.5px;
+  font-weight: 600;
+  border-radius: 8px;
+  border: none;
+  color: #ffffff;
+  background: linear-gradient(135deg, $brand-orange 0%, $brand-orange-light 100%);
+  box-shadow: 0 4px 12px rgba($brand-orange, 0.25);
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba($brand-orange, 0.35);
+    color: #ffffff;
+  }
+}
+
+/* Instrument Selector Grid */
 .instrument-grid,
 #instrumentGrid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  /* default: 5 columns */
-  gap: 16px;
+  gap: 12px;
   margin: 0 auto;
-  padding: 10px;
-  align-items: start;
+  align-items: stretch;
+}
 
-  /* ensure each block fills the grid cell and preserves existing padding */
-  .instrument-block {
-    // width: 100%;
-    max-width: 100%;
-    display: block;
-    height: 6.75rem;
+.instrument-block {
+  background-color: #faf7f2;
+  border: 1px solid rgba($brand-orange, 0.2);
+  border-radius: 10px;
+  padding: 14px 12px;
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    background-color: #fff3e0;
+    border-color: $brand-orange;
+    box-shadow: 0 6px 14px rgba($brand-orange, 0.14);
+
+    .instrument-link {
+      color: $brand-orange;
+    }
   }
 
-  /* instrument link should be full-width, wrap long names and remain accessible */
+  &.selected-instrument {
+    background: linear-gradient(135deg, $brand-orange 0%, $brand-orange-light 100%) !important;
+    border-color: $brand-orange;
+    box-shadow: 0 8px 18px rgba($brand-orange, 0.28);
+
+    .instrument-link {
+      color: #ffffff !important;
+    }
+  }
+
   .instrument-link {
-    display: block;
+    color: $text-primary;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.35;
     white-space: normal;
     word-break: break-word;
     overflow-wrap: anywhere;
   }
 }
 
-.instrument-block {
-  color: black;
-  background-color: #f5efe3;
-  padding: 15px;
-  text-align: center;
-  border: 1px solid #ddd;
-  border-radius: 5px;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+/* Selected Instrument Details Section */
+.bg-dark-yellow {
+  background: linear-gradient(180deg, $brand-yellow 0%, $brand-yellow-bg 100%);
 }
 
-.instrument-block:hover {
-  transform: scale(1.05);
-  color: black;
-  background-color: #ef7d00 !important;
-  // box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);  
-}
+.detail-card {
+  background-color: #ffffff;
+  border-radius: 16px;
+  padding: 28px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
 
-.instrument-link {
-  color: #000;
-  text-decoration: none;
-  font-weight: bold;
-}
+  .detail-kicker {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: $brand-orange;
+    background-color: rgba($brand-orange, 0.1);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
 
-/* Responsive breakpoints: tune visible columns per viewport */
-@media (max-width: 1200px) {
+  .detail-title {
+    font-size: 24px;
+    font-weight: 800;
+    color: $text-primary;
+  }
 
-  .instrument-grid,
-  #instrumentGrid {
-    grid-template-columns: repeat(4, 1fr);
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+
+    &.status-active {
+      background-color: #f0fdf4;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+
+    &.status-inactive {
+      background-color: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+  }
+
+  .detail-image-frame {
+    background-color: #f8fafc;
+    border: 1px solid $border-subtle;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-height: 440px;
+
+    .ImageSizes {
+      width: 100%;
+      max-height: 440px;
+      object-fit: contain;
+      display: block;
+    }
+  }
+
+  .detail-description {
+    font-size: 14.5px;
+    line-height: 1.75;
+    color: $text-secondary;
+    text-align: justify;
   }
 }
 
-@media (max-width: 1024px) {
+.section-light-red {
+  background: linear-gradient(135deg, $brand-maroon 0%, #8e030b 100%);
+  border-radius: 16px;
+  padding: 26px 22px;
+  color: #ffffff;
 
-  .instrument-grid,
-  #instrumentGrid {
-    grid-template-columns: repeat(3, 1fr);
+  .spec-kicker {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: $brand-yellow;
+  }
+
+  .white {
+    color: #ffffff !important;
+    font-weight: 800;
+  }
+
+  .spec-line {
+    width: 48px;
+    height: 3px;
+    background-color: $brand-yellow;
+    border-radius: 2px;
+  }
+
+  .specifications {
+    list-style: none;
+    padding: 0;
+
+    .spec-item {
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+
+      &:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+
+      .spec-key {
+        display: block;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: $brand-yellow;
+        margin-bottom: 2px;
+      }
+
+      .spec-val {
+        font-size: 13.5px;
+        color: rgba(255, 255, 255, 0.94);
+        line-height: 1.45;
+      }
+    }
   }
 }
 
-@media (max-width: 768px) {
+/* FAQs Section */
+.faq-section {
+  background: linear-gradient(135deg, #fffdf9 0%, #f5f7fa 100%);
 
-  .instrument-grid,
-  #instrumentGrid {
-    grid-template-columns: repeat(2, 1fr);
+  .faq-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    background-color: rgba($brand-orange, 0.12);
+    color: $brand-orange;
   }
 
-  .instrument-block {
-    padding: 12px;
+  .faq-heading {
+    font-size: 26px;
+    font-weight: 800;
+    color: $text-primary;
   }
 }
 
-@media (max-width: 480px) {
-
-  .instrument-grid,
-  #instrumentGrid {
-    grid-template-columns: 1fr;
-  }
-
-  .instrument-block {
-    padding: 10px;
-  }
-}
-
-// .instrument-link:hover {
-//     text-decoration: underline;  
-// }
-
-.accordion-icon {
-  font-family: Arial, sans-serif;
-  padding-right: 2rem;
-  transition: all 0.3s ease;
-  font-size: 1.5rem;
-
-}
-
-.icon-plus::before {
-  content: "+";
-  font-weight: bold;
-  display: inline-block;
-}
-
-.icon-minus::before {
-  content: "-";
-  font-weight: bold;
-  display: inline-block;
+.accordion-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .accordion-item {
-  border-bottom: 1px solid #ddd;
-  /* Container handles last border */
-  margin-bottom: 10px;
-  border-radius: 4px;
+  background-color: #ffffff;
+  border: 1px solid $border-subtle;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(17, 24, 39, 0.03);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+  &.is-open {
+    border-color: rgba($brand-orange, 0.45);
+    box-shadow: 0 8px 20px rgba($brand-orange, 0.08);
+  }
 }
 
 .accordion-header {
@@ -157,24 +344,107 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-    // background-color: #f5efe3;
+  gap: 16px;
+  padding: 16px 20px;
+
+  &:hover {
+    background-color: #fffaf2;
+  }
+
+  .accordion-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: $text-primary;
+  }
+
+  .accordion-icon-badge {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background-color: rgba($brand-orange, 0.12);
+    color: $brand-orange;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
 }
 
 .accordion-body {
-  padding: 15px;
-  border-top: 1px solid #eee;
+  padding: 0 20px 18px;
+  border-top: 1px solid #f3f4f6;
+  padding-top: 14px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: $text-secondary;
   overflow: hidden;
 }
 
-.accordion-title {
-  font-size: larger;
-  font-weight: 500;
-  padding: 1.2rem;
-  
+/* Modal */
+.modal-header-brand {
+  border-bottom: 2px solid rgba($brand-orange, 0.2);
+  background-color: #fffdf9;
+
+  .modal-title i {
+    color: $brand-orange;
+  }
 }
 
+.table-card {
+  border: 1px solid $border-subtle;
+  border-radius: 10px;
+  overflow-x: auto;
 
+  .table {
+    font-size: 13.5px;
 
-.accordion-icon.rotated {
-  transform: rotate(180deg);
+    thead th {
+      background-color: #f9fafb;
+      color: $text-secondary;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 12px 14px;
+      border-bottom: 1px solid $border-subtle;
+    }
+
+    tbody td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #f3f4f6;
+    }
+  }
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .instrument-grid,
+  #instrumentGrid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 992px) {
+  .instrument-grid,
+  #instrumentGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .instrument-grid,
+  #instrumentGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .hero-card .hero-inner,
+  .detail-card {
+    padding: 20px 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .instrument-grid,
+  #instrumentGrid {
+    grid-template-columns: 1fr;
+  }
 }

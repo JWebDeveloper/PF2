@@ -1,412 +1,337 @@
-<!-- Search Payments Pending Component -->
 <app-cif-menu-bar></app-cif-menu-bar>
 
-<!-- Loading Indicator -->
 <div *ngIf="loadingIndicator" class="fullscreen-loader d-none">
-    <div class="custom-spinner-overlay">
-        <div class="custom-spinner-content text-center">
-            <img src="assets/images/spinner.gif" alt="Loading..." />
-        </div>
+  <div class="custom-spinner-overlay">
+    <div class="custom-spinner-content text-center">
+      <img src="assets/images/spinner.gif" alt="Loading..." />
     </div>
+  </div>
 </div>
 
-
-<div class="container-fluid">
-
+<section class="dashboard-page py-4">
+  <div class="container-fluid px-3 px-lg-4">
     <ng-template #noDataTemplate>
-           <div class="card card-warning text-center  p-2 mb-4 ">
-                <hr />
-                <div class="row  mb-4  ">
-                    <h3 class="text-center text-primary fs-2  mb-4 pb-4"> All Pending Payments Page </h3>
-                    <hr />
-                    <div class="  text-center py-5 BottomSpace">
-                        <p class="fs-4 text-danger ">No Details Found.</p>
-                    </div>
-            
-                </div>
-            </div> 
-    </ng-template>
-    
-    <div class="row" *ngIf="BookingStatusData.length > 0; else noDataTemplate">
-        <div class="col-12 bottom-space">
-            <div class="card">
-                <div class="card-body">
-                    <!-- Header Section -->
-                       <hr class="border-1 border-dark opacity-100" />
-                    <div class="row d-flex justify-content-center align-items-center mb-4">
-                        <div class="col-12 mb-2 mb-md-0">
-                            <h4 class="fs-3 mb-0 text-start ">Pending Payment Page</h4>
-                        </div>
-                    </div>
-                      <hr class="border-1 border-dark opacity-100" />
-                    <div class="row d-flex justify-content-center align-items-center mb-4">
-                        
-                        <div class="col-4 mb-2 mb-md-0 text-end ">
-                            <button 
-                                (click)="exportToExcel()" 
-                                class="btn btn-dark"
-                                [disabled]="tmpsBookingStatusData.length === 0">
-                                <i class="mdi mdi-file-excel me-1"></i> Export to Excel
-                            </button>
-                        </div>
-                         <div class="col-4 mb-md-0">
-                            <h4 class="fs-3 mb-0 text-center text-primary">Pending Payment Details</h4>
-                        </div>
-                        <div class="col-4">
-                            <div class="col-4">
-                                <input 
-                                    [(ngModel)]="searchQuery" 
-                                    (keyup)="search()" 
-                                    type="text" 
-                                    class="form-control search-input"
-                                    placeholder="Search payments..." 
-                                    aria-label="Search" />
-                            </div>
-                        </div>
-                    </div>
-
-                    <hr />
-
-                    <!-- Data Table -->
-                    <ng-container *ngIf="tmpsBookingStatusData.length > 0; else noDataTemplate">
-                        <div class="table-responsive">
-                            <table class="table table-hover table-bordered" id="bookingDataTable">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th class="d-none d-md-table-cell">Booking ID</th>
-                                        <th class="d-none d-md-table-cell">Instrument Name</th>
-                                        <th>Amount</th>
-                                        <th class="d-none d-lg-table-cell">Request Date</th>
-                                        <th>Status</th>
-                                        <th>Upload Receipt</th>
-                                        <th>Print</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr *ngFor="let payment of getCurrentPageData(); let i = index">
-                                        <td class="d-none d-md-table-cell">{{ payment.bookingId }}</td>
-                                        <td class="d-none d-md-table-cell">{{ payment.instrumentName }}</td>
-                                        <td class="text-danger fw-bold">{{ payment.amount | currency:'INR':'symbol' }}</td>
-                                        <td class="d-none d-lg-table-cell">{{ payment.requestDate }}</td>
-                                        <td [ngSwitch]="payment.paymentStatus">
-                                            <!-- Success Status -->
-                                            <div *ngSwitchCase="'success'" class="status-badge success">
-                                                <span class="badge bg-success">Payment Successful</span>
-                                                <span class="text-dark ms-1">On</span>
-                                                {{ payment.paymentDate }}
-                                            </div>
-                                            <!-- Failure Status -->
-                                            <div *ngSwitchCase="'failure'" class="status-badge failure">
-                                                <span class="badge bg-danger">Payment Failed</span>
-                                                <button 
-                                                    class="btn btn-dark btn-sm ms-2"
-                                                    (click)="openPaymentModal(payment)">
-                                                   <i class=" bi bi-currency-dollar me-1"></i>
-                                                   <!-- <i class=" feather icon-dollar-sign ms-1 me-1"></i> -->
-                                                </button>
-
-                                                
-                                            </div>
-                                            <!-- Pending Status -->
-                                            <div *ngSwitchCase="null" class="status-badge pending">
-                                                <span class="badge bg-warning text-dark">Payment Pending</span>
-                                                <button 
-                                                    class="btn btn-dark btn-sm ms-2"
-                                                    (click)="openPaymentModal(payment)">
-                                                    <!-- <i class=" feather icon-dollar-sign ms-1 me-1"></i> -->
-                                                    <i class=" bi bi-currency-dollar ms-1 me-1"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-
-
-                                          <td>
-                                            <ng-container *ngIf="hasProofUploaded(payment.bookingId); else uploadBtn">
-                                                <span class="badge bg-success mb-2">
-                                                    
-                                                    <i class="bi bi-check-circle me-1"></i> Uploaded 
-                                                    <!-- <i class="feather icon-check-circle me-1"></i> Uploaded -->
-                                                </span><br/>
-                                                  <button class="btn btn-sm btn-dark" (click)="downloadFile(payment.receiptProofFile)">
-                                                         <!-- <i class=" feather icon-eye ms-1 me-1"></i> -->
-                                                         <i class=" bi bi-eye ms-1 me-1"></i>
-                                                    </button>
-                                            </ng-container>
-                                            <ng-template #uploadBtn>
-                                                <button 
-                                                    class="btn btn-dark btn-sm"
-                                                    (click)="openReceiptUploadModal(payment)">
-                                                    <i class="bi bi-upload"></i>
-                                                    <!-- <i class="mdi mdi-upload"></i> -->
-                                                </button>
-                                            </ng-template>
-                                        </td>
-
-<!--                                         
-                                        <td>
-                                            <button 
-                                                class="btn btn-dark btn-sm"
-                                                (click)="openReceiptUploadModal(payment)">
-                                                <i class="mdi mdi-upload"></i>
-                                            </button>
-                                        </td> -->
-                                        <td>
-                                            <button 
-                                                class="btn btn-outline-dark btn-sm"
-                                                (click)="paymentReceiptScreen(payment)">
-                                                <i class="bi bi-printer"></i>
-                                                <!-- <i class="mdi mdi-printer"></i> -->
-                                            </button>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <!-- Pagination -->
-                        <div class="pagination-wrapper mt-4">
-                            <nav aria-label="Page navigation">
-                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                                    <!-- Items per page selector -->
-                                    <div class="page-size-selector">
-                                        <label for="pageSize" class="form-label mb-0 me-2">Items per Page:</label>
-                                        <select 
-                                            id="pageSize" 
-                                            class="form-select form-select-sm d-inline-block"
-                                            style="width: 7rem;"
-                                            [value]="itemsPerPage"
-                                            (change)="onPageSizeChange($event)">
-                                            <option *ngFor="let size of pageSizeOptions" [value]="size">
-                                                {{ size }}
-                                            </option>
-                                        </select>
-                                        <span class="ms-2 text-muted">entries</span>
-                                        <span class="ms-3 text-muted">
-                                            (Total: {{ tmpsBookingStatusData.length }} records)
-                                        </span>
-                                    </div>
-                                    
-                                    <!-- Page navigation -->
-                                    <ul class="pagination mb-0">
-                                        <li class="page-item" [class.disabled]="currentPage === 1">
-                                            <a class="page-link" (click)="prevPage()" href="javascript:void(0)">
-                                                <!-- <i class="mdi mdi-chevron-left"></i> -->
-                                                <i class="bi bi-caret-left"></i>
-                                            </a>
-                                        </li>
-                                        <li class="page-item disabled">
-                                            <span class="page-link">
-                                                Page <span class="text-danger">{{ currentPage }}</span> of {{ getTotalPages() }}
-                                            </span>
-                                        </li>
-                                        <li class="page-item" [class.disabled]="currentPage === getTotalPages()">
-                                            <a class="page-link" (click)="nextPage()" href="javascript:void(0)">
-                                                <!-- <i class="mdi mdi-chevron-right"></i> -->
-                                                <i class="bi bi-caret-right"></i>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </nav>
-                        </div>
-                    </ng-container>
-                </div>
-            </div>
+      <div class="container py-5">
+        <div class="dashboard-card shadow-lg mx-auto" style="max-width: 640px;">
+          <div class="card-accent-bar"></div>
+          <div class="card-inner text-center py-5">
+            <i class="bi bi-hourglass-split empty-icon mb-3"></i>
+            <h3 class="fw-bold mb-2">Pending Payments</h3>
+            <p class="text-danger fw-semibold mb-0">No Details Found.</p>
+          </div>
         </div>
+      </div>
+    </ng-template>
+
+    <div *ngIf="BookingStatusData.length > 0; else noDataTemplate">
+      <!-- Page Header -->
+      <div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+          <span class="page-pill mb-2">
+            <i class="bi bi-hourglass-split me-1"></i> Payments
+          </span>
+          <h1 class="page-title mb-1">Pending Payment Details</h1>
+          <p class="page-subtitle mb-0">
+            Complete pending payments, upload payment receipts, or print receipts for your bookings.
+          </p>
+        </div>
+
+        <button (click)="exportToExcel()" class="btn btn-export" [disabled]="tmpsBookingStatusData.length === 0">
+          <i class="bi bi-file-earmark-excel me-2"></i> Export to Excel
+        </button>
+      </div>
+
+      <!-- Main Card -->
+      <div class="dashboard-card shadow-lg">
+        <div class="card-accent-bar"></div>
+
+        <div class="card-inner">
+          <!-- Toolbar -->
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div class="input-group search-group">
+              <span class="input-group-text search-addon">
+                <i class="bi bi-search"></i>
+              </span>
+              <input
+                [(ngModel)]="searchQuery"
+                (keyup)="search()"
+                type="text"
+                class="form-control search-input"
+                placeholder="Search payments..."
+                aria-label="Search" />
+            </div>
+
+            <div class="record-count-pill">
+              Total: <strong>{{ tmpsBookingStatusData.length }}</strong> record(s)
+            </div>
+          </div>
+
+          <ng-container *ngIf="tmpsBookingStatusData.length > 0; else noDataTemplate">
+            <div class="table-responsive table-card">
+              <table class="table align-middle mb-0" id="bookingDataTable">
+                <thead>
+                  <tr>
+                    <th class="d-none d-md-table-cell">Booking ID</th>
+                    <th class="d-none d-md-table-cell">Instrument Name</th>
+                    <th>Amount</th>
+                    <th class="d-none d-lg-table-cell">Request Date</th>
+                    <th>Status</th>
+                    <th>Upload Receipt</th>
+                    <th class="text-center">Print</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let payment of getCurrentPageData(); let i = index">
+                    <td class="fw-semibold d-none d-md-table-cell">{{ payment.bookingId }}</td>
+                    <td class="fw-semibold d-none d-md-table-cell">{{ payment.instrumentName }}</td>
+                    <td class="fw-bold text-brand">{{ payment.amount | currency:'INR':'symbol' }}</td>
+                    <td class="d-none d-lg-table-cell">{{ payment.requestDate }}</td>
+                    <td [ngSwitch]="payment.paymentStatus">
+                      <div *ngSwitchCase="'success'" class="d-flex align-items-center gap-2 flex-wrap">
+                        <span class="status-pill status-paid">
+                          <i class="bi bi-check-circle-fill me-1"></i> Paid {{ payment.paymentDate }}
+                        </span>
+                      </div>
+
+                      <div *ngSwitchCase="'failure'" class="d-flex align-items-center gap-2 flex-wrap">
+                        <span class="status-pill status-failed">Payment Failed</span>
+                        <button type="button" class="btn btn-sm btn-pay-now" (click)="openPaymentModal(payment)">
+                          <i class="bi bi-currency-rupee me-1"></i>Retry
+                        </button>
+                      </div>
+
+                      <div *ngSwitchCase="null" class="d-flex align-items-center gap-2 flex-wrap">
+                        <span class="status-pill status-pending">Payment Pending</span>
+                        <button type="button" class="btn btn-sm btn-pay-now" (click)="openPaymentModal(payment)">
+                          <i class="bi bi-currency-rupee me-1"></i>Pay
+                        </button>
+                      </div>
+                    </td>
+                    <td>
+                      <ng-container *ngIf="hasProofUploaded(payment.bookingId); else uploadBtn">
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                          <span class="status-pill status-paid">
+                            <i class="bi bi-check-circle me-1"></i> Uploaded
+                          </span>
+                          <button type="button" class="btn btn-icon-action btn-action-dark"
+                            (click)="downloadFile(payment.receiptProofFile)" title="View Receipt">
+                            <i class="bi bi-eye"></i>
+                          </button>
+                        </div>
+                      </ng-container>
+                      <ng-template #uploadBtn>
+                        <button type="button" class="btn btn-icon-action btn-action-brand"
+                          (click)="openReceiptUploadModal(payment)" title="Upload Payment Receipt">
+                          <i class="bi bi-upload"></i>
+                        </button>
+                      </ng-template>
+                    </td>
+                    <td class="text-center">
+                      <button type="button" class="btn btn-icon-action btn-action-dark"
+                        (click)="paymentReceiptScreen(payment)" title="Print Receipt">
+                        <i class="bi bi-printer"></i>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-4">
+              <div class="d-flex align-items-center gap-2">
+                <label for="pageSize" class="small fw-semibold text-secondary mb-0">Items per page:</label>
+                <select
+                  id="pageSize"
+                  class="form-select form-select-sm"
+                  style="width: auto;"
+                  [value]="itemsPerPage"
+                  (change)="onPageSizeChange($event)">
+                  <option *ngFor="let size of pageSizeOptions" [value]="size">{{ size }}</option>
+                </select>
+                <span class="small text-muted ms-1">({{ tmpsBookingStatusData.length }} total)</span>
+              </div>
+
+              <nav aria-label="Page navigation">
+                <ul class="pagination pagination-sm mb-0">
+                  <li class="page-item" [class.disabled]="currentPage === 1">
+                    <a class="page-link" (click)="prevPage()" href="javascript:void(0)">
+                      <i class="bi bi-chevron-left"></i>
+                    </a>
+                  </li>
+                  <li class="page-item disabled">
+                    <span class="page-link fw-semibold">
+                      <span class="text-brand">{{ currentPage }}</span> / {{ getTotalPages() }}
+                    </span>
+                  </li>
+                  <li class="page-item" [class.disabled]="currentPage === getTotalPages()">
+                    <a class="page-link" (click)="nextPage()" href="javascript:void(0)">
+                      <i class="bi bi-chevron-right"></i>
+                    </a>
+                  </li>
+                </ul>
+              </nav>
+            </div>
+          </ng-container>
+        </div>
+      </div>
     </div>
-</div>
+  </div>
+</section>
 
 <!-- Payment Receipt Modal -->
 <ng-template #viewDescModal2 let-modal>
-    <div class="modal-header">
-        <h5 class="modal-title" id="paymentReceiptModalLabel">Payment Receipt</h5>
-        <button 
-            type="button" 
-            class="btn-close" 
-            (click)="modal.close('by: close icon')" 
-            aria-label="Close">
+  <div class="modal-header modal-header-brand">
+    <h5 class="modal-title fw-bold" id="paymentReceiptModalLabel">
+      <i class="bi bi-receipt me-2"></i>Payment Receipt
+    </h5>
+    <button type="button" class="btn-close" (click)="modal.close('by: close icon')" aria-label="Close"></button>
+  </div>
+  <div class="modal-body p-4" id="receiptData">
+    <div class="receipt-container">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold mb-0">Payment Receipt</h4>
+        <button class="btn btn-brand btn-sm px-3" (click)="printReceipt()">
+          <i class="mdi mdi-printer me-1"></i> Print Receipt
         </button>
-    </div>
-    <div class="modal-body" id="receiptData">
-        <div class="receipt-container">
-            <div class="receipt-header text-center mb-4">
-                <h4 class="receipt-title">Payment Receipt</h4>
-            </div>
+      </div>
 
-            <div class="receipt-actions mb-3">
-                <button class="btn btn-primary" (click)="printReceipt()">
-                    <i class="mdi mdi-printer me-1"></i> Print Receipt
-                </button>
-            </div>
-
-            <div class="receipt-details">
-                <div class="row mb-2">
-                    <div class="col-6 fw-bold">Name:</div>
-                    <div class="col-6 text-danger">{{ PaymentReceipt.candidateName }}</div>
-                </div>
-                <hr />
-                <div class="row mb-2">
-                    <div class="col-6 fw-bold">Booking ID:</div>
-                    <div class="col-6">{{ PaymentReceipt.bookingId }}</div>
-                </div>
-                <hr />
-                <div class="row mb-2">
-                    <div class="col-6 fw-bold">Request Date:</div>
-                    <div class="col-6">{{ PaymentReceipt.requestDate }}</div>
-                </div>
-                <hr />
-                <div class="row mb-2">
-                    <div class="col-6 fw-bold">Instrument Name:</div>
-                    <div class="col-6">{{ PaymentReceipt.instrumentName }}</div>
-                </div>
-                <hr />
-                <div class="row mb-2">
-                    <div class="col-6 fw-bold">Payable Amount:</div>
-                    <div class="col-6 fw-bold">Total: {{ PaymentReceipt.amount | currency:'INR':'symbol' }}</div>
-                </div>
-                <hr style="border: 2px solid black;" />
-                <div class="row mb-2">
-                    <div class="col-6 fw-bold">Payment Status:</div>
-                    <div class="col-6">
-                        <ng-container [ngSwitch]="PaymentReceipt.paymentStatus">
-                            <div *ngSwitchCase="'success'" class="text-success fw-bold">
-                                Paid - {{ PaymentReceipt.paymentDate }}
-                            </div>
-                            <div *ngSwitchCase="'failure'" class="text-danger fw-bold">
-                                Failed - {{ PaymentReceipt.paymentDate }}
-                            </div>
-                            <div *ngSwitchCase="null" class="text-dark fw-bold">
-                                Pending
-                            </div>
-                        </ng-container>
-                    </div>
-                </div>
-            </div>
+      <div class="receipt-card">
+        <div class="receipt-row">
+          <span class="receipt-label">Name</span>
+          <span class="receipt-val text-danger fw-bold">{{ PaymentReceipt.candidateName }}</span>
         </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Booking ID</span>
+          <span class="receipt-val fw-semibold">{{ PaymentReceipt.bookingId }}</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Request Date</span>
+          <span class="receipt-val">{{ PaymentReceipt.requestDate }}</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Instrument Name</span>
+          <span class="receipt-val">{{ PaymentReceipt.instrumentName }}</span>
+        </div>
+        <div class="receipt-row receipt-total">
+          <span class="receipt-label">Payable Amount</span>
+          <span class="receipt-val fw-bold text-brand fs-6">
+            {{ PaymentReceipt.amount | currency:'INR':'symbol' }}
+          </span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Payment Status</span>
+          <span class="receipt-val">
+            <ng-container [ngSwitch]="PaymentReceipt.paymentStatus">
+              <span *ngSwitchCase="'success'" class="text-success fw-bold">
+                Paid - {{ PaymentReceipt.paymentDate }}
+              </span>
+              <span *ngSwitchCase="'failure'" class="text-danger fw-bold">
+                Failed - {{ PaymentReceipt.paymentDate }}
+              </span>
+              <span *ngSwitchCase="null" class="text-dark fw-bold">Pending</span>
+            </ng-container>
+          </span>
+        </div>
+      </div>
     </div>
+  </div>
 </ng-template>
 
 <!-- Payment Screen Modal -->
 <ng-template #viewDescModal5 let-modal>
-    <div class="modal-header">
-        <h5 class="modal-title" id="paymentScreenModalLabel">Payment Screen</h5>
-        <button 
-            type="button" 
-            class="btn-close" 
-            (click)="modal.close('by: close icon')" 
-            aria-label="Close">
-        </button>
+  <div class="modal-header modal-header-brand">
+    <h5 class="modal-title fw-bold" id="paymentScreenModalLabel">
+      <i class="bi bi-credit-card me-2"></i>Payment Screen
+    </h5>
+    <button type="button" class="btn-close" (click)="modal.close('by: close icon')" aria-label="Close"></button>
+  </div>
+  <div class="modal-body p-4">
+    <div class="table-responsive table-card">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Booking ID</th>
+            <th>Instrument Name</th>
+            <th>Total Amount</th>
+            <th class="text-center">Pay Now</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="fw-semibold">{{ BookingCase.bookingId }}</td>
+            <td>{{ BookingCase.instrumentName }}</td>
+            <td class="fw-bold text-brand">{{ BookingCase.amount | currency:'INR':'symbol' }}</td>
+            <td class="text-center">
+              <button type="button" class="btn btn-brand btn-sm px-3" (click)="VerifyData(BookingCase)">
+                <i class="mdi mdi-currency-inr me-1"></i> Confirm and Pay
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-    <div class="modal-body">
-        <div class="card">
-            <div class="card-body">
-                <div class="table-responsive">
-                    <table class="table table-bordered">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Booking ID</th>
-                                <th>Instrument Name</th>
-                                <th>Total Amount</th>
-                                <th>Pay Now</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>{{ BookingCase.bookingId }}</td>
-                                <td>{{ BookingCase.instrumentName }}</td>
-                                <td>{{ BookingCase.amount | currency:'INR':'symbol' }}</td>
-                                <td>
-                                    <button 
-                                        type="button" 
-                                        class="btn btn-dark"
-                                        (click)="VerifyData(BookingCase)">
-                                        <i class="mdi mdi-currency-inr me-1"></i> Confirm and Pay
-                                    </button>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
+  </div>
 </ng-template>
 
 <!-- Payment Receipt Upload Modal -->
 <ng-template #PaymentReceiptUploadModal let-modal>
-    <div class="modal-header">
-        <h5 class="modal-title" id="receiptUploadModalLabel">Payment Receipt Upload</h5>
-        <button 
-            type="button" 
-            class="btn-close" 
-            (click)="modal.close('by: close icon')" 
-            aria-label="Close">
-        </button>
-    </div>
-    <div class="modal-body">
-        <div class="card">
-            <div class="card-body">
-                <form id="paymentReceiptForm">
-                    <div class="row">
-                        <!-- Booking ID -->
-                        <div class="col-12 col-md-6 mb-3">
-                            <label class="form-label fw-bold">Booking ID</label>
-                            <div class="form-control-plaintext">{{ BookingCase.bookingId }}</div>
-                        </div>
-
-                        <!-- Payment Amount -->
-                        <div class="col-12 col-md-6 mb-3">
-                            <label class="form-label fw-bold">Payment Amount</label>
-                            <div class="form-control-plaintext">
-                                {{ BookingCase.amount | currency:'INR':'symbol' }}
-                            </div>
-                        </div>
-
-                        <!-- File Upload -->
-                        <div class="col-12 col-md-6 mb-3">
-                            <label for="paymentReceiptFile" class="form-label fw-bold">
-                                Payment Receipt File
-                            </label>
-                            <input 
-                                class="form-control" 
-                                type="file" 
-                                id="paymentReceiptFile" 
-                                name="paymentReceiptFile"
-                                (change)="onFileXSelected($event, BookingCase.bookingId)"
-                                accept=".pdf, .jpg, .jpeg, .png, .zip, .rar, .7z" />
-                            <div class="form-text">Maximum file size: 1MB</div>
-                        </div>
-
-                        <!-- Comments/Remarks -->
-                        <div class="col-12 col-md-6 mb-3">
-                            <label for="receiptRemarks" class="form-label fw-bold">
-                                Comments/Remarks
-                            </label>
-                            <input 
-                                class="form-control" 
-                                type="text" 
-                                id="receiptRemarks" 
-                                name="receiptRemarks"
-                                [(ngModel)]="ReceiptRemarks"
-                                placeholder="Enter remarks..." />
-                        </div>
-                    </div>
-
-                    <!-- Submit Button -->
-                    <div class="row mt-3">
-                        <div class="col-12 text-center">
-                            <button 
-                                type="submit" 
-                                class="btn btn-primary"
-                                [disabled]="!fileChosen[BookingCase.bookingId]"
-                                  
-                                (click)="UpdateFileDocument(BookingCase.bookingId , modal)">
-                                <i class="mdi mdi-upload me-1"></i> Upload Receipt
-                            </button>
-                        </div>
-                    </div>
-                </form>
-            </div>
+  <div class="modal-header modal-header-brand">
+    <h5 class="modal-title fw-bold" id="receiptUploadModalLabel">
+      <i class="bi bi-upload me-2"></i>Payment Receipt Upload
+    </h5>
+    <button type="button" class="btn-close" (click)="modal.close('by: close icon')" aria-label="Close"></button>
+  </div>
+  <div class="modal-body p-4">
+    <form id="paymentReceiptForm">
+      <div class="row g-3">
+        <div class="col-12 col-md-6">
+          <div class="info-tile">
+            <span class="info-label">Booking ID</span>
+            <span class="info-value">{{ BookingCase.bookingId }}</span>
+          </div>
         </div>
-    </div>
+
+        <div class="col-12 col-md-6">
+          <div class="info-tile">
+            <span class="info-label">Payment Amount</span>
+            <span class="info-value text-brand">{{ BookingCase.amount | currency:'INR':'symbol' }}</span>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label for="paymentReceiptFile" class="form-label fw-semibold">Payment Receipt File</label>
+          <input
+            class="form-control"
+            type="file"
+            id="paymentReceiptFile"
+            name="paymentReceiptFile"
+            (change)="onFileXSelected($event, BookingCase.bookingId)"
+            accept=".pdf, .jpg, .jpeg, .png, .zip, .rar, .7z" />
+          <div class="form-text">Maximum file size: 1MB</div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label for="receiptRemarks" class="form-label fw-semibold">Comments / Remarks</label>
+          <input
+            class="form-control"
+            type="text"
+            id="receiptRemarks"
+            name="receiptRemarks"
+            [(ngModel)]="ReceiptRemarks"
+            placeholder="Enter remarks..." />
+        </div>
+      </div>
+
+      <div class="text-center mt-4">
+        <button
+          type="submit"
+          class="btn btn-brand px-4"
+          [disabled]="!fileChosen[BookingCase.bookingId]"
+          (click)="UpdateFileDocument(BookingCase.bookingId, modal)">
+          <i class="mdi mdi-upload me-1"></i> Upload Receipt
+        </button>
+      </div>
+    </form>
+  </div>
 </ng-template>

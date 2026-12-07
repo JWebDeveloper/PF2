@@ -1,261 +1,390 @@
 <app-cif-menu-bar></app-cif-menu-bar>
- 
+
 <div *ngIf="loadingIndicator" class="fullscreen-loader d-none">
-    <div class="custom-spinner-overlay" *ngIf="loadingIndicator">
-        <div class="custom-spinner-content text-center">
-            <img src="assets/images/spinner.gif" alt="Loading..." />
-           
-        </div>
+  <div class="custom-spinner-overlay" *ngIf="loadingIndicator">
+    <div class="custom-spinner-content text-center">
+      <img src="assets/images/spinner.gif" alt="Loading..." />
     </div>
+  </div>
 </div>
 
-<div class="floating-cart" *ngIf="Datagrid.length > 0">
-    <div class="cart-content" (click)="goToDetails()">
-        <i class="mdi mdi-cart"></i>
-        <span class="cart-text">Tests Added: {{ Datagrid.length }}</span>
-    </div>
-</div>
-<div class="container">
-    <div class="row">
-        <div class="row mt-3 mb-3">
-            <div class="col-md-12">
-                <h2> New Test Booking Form</h2>
-            </div>
-        </div>
-        <div class="maintenance-section mb-4 rounded border border-primary">
-            <div class="section-body">
-                <h3 class="section-title">Instruments Under Maintenance:</h3>
-
-                <div *ngIf="InstrumentDataInactive.length > 0; else NoInstrument" class="badge-container">
-                    <span *ngFor="let banner of InstrumentDataInactive" class="custom-badge">
-                        {{ banner.instrumentName }}
-                    </span>
-                </div>
-
-                <ng-template #NoInstrument>
-                    <div class="badge-container">
-                        <span class="custom-badge empty-state">
-                            No Instrument is under Maintenance
-                        </span>
-                    </div>
-                </ng-template>
-            </div>
-        </div>
-        <!-- <div class="container-fluid mb-4 rounded border border-primary">
-            <div class="card-body p-3 p-sm-4">
-                <h3 class="m-2 fs-5 fs-sm-3">Instruments Under Maintenance:</h3>
-
-                <div *ngIf="InstrumentDataInactive.length>0; else NoInstrument">
-                    <span *ngFor="let banner of InstrumentDataInactive"
-                        class="badge text-bg-dark fs-6 fs-sm-5 me-1 badge-wrap">
-                        {{ banner.instrumentName }}
-                    </span>
-
-                </div>
-                <ng-template #NoInstrument>
-                    <h2 class="badge text-bg-dark fs-6 fs-sm-5 me-1 badge-wrap">
-                        No Instrument is under Maintenance
-                    </h2>
-                </ng-template>
-            </div>
-        </div> -->
-    </div>
+<!-- Floating Cart Pill -->
+<div class="floating-cart" *ngIf="Datagrid.length > 0" (click)="goToDetails()" title="View Added Tests">
+  <div class="cart-content">
+    <i class="mdi mdi-cart"></i>
+    <span class="cart-text">Tests Added: <strong>{{ Datagrid.length }}</strong></span>
+  </div>
 </div>
 
-<div class="container vh-sm-280 bottomMargin rounded border border-primary">
-    <div *ngIf="currentStep === 1">
+<section class="booking-page py-4 py-md-5">
+  <div class="container">
+    <!-- Page Header -->
+    <div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <span class="page-pill mb-2">
+          <i class="bi bi-calendar2-plus me-1"></i> Instrument Booking
+        </span>
+        <h1 class="page-title mb-1">New Test Booking</h1>
+        <p class="page-subtitle mb-0">
+          Configure instrument tests, upload sample parameters, and submit your booking request.
+        </p>
+      </div>
 
-        <div class="row">
-            <form [formGroup]="formdata" (ngSubmit)="Addtogrid()">
-                <div class="row p-3" *ngFor="let row of rows; let i = index">
-                    <div class="col-md-3 col-sm-6 mt-2">
-                        <label class="">Instrument Name:</label>
-                        <select class="form-select" (change)="getAllAnalysis($event)" formControlName="InstrumentName">
-                            <option value="Select" selected>Select Instrument</option>
-                            <option [value]="dropDown.instrumentId + '-' + dropDown.instrumentName"
-                                *ngFor="let dropDown of InstrumentData">
-                                {{dropDown.instrumentName}}</option>
-                        </select>
-                    </div>
-                    <div class="col-md-3 col-sm-6 mt-2">
-                        <label class="form-label">Analysis Type:</label>
-                        <select class="form-select" formControlName="AnalysisId" (change)="setAnalysisId($event)">
-                            <option value="Select">Select Analysis Type</option>
-                            <option [value]="dropDownA.analysisId" *ngFor="let dropDownA of AnalysisData">
-                                {{dropDownA.analysisType}}</option>
-                        </select>
-                    </div>
-                    <div class="col-md-2 col-sm-6 mt-2">
-                        <label class="form-label">Duration:</label>
-                        <select class="form-select" formControlName="Duration" (change)="getPrice($event)">
-                            <option value="Select">Select Duration</option>
-                            <option *ngFor="let dropDownD of InstrumentsDuration" [value]="dropDownD.analysisId">
-                                {{dropDownD.typeName}}
-                            </option>
-                        </select>
-                    </div>
-                    <div class="col-md-2 col-sm-6 mt-2" style="display:none;">
-                        <label class="form-label">Analysis Charges:</label>
-                        <input type="text" class="form-control" id="PriceValue" name="PriceValue"
-                            formControlName="Charges" [(ngModel)]="PriceValue" readonly>
-                    </div>
-                    <div class="col-md-2 col-sm-6 mt-2">
-                        <label class="form-label">Sample Count:</label>
-                        <input type="number" class="form-control" id="NumberOfSamples" [(ngModel)]="NumberOfSamples" min="0"
-                        oninput="if(this.value < 0) this.value = 1;"
-                            formControlName="NoOfSample" (change)="calculateAmount()" placeholder="Enter No. of Sample">
-                    </div>
-                    <div class="col-md-2 col-sm-6 mt-2 ">
-                        <label class="form-label">Total Amount:</label>
-                        <input type="number" class="form-control" formControlName="TotalAmount" id="totalAmount"
-                            [(ngModel)]="totalAmount" readonly>
-                    </div>
-
-                    <div class="col-md-3 col-sm-6 mt-5">
-                        <label class="form-label">Specific Parameters for Test(s):</label><br>
-                        <textarea cols="15" class="form-control" formControlName="Remarks" id="Remarks"
-                            [(ngModel)]="Remarks" required></textarea>
-
-                    </div>
-                    <div class="col-md-3 col-sm-6 mt-5">
-                        <label class="form-label">Upload sample File For Parametes</label><br>
-                        <input class="form-control" required type="file" id="File" formControlName="ExcelData"
-                            (change)="onFileSelected($event)" accept=".xls, .xlsx" #fileInput />
-                        <label class="form-label text-success"> {{this.Message.length>0? this.Message :
-                            ''}}</label>
-                    </div>
-                    <div class="col-md-2 col-sm-6 mt-5">
-                        <label class="form-label">Parameters sample File</label><br>
-                        <a (click)="DownloadFormat(this.InstrumentId)" class="btn btn-dark">Download Format</a>
-                    </div>
-
-                    <div class="col-md-2 col-sm-6 mt-5">
-                        <label class="form-label">Add Current Instrument</label><br>
-                        <button type="button" class="btn btn-dark me-3" (click)="Addtogrid()"
-                            [disabled]="formdata.invalid">
-                            Add to Bucket
-                        </button>
-                    </div>
-                    <div class="col-md-2 col-sm-6 mt-5">
-                        <label class="form-label"></label><br>
-                        <button type="button" class=" btn-dark btn" (click)="goToNextStep()"
-                            [disabled]="Datagrid.length == 0">Next Step</button>
-                    </div>
-                </div>
-            </form>
-            <div class="row mt-3">
-                <div class="col-sm-12 text-center">
-                    <!-- <button type="button" class="btn btn-dark" (click)="goToNextStep()" [disabled]="Datagrid.length == 0">Next Step</button> -->
-                </div>
-            </div>
-        </div>
+      <button
+        *ngIf="Datagrid.length > 0"
+        type="button"
+        class="btn btn-cart-summary"
+        (click)="goToDetails()">
+        <i class="mdi mdi-cart me-2"></i>
+        <span>Bucket ({{ Datagrid.length }})</span>
+        <span class="cart-total-badge ms-2">{{ getTotalPayment() | currency:'INR':'symbol' }}</span>
+      </button>
     </div>
-    <div *ngIf="currentStep === 2">
-        <div class="container-fluid">
-            <div class="mt-1 mb-1 row d-flex justify-content-center">
-                <div class="col-md-12 text-center">
-                    <h4 class="fs-4">Test Requests Details</h4>
-                </div>
+
+    <!-- Instruments Under Maintenance Card -->
+    <div class="maintenance-card mb-4">
+      <div class="maintenance-header">
+        <i class="bi bi-tools me-2"></i>
+        <span>Instruments Under Maintenance</span>
+      </div>
+      <div class="maintenance-body">
+        <div *ngIf="InstrumentDataInactive.length > 0; else NoInstrument" class="badge-container">
+          <span *ngFor="let banner of InstrumentDataInactive" class="maintenance-badge">
+            <i class="bi bi-exclamation-circle me-1"></i>{{ banner.instrumentName }}
+          </span>
+        </div>
+
+        <ng-template #NoInstrument>
+          <div class="badge-container">
+            <span class="maintenance-badge empty-state">
+              <i class="bi bi-check-circle-fill me-1"></i> All instruments are currently operational — none under maintenance
+            </span>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+
+    <!-- Main Wizard Card -->
+    <div class="booking-card shadow-lg">
+      <div class="card-accent-bar"></div>
+
+      <div class="card-inner">
+        <!-- 3-Step Stepper -->
+        <div class="progress-steps mb-4">
+          <div class="step" [class.active]="currentStep === 1" [class.completed]="currentStep > 1">
+            <div class="step-number">
+              <i *ngIf="currentStep > 1" class="bi bi-check-lg"></i>
+              <span *ngIf="currentStep <= 1">1</span>
             </div>
-            <table>
-                <thead>
-                    <tr>
-                        <th>AnalysisId</th>
-                        <th>InstrumentId</th>
-                        <th>InstrumentName</th>
-                        <th>Price Value</th>
-                        <th>Number Of Samples</th>
-                        <th>Total Amount</th>
-                        <th>Specific Parameters Required</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr *ngFor="let item of Datagrid; let i = index">
-                        <td>{{item.analysisId}}</td>
-                        <td>{{item.instrument}}</td>
-                        <td>{{item.instrumentName}}</td>
-                        <td>{{item.PriceValue}}</td>
-                        <td>{{item.NumberOfSamples}}</td>
-                        <td>{{item.totalAmount}}</td>
-                        <td>{{item.Remarks}}</td>
-                        <td><button type="button" class="buttonx btn btn-lg" (click)="deleteEntry(i)">
-                            <!-- <i class="mdi fs-4 mdi-minus"></i></button></td> -->
-                            <i class="fa icon-minus"></i></button></td>
-                    </tr>
-                </tbody>
-                <tfoot>
-                    <tr>
-                        <td colspan="4" class="text-end"><strong>Total Payment:</strong></td>
-                        <td colspan="4">{{getTotalPayment() | currency:'INR':'symbol'}}</td>
-                    </tr>
-                </tfoot>
+            <div class="step-label">Configure Tests</div>
+          </div>
+
+          <div class="step-connector" [class.completed]="currentStep > 1"></div>
+
+          <div class="step" [class.active]="currentStep === 2" [class.completed]="currentStep > 2">
+            <div class="step-number">
+              <i *ngIf="currentStep > 2" class="bi bi-check-lg"></i>
+              <span *ngIf="currentStep <= 2">2</span>
+            </div>
+            <div class="step-label">Review Bucket</div>
+          </div>
+
+          <div class="step-connector" [class.completed]="currentStep > 2"></div>
+
+          <div class="step" [class.active]="currentStep === 3">
+            <div class="step-number">3</div>
+            <div class="step-label">Confirm &amp; Save</div>
+          </div>
+        </div>
+
+        <!-- STEP 1: Configure & Add Tests -->
+        <div *ngIf="currentStep === 1" class="fade-in">
+          <form [formGroup]="formdata" (ngSubmit)="Addtogrid()" novalidate>
+            <div *ngFor="let row of rows; let i = index">
+              <!-- Sub-section 1: Instrument & Pricing -->
+              <div class="form-section-box mb-4">
+                <div class="section-header mb-3">
+                  <span class="step-pill">Step 1 of 3</span>
+                  <h4 class="section-title mb-0">Instrument &amp; Sample Details</h4>
+                </div>
+
+                <div class="row g-3">
+                  <div class="col-md-4 col-sm-6">
+                    <label class="form-label fw-semibold">
+                      Instrument Name <span class="text-danger">*</span>
+                    </label>
+                    <select class="form-select custom-input" (change)="getAllAnalysis($event)" formControlName="InstrumentName">
+                      <option value="Select" selected>Select Instrument</option>
+                      <option [value]="dropDown.instrumentId + '-' + dropDown.instrumentName" *ngFor="let dropDown of InstrumentData">
+                        {{ dropDown.instrumentName }}
+                      </option>
+                    </select>
+                  </div>
+
+                  <div class="col-md-4 col-sm-6">
+                    <label class="form-label fw-semibold">
+                      Analysis Type <span class="text-danger">*</span>
+                    </label>
+                    <select class="form-select custom-input" formControlName="AnalysisId" (change)="setAnalysisId($event)">
+                      <option value="Select">Select Analysis Type</option>
+                      <option [value]="dropDownA.analysisId" *ngFor="let dropDownA of AnalysisData">
+                        {{ dropDownA.analysisType }}
+                      </option>
+                    </select>
+                  </div>
+
+                  <div class="col-md-4 col-sm-6">
+                    <label class="form-label fw-semibold">
+                      Duration <span class="text-danger">*</span>
+                    </label>
+                    <select class="form-select custom-input" formControlName="Duration" (change)="getPrice($event)">
+                      <option value="Select">Select Duration</option>
+                      <option *ngFor="let dropDownD of InstrumentsDuration" [value]="dropDownD.analysisId">
+                        {{ dropDownD.typeName }}
+                      </option>
+                    </select>
+                  </div>
+
+                  <!-- Hidden Charges field preserved for ngModel binding -->
+                  <div class="col-md-2 col-sm-6" style="display:none;">
+                    <label class="form-label">Analysis Charges:</label>
+                    <input type="text" class="form-control" id="PriceValue" name="PriceValue"
+                      formControlName="Charges" [(ngModel)]="PriceValue" readonly>
+                  </div>
+
+                  <div class="col-md-6 col-sm-6">
+                    <label class="form-label fw-semibold" for="NumberOfSamples">
+                      Sample Count <span class="text-danger">*</span>
+                    </label>
+                    <input
+                      type="number"
+                      class="form-control custom-input"
+                      id="NumberOfSamples"
+                      [(ngModel)]="NumberOfSamples"
+                      min="0"
+                      oninput="if(this.value < 0) this.value = 1;"
+                      formControlName="NoOfSample"
+                      (change)="calculateAmount()"
+                      placeholder="Enter No. of Samples">
+                  </div>
+
+                  <div class="col-md-6 col-sm-6">
+                    <label class="form-label fw-semibold" for="totalAmount">Total Amount (₹)</label>
+                    <div class="input-icon-wrapper">
+                      <span class="currency-prefix">₹</span>
+                      <input
+                        type="number"
+                        class="form-control custom-input has-prefix readonly-amount"
+                        formControlName="TotalAmount"
+                        id="totalAmount"
+                        [(ngModel)]="totalAmount"
+                        placeholder="0.00"
+                        readonly>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sub-section 2: Parameters & Sample File -->
+              <div class="form-section-box mb-4">
+                <div class="section-header mb-3">
+                  <span class="step-pill">Parameters</span>
+                  <h4 class="section-title mb-0">Test Specifications &amp; Sample Sheet</h4>
+                </div>
+
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold" for="Remarks">
+                      Specific Parameters for Test(s) <span class="text-danger">*</span>
+                    </label>
+                    <textarea
+                      rows="3"
+                      class="form-control custom-textarea"
+                      formControlName="Remarks"
+                      id="Remarks"
+                      [(ngModel)]="Remarks"
+                      placeholder="Describe specific test parameters, conditions, or remarks..."
+                      required></textarea>
+                  </div>
+
+                  <div class="col-md-6">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <label class="form-label fw-semibold mb-0" for="File">
+                        Upload Sample File (.xls, .xlsx) <span class="text-danger">*</span>
+                      </label>
+                      <button
+                        type="button"
+                        (click)="DownloadFormat(this.InstrumentId)"
+                        class="btn-download-link">
+                        <i class="bi bi-file-earmark-arrow-down me-1"></i> Download Format
+                      </button>
+                    </div>
+
+                    <div class="file-upload-box">
+                      <input
+                        class="form-control custom-file-input"
+                        required
+                        type="file"
+                        id="File"
+                        formControlName="ExcelData"
+                        (change)="onFileSelected($event)"
+                        accept=".xls, .xlsx"
+                        #fileInput />
+                      <small class="text-muted d-block mt-1">
+                        Upload the filled Excel sheet matching the downloaded format.
+                      </small>
+                    </div>
+
+                    <div *ngIf="this.Message.length > 0" class="text-success small fw-semibold mt-2">
+                      <i class="bi bi-check-circle-fill me-1"></i> {{ this.Message }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Step 1 Actions -->
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pt-2 border-top">
+                <a (click)="DownloadFormat(this.InstrumentId)" class="btn btn-outline-portal">
+                  <i class="bi bi-download me-2"></i> Download Format
+                </a>
+
+                <div class="d-flex flex-wrap gap-2 ms-auto">
+                  <button
+                    type="button"
+                    class="btn btn-brand-outline"
+                    (click)="Addtogrid()"
+                    [disabled]="formdata.invalid">
+                    <i class="bi bi-cart-plus me-2"></i> Add to Bucket
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-brand"
+                    (click)="goToNextStep()"
+                    [disabled]="Datagrid.length == 0">
+                    Next Step ({{ Datagrid.length }}) <i class="bi bi-arrow-right ms-2"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- STEP 2: Review Test Bucket -->
+        <div *ngIf="currentStep === 2" class="fade-in">
+          <div class="section-header mb-3">
+            <span class="step-pill">Step 2 of 3</span>
+            <h4 class="section-title mb-0">Test Requests Details</h4>
+          </div>
+
+          <div class="table-responsive table-card mb-4">
+            <table class="table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Analysis ID</th>
+                  <th>Instrument ID</th>
+                  <th>Instrument Name</th>
+                  <th>Price</th>
+                  <th>Samples</th>
+                  <th>Total Amount</th>
+                  <th>Specific Parameters</th>
+                  <th class="text-center">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of Datagrid; let i = index">
+                  <td class="fw-semibold">{{ item.analysisId }}</td>
+                  <td>{{ item.instrument }}</td>
+                  <td>{{ item.instrumentName }}</td>
+                  <td>{{ item.PriceValue }}</td>
+                  <td>
+                    <span class="count-pill">{{ item.NumberOfSamples }}</span>
+                  </td>
+                  <td class="fw-semibold text-brand">{{ item.totalAmount | currency:'INR':'symbol' }}</td>
+                  <td class="remarks-cell">{{ item.Remarks }}</td>
+                  <td class="text-center">
+                    <button type="button" class="btn btn-delete-row" (click)="deleteEntry(i)" title="Remove test">
+                      <i class="bi bi-trash3"></i>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr class="table-total-row">
+                  <td colspan="5" class="text-end fw-bold">Total Payment:</td>
+                  <td colspan="3" class="fw-bold fs-6 text-brand">
+                    {{ getTotalPayment() | currency:'INR':'symbol' }}
+                  </td>
+                </tr>
+              </tfoot>
             </table>
-            <div class="row">
-                <div class="col-sm-12 mt-2 text-center">
-                    <button type="button" class="btn btn-secondary me-3" (click)="prevStep()">Back</button>
-                    <!-- <button type="button" class="me-2 btn btn-primary" [disabled]="Datagrid.length == 0"
-                            (click)="saveAllRecords()">Save All Records</button> -->
-                    <button type="button" class="me-2 btn btn-dark text-end" [disabled]="Datagrid.length == 0"
-                        (click)="goToNextStep()">Proceed Next </button>
-                </div>
-            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+            <button type="button" class="btn btn-back" (click)="prevStep()">
+              <i class="bi bi-arrow-left me-1"></i> Back
+            </button>
+            <button type="button" class="btn btn-brand" [disabled]="Datagrid.length == 0" (click)="goToNextStep()">
+              Proceed Next <i class="bi bi-arrow-right ms-2"></i>
+            </button>
+          </div>
         </div>
-    </div>
-    <div *ngIf="currentStep === 3">
 
-        <div class="modal-body">
+        <!-- STEP 3: Confirm & Save -->
+        <div *ngIf="currentStep === 3" class="fade-in">
+          <div class="section-header mb-3">
+            <span class="step-pill step-pill-success">Step 3 of 3</span>
+            <h4 class="section-title mb-0">Confirm &amp; Save Booking</h4>
+          </div>
 
-            <div class="col-md-12 grid-margin stretch-card">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="row mb-4">
-                            <div class="col-sm">
-                                <table id="dataTableAllClosedRemarks" class="table">
-                                    <thead>
-                                        <tr>
-                                            <th>AnalysisId</th>
-                                            <th>Name</th>
-                                            <th>InstrumentId</th>
-                                            <th>Price Value</th>
-                                            <th>Number Of Samples</th>
-                                            <th>Total Amount</th>
-                                            <th>Specific Parameters Required</th>
-                                            <th>MobileNo</th>
-                                            <!-- <th>Action</th> -->
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr *ngFor="let item of Datagrid; let i = index">
-                                            <td>{{item.analysisId}}</td>
-                                            <td>{{this.candidateName}}</td>
-                                            <td>{{item.instrument}}</td>
-                                            <td>{{item.PriceValue}}</td>
-                                            <td>{{item.NumberOfSamples}}</td>
-                                            <td>{{item.totalAmount | currency:'INR':'symbol'}} </td>
-                                            <td>{{item.Remarks}}</td>
-                                            <td>{{this.MobileNo}}</td>
-                                            <!-- <td><button type="submit" class="btn btn-dark me-2"
-                                                        (click)="VerifyData(item);">Confirm and Pay</button></td> -->
-                                        </tr>
-                                    </tbody>
-                                </table>
-                                <div class="row">
+          <div class="table-responsive table-card mb-4">
+            <table id="dataTableAllClosedRemarks" class="table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Analysis ID</th>
+                  <th>Name</th>
+                  <th>Instrument ID</th>
+                  <th>Price</th>
+                  <th>Samples</th>
+                  <th>Total Amount</th>
+                  <th>Specific Parameters</th>
+                  <th>Mobile No</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of Datagrid; let i = index">
+                  <td class="fw-semibold">{{ item.analysisId }}</td>
+                  <td>{{ this.candidateName }}</td>
+                  <td>{{ item.instrument }}</td>
+                  <td>{{ item.PriceValue }}</td>
+                  <td>
+                    <span class="count-pill">{{ item.NumberOfSamples }}</span>
+                  </td>
+                  <td class="fw-semibold text-brand">{{ item.totalAmount | currency:'INR':'symbol' }}</td>
+                  <td class="remarks-cell">{{ item.Remarks }}</td>
+                  <td>{{ this.MobileNo }}</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr class="table-total-row">
+                  <td colspan="5" class="text-end fw-bold">Grand Total:</td>
+                  <td colspan="3" class="fw-bold fs-6 text-brand">
+                    {{ getTotalPayment() | currency:'INR':'symbol' }}
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
 
-                                    <div class="col-sm-12 mt-2 text-end">
-                                        <button type="button" class="btn btn-secondary me-3"
-                                            (click)="prevStep()">Back</button>
-                                        <button type="button" class="me-2 btn btn-primary"
-                                            [disabled]="Datagrid.length == 0" (click)="saveAllRecords()">Save
-                                            Tests</button>
-
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+          <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+            <button type="button" class="btn btn-back" (click)="prevStep()">
+              <i class="bi bi-arrow-left me-1"></i> Back
+            </button>
+            <button type="button" class="btn btn-brand" [disabled]="Datagrid.length == 0" (click)="saveAllRecords()">
+              <i class="bi bi-check2-circle me-2"></i> Save Tests
+            </button>
+          </div>
         </div>
+      </div>
     </div>
-</div>
+  </div>
+</section>
