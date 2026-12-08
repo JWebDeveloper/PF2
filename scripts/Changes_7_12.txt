@@ -1,0 +1,11 @@
+CIF-New - Summary of Changes (7 Dec 2026)
+
+1. Fixed the main public menu bar at the top of the screen so it stays visible while scrolling and automatically adjusts its position on mobile and tablet screens instead of being covered by the university's top header.
+2. Replaced the broken red mobile menu bar with a clean cream-colored bar ("CIF Menu") and a working menu button that opens and closes smoothly when links are tapped.
+3. Applied the same fixed-at-top and overlap-free behavior to the menu bars in the Internal User Dashboard, Staff Dashboard, and Admin Dashboard.
+4. Made all dashboard menu bars use the exact same cream background and white-and-orange button style as the main public menu bar so the whole site looks consistent.
+5. Fixed the "Address for Sending Samples" button in the Internal User Dashboard so it no longer grows too large or covers the mobile menu button.
+6. Adjusted the tablet/laptop (1024px) menu layout so all menu buttons fit neatly on a single row without the Logout button dropping onto a second line.
+7. Fixed the user details cards (User Name, Dashboard Title, and Department Name) in the Internal User, Staff, and Admin dashboards so all three cards have the same height and labels like "Department Name" no longer break awkwardly across lines on any screen size.
+8. Fixed the New Test Booking page on mobile screens so the 3-step progress bar ("Configure Tests", "Review Bucket", "Confirm & Save") and the "Step 1 of 3" badge fit cleanly inside the card without getting cut off at the edges.
+9. Verified that the entire project builds without any errors after all updates.

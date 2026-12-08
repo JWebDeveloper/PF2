@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, HostListener, OnInit, Output, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, HostBinding, HostListener, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 
 import { FormBuilder } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -8,6 +8,7 @@ import { DOCUMENT } from '@angular/common';
 
 import swal from 'sweetalert2';
 import { LpuCIFWebServiceNewService } from 'src/app/_services/lpu-cifweb-new-way.service';
+import { computeMainHeaderOffset, observeMainHeader } from 'src/app/_helpers/header-offset.util';
 
 @Component({
   selector: 'app-HomePageTopBar',
@@ -16,7 +17,7 @@ import { LpuCIFWebServiceNewService } from 'src/app/_services/lpu-cifweb-new-way
 
 })
 
-export class HomePageTopBarComponent implements OnInit {
+export class HomePageTopBarComponent implements OnInit, AfterViewInit, OnDestroy {
   @Output() facilitiesClicked = new EventEmitter<void>();
   serverUrl: any;
   onFacilitiesClick() {
@@ -87,20 +88,47 @@ export class HomePageTopBarComponent implements OnInit {
   menuIconChanged = false;
   isFixedNav = false;
 
+  @HostBinding('style.top.px') headerOffset = 0;
+  @HostBinding('style.margin-top.px') headerPlaceholderOffset = 0;
 
+  private stopObservingHeader?: () => void;
+
+  ngAfterViewInit(): void {
+    this.stopObservingHeader = observeMainHeader(() => this.updateHeaderOffset());
+    this.updateHeaderOffset();
+  }
+
+  ngOnDestroy(): void {
+    this.stopObservingHeader?.();
+  }
 
   toggleMenuIcon(): void {
     this.menuIconChanged = !this.menuIconChanged;
   }
 
+  closeMenu(): void {
+    this.menuIconChanged = false;
+  }
+
   @HostListener('window:scroll', [])
   onWindowScroll(): void {
     this.checkScroll();
+    this.updateHeaderOffset();
   }
 
   @HostListener('window:resize', [])
   onWindowResize(): void {
     this.checkScroll();
+    this.updateHeaderOffset();
+    if (window.innerWidth > 1023 && this.menuIconChanged) {
+      this.menuIconChanged = false;
+    }
+  }
+
+  private updateHeaderOffset(): void {
+    const { headerOffset, headerPlaceholderOffset } = computeMainHeaderOffset();
+    this.headerOffset = headerOffset;
+    this.headerPlaceholderOffset = headerPlaceholderOffset;
   }
 
   private checkScroll(): void {
@@ -109,11 +137,7 @@ export class HomePageTopBarComponent implements OnInit {
     const navWrapElement = document.getElementById('nest-nav-scroll');
     const navWrap = isIndexPage && navWrapElement ? navWrapElement.offsetTop : 100;
 
-    if (window.innerWidth > 1030) {
-      this.isFixedNav = y > navWrap;
-    } else {
-      this.isFixedNav = false;
-    }
+    this.isFixedNav = y > navWrap;
   }
 
 

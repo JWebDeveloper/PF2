@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 
 import { Router, ActivatedRoute } from '@angular/router';
@@ -9,13 +9,14 @@ import swal from 'sweetalert2';
 import { LpuCIFWebService } from 'src/app/_services/lpu-cifweb.service';
 import { CookieService } from 'ngx-cookie-service';
 import { LoginSessionService } from 'src/app/_services/login-session.service';
+import { computeMainHeaderOffset, observeMainHeader } from 'src/app/_helpers/header-offset.util';
 
 @Component({
   selector: 'app-AdminDashboard',
   templateUrl: './AdminDashboard.component.html',
   styleUrls: ['./AdminDashboard.component.scss']
 })
-export class AdminDashboardComponent implements OnInit {
+export class AdminDashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
   UserSessionData: any;
   UserRole: any;
@@ -23,8 +24,40 @@ export class AdminDashboardComponent implements OnInit {
   supervisorName: any;
   departmentName: any;
   candidateName: any; isNavbarCollapsed: boolean = true;
+  headerOffset = 0;
+  headerPlaceholderOffset = 0;
+  private stopObservingHeader?: () => void;
+
   toggleNavbar(): void {
     this.isNavbarCollapsed = !this.isNavbarCollapsed;
+  }
+
+  ngAfterViewInit(): void {
+    this.stopObservingHeader = observeMainHeader(() => this.updateHeaderOffset());
+    this.updateHeaderOffset();
+  }
+
+  ngOnDestroy(): void {
+    this.stopObservingHeader?.();
+  }
+
+  @HostListener('window:scroll', [])
+  onWindowScroll(): void {
+    this.updateHeaderOffset();
+  }
+
+  @HostListener('window:resize', [])
+  onWindowResize(): void {
+    this.updateHeaderOffset();
+    if (window.innerWidth >= 992) {
+      this.isNavbarCollapsed = true;
+    }
+  }
+
+  private updateHeaderOffset(): void {
+    const { headerOffset, headerPlaceholderOffset } = computeMainHeaderOffset();
+    this.headerOffset = headerOffset;
+    this.headerPlaceholderOffset = headerPlaceholderOffset;
   }
   constructor(
     private CIFwebService: LpuCIFWebService,

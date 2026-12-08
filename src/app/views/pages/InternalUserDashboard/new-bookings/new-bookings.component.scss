@@ -268,8 +268,9 @@ $danger-red: #dc3545;
 
 .section-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px 10px;
 
   .step-pill {
     font-size: 11px;
@@ -280,6 +281,8 @@ $danger-red: #dc3545;
     border-radius: 999px;
     background-color: rgba($brand-orange, 0.12);
     color: $brand-orange;
+    white-space: nowrap;
+    flex-shrink: 0;
 
     &.step-pill-success {
       background-color: rgba($success-green, 0.12);
@@ -562,21 +565,54 @@ $danger-red: #dc3545;
   }
 }
 
-@media (max-width: 576px) {
+@media (max-width: 767px) {
   .booking-card .card-inner {
-    padding: 20px 16px;
+    padding: 18px 12px;
+  }
+
+  .form-section-box {
+    padding: 14px 12px;
   }
 
   .progress-steps {
-    padding: 10px;
+    padding: 10px 8px;
+    justify-content: space-between;
+    overflow: hidden;
 
-    .step .step-label {
-      font-size: 11.5px;
+    .step {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      flex: 1 1 0;
+      min-width: 0;
+
+      .step-number {
+        width: 26px;
+        height: 26px;
+        font-size: 12px;
+      }
+
+      .step-label {
+        font-size: 11px;
+        line-height: 1.2;
+        white-space: normal;
+        word-break: break-word;
+      }
     }
 
     .step-connector {
-      max-width: 24px;
-      margin: 0 6px;
+      flex: 0 0 14px;
+      max-width: 18px;
+      margin: 12px 4px 0;
+      align-self: flex-start;
     }
+  }
+
+  .floating-cart {
+    top: auto;
+    bottom: 76px;
+    right: 12px;
+    padding: 8px 14px;
   }
 }

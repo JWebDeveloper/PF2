@@ -1,22 +1,26 @@
-import { Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 
 import { Router } from '@angular/router';
 import { UntypedFormBuilder } from '@angular/forms';
 import swal from 'sweetalert2';
 import { CookieService } from 'ngx-cookie-service';
 import { LoginSessionService } from 'src/app/_services/login-session.service';
+import { computeMainHeaderOffset, observeMainHeader } from 'src/app/_helpers/header-offset.util';
 
 @Component({
   selector: 'app-cif-menu-bar',
   templateUrl: './cif-menu-bar.component.html',
   styleUrls: ['./cif-menu-bar.component.scss'],
 })
-export class CifMenuBarComponent implements OnInit {
+export class CifMenuBarComponent implements OnInit, AfterViewInit, OnDestroy {
   UserRole: any; supervisorName: any; departmentName: any;
   user_Email: any;
   candidateName: any;
   isNavbarCollapsed: boolean = true;
   loadingIndicator: boolean = false;
+  headerOffset = 0;
+  headerPlaceholderOffset = 0;
+  private stopObservingHeader?: () => void;
 
   constructor(
     private routerLink: Router,
@@ -85,6 +89,34 @@ export class CifMenuBarComponent implements OnInit {
 
   toggleNavbar(): void {
     this.isNavbarCollapsed = !this.isNavbarCollapsed;
+  }
+
+  ngAfterViewInit(): void {
+    this.stopObservingHeader = observeMainHeader(() => this.updateHeaderOffset());
+    this.updateHeaderOffset();
+  }
+
+  ngOnDestroy(): void {
+    this.stopObservingHeader?.();
+  }
+
+  @HostListener('window:scroll', [])
+  onWindowScroll(): void {
+    this.updateHeaderOffset();
+  }
+
+  @HostListener('window:resize', [])
+  onWindowResize(): void {
+    this.updateHeaderOffset();
+    if (window.innerWidth >= 992) {
+      this.isNavbarCollapsed = true;
+    }
+  }
+
+  private updateHeaderOffset(): void {
+    const { headerOffset, headerPlaceholderOffset } = computeMainHeaderOffset();
+    this.headerOffset = headerOffset;
+    this.headerPlaceholderOffset = headerPlaceholderOffset;
   }
   LogoutUser() {
     swal.fire({
