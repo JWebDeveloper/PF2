@@ -100,13 +100,13 @@ export class newEventsCrudComponent implements OnInit {
         this.loadEvents();
     }
 
-    
+
     chunkArray(arr: any[], size: number): any[][] {
         return arr.reduce((acc: any[][], _: any, i: number) =>
             (i % size ? acc : [...acc, arr.slice(i, i + size)]), []);
     }
 
-    
+
 
     updateChunks(): void {
         const width = window.innerWidth;
@@ -116,16 +116,16 @@ export class newEventsCrudComponent implements OnInit {
 
         // ── CHANGED: filter to Happenings only before chunking ────────────────
         const happeningEvents = this.events.filter(e => e.eventCategory === 'Happenings');
-       
+
 
         const groups: any[][] = [];
         for (let i = 0; i < happeningEvents.length; i += itemsPerSlide) {
             groups.push(happeningEvents.slice(i, i + itemsPerSlide));
         }
         this.chunkedEvents = groups;
-     
 
-    
+
+
          const upcomingEvents = this.events.filter(e => e.eventCategory === 'Upcoming');
         const upcominggroups: any[][] = [];
         for (let i = 0; i < upcomingEvents.length; i += itemsPerSlide) {
@@ -151,12 +151,12 @@ export class newEventsCrudComponent implements OnInit {
         return this.eventForm.controls;
     }
 
-    
+
     get isImageRequired(): boolean {
         return this.f['eventCategory'].value === 'Happenings';
     }
 
-  
+
     loadEvents(): void {
         this.isLoading = true;
         const startTime = Date.now();
@@ -165,7 +165,7 @@ export class newEventsCrudComponent implements OnInit {
         const formData = new FormData();
         formData.append('Action', 'View');
 
-         
+
         this.eventsService.EventsCrudOperation(formData, 'View').pipe(
             tap((response: any) => {
                 if (response?.item1?.length > 0) {
@@ -176,8 +176,8 @@ export class newEventsCrudComponent implements OnInit {
                 this.filterAndPaginate();
             }),
             catchError(error => {
-                console.error('Error fetching events:', error);
-                Swal.fire({ title: 'Data Error', text: 'Failed to load event list.', icon: 'error' });
+                // console.error('Error fetching events:', error);
+                // Swal.fire({ title: 'Data Error', text: 'Failed to load event list.', icon: 'error' });
                 this.events = [];
                 this.filterAndPaginate();
                 return of(null);
@@ -341,7 +341,7 @@ export class newEventsCrudComponent implements OnInit {
         ).subscribe();
     }
 
-   
+
     private prepareFormData(action: 'Insert' | 'Update'): FormData {
         const formValue = this.eventForm.getRawValue();
         const formData = new FormData();

@@ -78,20 +78,20 @@ export class UpcomingEventsComponent implements OnInit {
         // this.CIFwebService.EventsCrudOperation(formData, 'View').pipe(
             tap((response: any) => {
                 if (response?.item1?.length > 0) {
-                    this.events = response.item1 
+                    this.events = response.item1
                     // this.events = response.item1 as EventModel[];
                 } else {
                     this.events = [];
                 }
             }),
             catchError(error => {
-                console.error('Error fetching events:', error);
-                swal.fire({ title: 'Data Error', text: 'Failed to load event list.', icon: 'error' });
+                // console.error('Error fetching events:', error);
+                // swal.fire({ title: 'Data Error', text: 'Failed to load event list.', icon: 'error' });
                 this.events = [];
                 return of(null);
             }),
             finalize(() => {
-               
+
                 this.updateChunks();
             })
         ).subscribe();

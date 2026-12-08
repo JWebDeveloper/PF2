@@ -50,7 +50,7 @@ ngOnInit() {
 
       // inject html
       this.headerDiv.nativeElement.innerHTML = res.html;
-     
+
       // execute inline events after load
       setTimeout(() => {
       this.executeSafeInlineScripts(res.inlineScripts);
@@ -70,7 +70,7 @@ executeSafeInlineScripts(scripts: string[]) {
       script.text = code;
       document.body.appendChild(script);
     } catch (e) {
-      console.log('safe script skipped');
+      // console.log('safe script skipped');
     }
   });
 }
@@ -175,7 +175,7 @@ initializeAnnouncementBar() {
 
   // private loadHeaderWithCorsWorkaround(url: string, proxyIndex: number): void {
   //   const targetUrl = proxyIndex === 0 ? url : CORS_PROXIES[proxyIndex - 1] + encodeURIComponent(url);
-    
+
   //   this.http.get(targetUrl, { responseType: 'text' }).subscribe({
   //     next: html => {
   //       this.headerHtml = this.sanitizer.bypassSecurityTrustHtml(html);
