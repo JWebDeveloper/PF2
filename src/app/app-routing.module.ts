@@ -329,6 +329,13 @@ const routes: Routes = [
       ),
   },
   {
+    path: 'OfflinePaymentPortal',
+    loadChildren: () =>
+      import('./views/pages/AdminDashboard/OfflinePaymentPortal/offline-payment-portal.module').then(
+        (m) => m.OfflinePaymentPortalModule,
+      ),
+  },
+  {
     path: 'EventUploads',
     loadChildren: () =>
       import('./views/pages/AdminDashboard/AdminNewEventsData/AdminNewEventsData.module').then(

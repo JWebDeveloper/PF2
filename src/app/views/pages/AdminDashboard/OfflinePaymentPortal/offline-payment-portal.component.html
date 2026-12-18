@@ -1,0 +1,475 @@
+<app-AdminDashboard></app-AdminDashboard>
+
+<div *ngIf="isLoading" class="fullscreen-loader">
+  <div class="custom-spinner-overlay">
+    <div class="custom-spinner-content text-center">
+      <img src="assets/images/spinner.gif" alt="Loading..." />
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid mt-3">
+  <div class="row">
+    <div class="col-lg-12">
+      <div class="card shadow mb-4">
+        <div class="card-header py-3 d-flex flex-wrap justify-content-between align-items-center">
+          <h2 class="m-0 font-weight-bold text-primary">
+            {{ isEditMode ? 'Offline Payment Portal — Edit Record (ID: ' + currentRecordId + ')' : 'Offline Payment Portal' }}
+          </h2>
+          <span class="badge bg-info text-dark" *ngIf="bookingsLoaded && !bookingsLoadError">
+            {{ bookingRecords.length }} CIF Booking Records Loaded
+          </span>
+        </div>
+
+        <div class="card-body">
+          <form [formGroup]="offlinePaymentForm" (ngSubmit)="onSubmit()" class="needs-validation" novalidate>
+            <input type="hidden" formControlName="id" />
+
+            <!-- Row 1: Booking ID & Instrument Name / ID -->
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label for="bookingId" class="form-label required">Booking ID</label>
+                <div class="input-group">
+                  <input
+                    id="bookingId"
+                    type="text"
+                    formControlName="bookingId"
+                    class="form-control"
+                    placeholder="Enter valid CIF Booking ID"
+                    [ngClass]="{
+                      'is-invalid': (isFormSubmitted || f['bookingId'].touched) && f['bookingId'].invalid,
+                      'is-valid': f['bookingId'].valid && matchedBooking
+                    }"
+                  />
+                  <button
+                    *ngIf="matchedBooking"
+                    type="button"
+                    class="btn btn-outline-success"
+                    (click)="autoFillFromBooking()"
+                    title="Auto-fill booking details">
+                    Auto-fill Details
+                  </button>
+                </div>
+                <small *ngIf="matchedBooking" class="text-success d-block mt-1">
+                  Verified CIF Booking: {{ matchedBooking.instrumentName || 'N/A' }}
+                  <span *ngIf="matchedBooking.candidateName"> — {{ matchedBooking.candidateName }}</span>
+                </small>
+                <div
+                  *ngIf="(isFormSubmitted || f['bookingId'].touched) && f['bookingId'].invalid"
+                  class="invalid-feedback d-block">
+                  <span *ngIf="f['bookingId'].errors?.['required'] || f['bookingId'].errors?.['whitespace']">
+                    Booking ID is required.
+                  </span>
+                  <span *ngIf="f['bookingId'].errors?.['bookingNotFound']">
+                    Booking ID must be valid and exist in the CIF Booking records.
+                  </span>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="instrumentId" class="form-label required">Instrument Name / ID</label>
+                <ng-select
+                  id="instrumentId"
+                  class="instrument-ng-select w-100"
+                  [items]="instruments"
+                  bindLabel="displayLabel"
+                  bindValue="instrumentId"
+                  formControlName="instrumentId"
+                  placeholder="Search and select CIF Instrument..."
+                  [searchable]="true"
+                  [clearable]="true"
+                  [ngClass]="{
+                    'is-invalid': (isFormSubmitted || f['instrumentId'].touched) && f['instrumentId'].invalid
+                  }">
+                </ng-select>
+                <div
+                  *ngIf="(isFormSubmitted || f['instrumentId'].touched) && f['instrumentId'].invalid"
+                  class="invalid-feedback d-block">
+                  <span *ngIf="f['instrumentId'].errors?.['required']">
+                    Instrument Name / ID is required.
+                  </span>
+                  <span *ngIf="f['instrumentId'].errors?.['invalidInstrument']">
+                    Selected instrument must correspond to a valid CIF instrument.
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Row 2: Number of Samples & Amount -->
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label for="noOfSamples" class="form-label required">Number of Samples</label>
+                <input
+                  id="noOfSamples"
+                  type="number"
+                  min="1"
+                  step="1"
+                  formControlName="noOfSamples"
+                  class="form-control"
+                  placeholder="Enter positive integer (min 1)"
+                  [ngClass]="{
+                    'is-invalid': (isFormSubmitted || f['noOfSamples'].touched) && f['noOfSamples'].invalid
+                  }"
+                />
+                <div
+                  *ngIf="(isFormSubmitted || f['noOfSamples'].touched) && f['noOfSamples'].invalid"
+                  class="invalid-feedback d-block">
+                  <span *ngIf="f['noOfSamples'].errors?.['required']">
+                    Number of Samples is required.
+                  </span>
+                  <span *ngIf="f['noOfSamples'].errors?.['positiveInteger']">
+                    Number of Samples must be a positive integer (minimum 1).
+                  </span>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="amount" class="form-label required">Amount</label>
+                <input
+                  id="amount"
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  formControlName="amount"
+                  class="form-control"
+                  placeholder="Enter amount (e.g. 1500.00)"
+                  [ngClass]="{
+                    'is-invalid': (isFormSubmitted || f['amount'].touched) && f['amount'].invalid
+                  }"
+                />
+                <div
+                  *ngIf="(isFormSubmitted || f['amount'].touched) && f['amount'].invalid"
+                  class="invalid-feedback d-block">
+                  <span *ngIf="f['amount'].errors?.['required']">
+                    Amount is required.
+                  </span>
+                  <span *ngIf="f['amount'].errors?.['invalidAmountFormat']">
+                    Amount must be a valid number with up to two decimal places.
+                  </span>
+                  <span *ngIf="f['amount'].errors?.['amountMustBePositive']">
+                    Amount must be greater than zero.
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Row 3: Candidate Email ID & University / Institution -->
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label for="candidateEmailId" class="form-label required">Candidate Email ID</label>
+                <input
+                  id="candidateEmailId"
+                  type="email"
+                  formControlName="candidateEmailId"
+                  class="form-control"
+                  placeholder="candidate@institution.edu"
+                  [ngClass]="{
+                    'is-invalid': (isFormSubmitted || f['candidateEmailId'].touched) && f['candidateEmailId'].invalid
+                  }"
+                />
+                <div
+                  *ngIf="(isFormSubmitted || f['candidateEmailId'].touched) && f['candidateEmailId'].invalid"
+                  class="invalid-feedback d-block">
+                  <span *ngIf="f['candidateEmailId'].errors?.['required']">
+                    Candidate Email ID is required.
+                  </span>
+                  <span
+                    *ngIf="!f['candidateEmailId'].errors?.['required'] && (f['candidateEmailId'].errors?.['email'] || f['candidateEmailId'].errors?.['invalidEmailFormat'])">
+                    Candidate Email ID must follow a valid email format.
+                  </span>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="universityInstitution" class="form-label required">University / Institution</label>
+                <input
+                  id="universityInstitution"
+                  type="text"
+                  list="institutionOptions"
+                  formControlName="universityInstitution"
+                  class="form-control"
+                  placeholder="Enter or select University / Institution"
+                  [ngClass]="{
+                    'is-invalid': (isFormSubmitted || f['universityInstitution'].touched) && f['universityInstitution'].invalid
+                  }"
+                />
+                <datalist id="institutionOptions">
+                  <option *ngFor="let inst of institutionSuggestions" [value]="inst"></option>
+                </datalist>
+                <div
+                  *ngIf="(isFormSubmitted || f['universityInstitution'].touched) && f['universityInstitution'].invalid"
+                  class="invalid-feedback d-block">
+                  <span *ngIf="f['universityInstitution'].errors?.['required'] || f['universityInstitution'].errors?.['whitespace']">
+                    University / Institution must not be empty.
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Row 4: User Type (Internal / External) & Payment Date -->
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label class="form-label required d-block">User Type (Internal / External)</label>
+                <div class="d-flex align-items-center gap-4 pt-1">
+                  <div class="form-check">
+                    <input
+                      id="userTypeYes"
+                      type="radio"
+                      class="form-check-input"
+                      formControlName="isInternalUser"
+                      value="Yes"
+                    />
+                    <label class="form-check-label" for="userTypeYes">Yes (Internal)</label>
+                  </div>
+                  <div class="form-check">
+                    <input
+                      id="userTypeNo"
+                      type="radio"
+                      class="form-check-input"
+                      formControlName="isInternalUser"
+                      value="No"
+                    />
+                    <label class="form-check-label" for="userTypeNo">No (External)</label>
+                  </div>
+                </div>
+                <div
+                  *ngIf="(isFormSubmitted || f['isInternalUser'].touched) && f['isInternalUser'].invalid"
+                  class="invalid-feedback d-block">
+                  <span *ngIf="f['isInternalUser'].errors?.['required'] || f['isInternalUser'].errors?.['invalidUserType']">
+                    Internal / External must be selected as Yes or No.
+                  </span>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="paymentDate" class="form-label required">Payment Date</label>
+                <input
+                  id="paymentDate"
+                  type="date"
+                  [max]="todayDate"
+                  formControlName="paymentDate"
+                  class="form-control"
+                  [ngClass]="{
+                    'is-invalid': (isFormSubmitted || f['paymentDate'].touched) && f['paymentDate'].invalid
+                  }"
+                />
+                <div
+                  *ngIf="(isFormSubmitted || f['paymentDate'].touched) && f['paymentDate'].invalid"
+                  class="invalid-feedback d-block">
+                  <span *ngIf="f['paymentDate'].errors?.['required']">
+                    Payment Date is required.
+                  </span>
+                  <span *ngIf="f['paymentDate'].errors?.['invalidDate']">
+                    Payment Date must be a valid date.
+                  </span>
+                  <span *ngIf="f['paymentDate'].errors?.['futureDate']">
+                    Payment Date cannot be a future date.
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Row 5: Payment Proof -->
+            <div class="row mb-3">
+              <div class="col-md-12">
+                <label for="paymentProof" class="form-label required">Payment Proof</label>
+                <input
+                  #proofFileInput
+                  id="paymentProof"
+                  type="file"
+                  (change)="onFileSelectedPaymentProof($event)"
+                  accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                  class="form-control"
+                  [ngClass]="{
+                    'is-invalid': fileFormatError || (isFormSubmitted && !PaymentProofData && !isEditMode)
+                  }"
+                />
+                <small class="form-text text-muted">
+                  Accepted formats: PDF, JPG, JPEG, PNG. Max file size: {{ MAX_FILE_SIZE_BYTES_MB }}MB.
+                </small>
+
+                <div *ngIf="fileFormatError" class="invalid-feedback d-block">
+                  {{ fileFormatError }}
+                </div>
+                <div
+                  *ngIf="!fileFormatError && isFormSubmitted && !PaymentProofData && !isEditMode"
+                  class="invalid-feedback d-block">
+                  Payment Proof file (PDF, JPG, JPEG, or PNG) is required.
+                </div>
+
+                <div *ngIf="PaymentProofFileName" class="mt-1 text-success small">
+                  Selected file: <strong>{{ PaymentProofFileName }}</strong>
+                </div>
+
+                <div *ngIf="isEditMode && currentProofUrl" class="mt-2">
+                  <span class="me-2">Current Proof:</span>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-info"
+                    (click)="onViewFile(currentProofUrl)">
+                    View Uploaded Proof
+                  </button>
+                  <small class="d-block text-muted mt-1">
+                    Existing file will be kept unless a new file is uploaded.
+                  </small>
+                </div>
+              </div>
+            </div>
+
+            <!-- Row 6: Remarks -->
+            <div class="row mb-3">
+              <div class="col-md-12">
+                <label for="remarks" class="form-label required">Remarks</label>
+                <textarea
+                  id="remarks"
+                  formControlName="remarks"
+                  class="form-control"
+                  rows="3"
+                  placeholder="Enter additional payment-related information (e.g., receipt/UTR/DD number, bank details)"
+                  [ngClass]="{
+                    'is-invalid': (isFormSubmitted || f['remarks'].touched) && f['remarks'].invalid
+                  }"></textarea>
+                <div
+                  *ngIf="(isFormSubmitted || f['remarks'].touched) && f['remarks'].invalid"
+                  class="invalid-feedback d-block">
+                  <span *ngIf="f['remarks'].errors?.['required'] || f['remarks'].errors?.['whitespace']">
+                    Remarks is required for additional payment-related information.
+                  </span>
+                  <span *ngIf="f['remarks'].errors?.['maxlength']">
+                    Remarks cannot exceed 1500 characters.
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="row mt-4">
+              <div class="col-sm-12 text-center">
+                <button type="submit" class="btn btn-primary m-2" [disabled]="isLoading">
+                  <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2"></span>
+                  {{ isEditMode ? 'Update Offline Payment' : 'Submit Offline Payment' }}
+                </button>
+                <button type="button" class="btn btn-secondary m-2" (click)="resetForm()" [disabled]="isLoading">
+                  Clear Form
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr />
+
+  <!-- Offline Payment Records Table (copied from EventsCrud) -->
+  <div class="row">
+    <div class="col-lg-12">
+      <div class="card shadow mb-4">
+        <div class="row mb-3 mt-4">
+          <h2 class="text-center">Offline Payment Records</h2>
+        </div>
+
+        <div class="card-header py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div class="col-auto">
+            <h4 class="m-0 font-weight-bold text-primary">All Offline Payments</h4>
+          </div>
+          <div class="col-md-3">
+            <input
+              type="text"
+              placeholder="Search..."
+              class="form-control form-control-sm"
+              [(ngModel)]="searchTerm"
+              (ngModelChange)="onSearchChange()"
+            />
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span>Items per page</span>
+            <select
+              class="form-control form-control-sm"
+              style="width: auto; background-color: bisque !important; color: black !important;"
+              [(ngModel)]="pageSize"
+              (ngModelChange)="onSearchChange()">
+              <option [ngValue]="5">5 / page</option>
+              <option [ngValue]="10">10 / page</option>
+              <option [ngValue]="25">25 / page</option>
+              <option [ngValue]="50">50 / page</option>
+            </select>
+          </div>
+          <div *ngIf="totalPages > 1">
+            <nav>
+              <ul class="pagination pagination-sm mb-0">
+                <li class="page-item" [class.disabled]="currentPage === 1">
+                  <a class="page-link" (click)="goToPage(currentPage - 1)">Previous</a>
+                </li>
+                <li
+                  class="page-item"
+                  *ngFor="let page of [].constructor(totalPages); let i = index"
+                  [class.active]="currentPage === i + 1">
+                  <a class="page-link" (click)="goToPage(i + 1)">{{ i + 1 }}</a>
+                </li>
+                <li class="page-item" [class.disabled]="currentPage === totalPages">
+                  <a class="page-link" (click)="goToPage(currentPage + 1)">Next</a>
+                </li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <p *ngIf="paginatedPaymentsData.length === 0" class="p-4 text-center text-muted">
+              No offline payment records found matching your criteria.
+            </p>
+
+            <table class="table table-striped table-hover mb-0" *ngIf="paginatedPaymentsData.length > 0">
+              <thead>
+                <tr>
+                  <th>Booking ID</th>
+                  <th>Instrument</th>
+                  <th>Samples</th>
+                  <th>Amount</th>
+                  <th>Candidate Email</th>
+                  <th>University / Institution</th>
+                  <th>Internal</th>
+                  <th>Payment Date</th>
+                  <th>Proof</th>
+                  <th>Remarks</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let record of paginatedPaymentsData">
+                  <td>{{ record.bookingId }}</td>
+                  <td>{{ record.instrumentName || record.instrumentId }}</td>
+                  <td>{{ record.noOfSamples }}</td>
+                  <td>{{ record.amount | number: '1.2-2' }}</td>
+                  <td>{{ record.candidateEmailId }}</td>
+                  <td>{{ record.universityInstitution }}</td>
+                  <td>{{ record.isInternalUser }}</td>
+                  <td>{{ record.paymentDate | date: 'yyyy-MM-dd' }}</td>
+                  <td>
+                    <button
+                      *ngIf="record.paymentProofUrl"
+                      type="button"
+                      class="btn btn-sm btn-outline-primary"
+                      (click)="onViewFile(record.paymentProofUrl)">
+                      View
+                    </button>
+                    <span *ngIf="!record.paymentProofUrl" class="text-muted">N/A</span>
+                  </td>
+                  <td>{{ record.remarks }}</td>
+                  <td class="text-nowrap">
+                    <button type="button" class="btn btn-sm btn-warning me-1" (click)="onEdit(record)">Edit</button>
+                    <button type="button" class="btn btn-sm btn-danger" (click)="onDelete(record)">Delete</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

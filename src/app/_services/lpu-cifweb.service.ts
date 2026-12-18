@@ -1185,4 +1185,32 @@ export class LpuCIFWebService {
         catchError(this.handleError('callStoredProcedure', { NewId: null })),
       );
   }
+
+  /**
+   * Executes CRUD operations for Offline Payment Portal records.
+   * @param data FormData containing offline payment fields and Action ('Insert' | 'Update' | 'Delete' | 'View')
+   * @param action The specific action ('Insert', 'Update', 'Delete', 'View')
+   */
+  OfflinePaymentCrudOperation(
+    data: FormData,
+    action: 'Insert' | 'Update' | 'Delete' | 'View',
+  ): Observable<any> {
+    const authToken = this.storageService.getUser();
+    const headers = new HttpHeaders().set('Authorization', 'Bearer ' + authToken);
+
+    return this.http
+      .post<any>(
+        AUTH_API + 'api/LpuCIF/OfflinePaymentCrudOperation',
+        data,
+        { headers },
+      )
+      .pipe(
+        catchError(
+          this.handleError('OfflinePaymentCrudOperation', {
+            success: false,
+            message: `Offline payment ${action} operation failed`,
+          }),
+        ),
+      );
+  }
 }
