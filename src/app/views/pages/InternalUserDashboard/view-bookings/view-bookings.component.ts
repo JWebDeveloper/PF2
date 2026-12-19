@@ -389,8 +389,9 @@ export class ViewBookingsComponent implements OnInit {
     this.getParams();
 
     // Logic to handle internal pathing without window.location.origin conflicts
+    // Updated on 19-12-2026: Include /# for HashLocationStrategy (useHash: true) so payment gateway callback preserves query params
     const baseUrl = `${window.location.origin}${window.location.pathname.split('/').slice(0, -1).join('/')}`;
-    this.ResponseUrl = `${baseUrl}/ViewBookings`;
+    this.ResponseUrl = `${baseUrl}/#/ViewBookings`;
 
     // RE-FETCH ALL DATA FROM API
     this.getBookingDetails();
@@ -406,14 +407,17 @@ export class ViewBookingsComponent implements OnInit {
       this.hashedValue = params.get('hashedValue');
       this.course = params.get('Course');
       this.keyNote = params.get('KeyNote');
+      if (!this.id || !this.status) {
+        return;
+      }
       const formData = new FormData();
       formData.append('Id', this.id);
       formData.append('Status', this.status);
-      formData.append('Type', this.type);
-      formData.append('TransactionNo', this.transactionNo);
-      formData.append('Course', this.course);
-      formData.append('KeyNote', this.keyNote);
-      formData.append('HashedValue', this.hashedValue);
+      formData.append('Type', this.type || '');
+      formData.append('TransactionNo', this.transactionNo || '');
+      formData.append('Course', this.course || '');
+      formData.append('KeyNote', this.keyNote || '');
+      formData.append('HashedValue', this.hashedValue || '');
 
       var result;
       this.CIFwebService.GetDecodePaymentStatusDetails(formData).subscribe({
@@ -425,11 +429,13 @@ export class ViewBookingsComponent implements OnInit {
               title: 'Payment Failed ',
               icon: 'error',
             });
+            this.getBookingDetails();
           } else if (result?.status == 'success') {
             Swal.fire({
               title: 'Payment Made Successfully',
               icon: 'success',
             });
+            this.getBookingDetails();
           }
         },
       });

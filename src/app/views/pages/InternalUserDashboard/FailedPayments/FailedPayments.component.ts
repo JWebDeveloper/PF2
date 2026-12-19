@@ -306,14 +306,9 @@ export class FailedPaymentsComponent implements OnInit {
     });
 
     this.ServerUrl = 'https://files.lpu.in/umsweb/CIFDocuments/';// 'http://172.19.2.52/umsweb/webftp/MOUDocuments/';
-    this.ResponseUrl = window.location.href;// + '/FailedPayments'; 
-    if (this.ResponseUrl.startsWith('https://devums.lpu.in/app/cif/')) {
-      this.ResponseUrl = "https://devums.lpu.in/app/cif/FailedPayments";
-    }
-
+    // Updated on 19-12-2026: Include /# for HashLocationStrategy (useHash: true) so payment gateway callback preserves query params
     const baseUrl = `${window.location.origin}${window.location.pathname.split('/').slice(0, -1).join('/')}`;
-
-    this.ResponseUrl = `${baseUrl}/FailedPayments`;
+    this.ResponseUrl = `${baseUrl}/#/FailedPayments`;
 
 
     this.getBookingDetails()
@@ -577,7 +572,6 @@ export class FailedPaymentsComponent implements OnInit {
 
   getParams(): void {
     // const params = this.route.snapshot.params;
-    this.ResponseUrl = window.location.href;// + '/FailedPayments'; 
     this.route.queryParamMap.subscribe(params => {
       this.id = params.get('id');
       this.status = params.get('status');
@@ -586,14 +580,17 @@ export class FailedPaymentsComponent implements OnInit {
       this.hashedValue = params.get('hashedValue');
       this.course = params.get('Course');
       this.keyNote = params.get('KeyNote');
+      if (!this.id || !this.status) {
+        return;
+      }
       const formData = new FormData();
       formData.append('Id', this.id);
       formData.append('Status', this.status);
-      formData.append('Type', this.type);
-      formData.append('TransactionNo', this.transactionNo);
-      formData.append('Course', this.course);
-      formData.append('KeyNote', this.keyNote);
-      formData.append('HashedValue', this.hashedValue);
+      formData.append('Type', this.type || '');
+      formData.append('TransactionNo', this.transactionNo || '');
+      formData.append('Course', this.course || '');
+      formData.append('KeyNote', this.keyNote || '');
+      formData.append('HashedValue', this.hashedValue || '');
 
       var result;
       this.CIFwebService.GetDecodePaymentStatusDetails(formData).subscribe({
@@ -607,6 +604,7 @@ export class FailedPaymentsComponent implements OnInit {
               // text: 'Payment URL not found!',
               icon: 'error',
             });
+            this.getBookingDetails();
           }
           else if (result?.status == 'success') {
             Swal.fire({
@@ -614,6 +612,7 @@ export class FailedPaymentsComponent implements OnInit {
               // text: 'Payment URL not found!',
               icon: 'success',
             });
+            this.getBookingDetails();
           }
         },
       });

@@ -174,8 +174,9 @@ LoadPageDetails(): void {
     this.candidateName = retrievedCookies.CandidateName;
 
     // Set response URL
+    // Updated on 19-12-2026: Include /# for HashLocationStrategy (useHash: true) so payment gateway callback preserves query params
     const baseUrl = `${window.location.origin}${window.location.pathname.split('/').slice(0, -1).join('/')}`;
-    this.responseUrl = `${baseUrl}/SearchPendingPayments`;
+    this.responseUrl = `${baseUrl}/#/SearchPendingPayments`;
 
     this.fetchPaymentProofDetailsForUser();
   }
@@ -680,6 +681,9 @@ LoadPageDetails(): void {
       this.hashedValue = params.get('hashedValue');
       this.course = params.get('Course');
       this.keyNote = params.get('KeyNote');
+      if (!this.id || !this.status) {
+        return;
+      }
 
       const formData = new FormData();
       formData.append('Id', this.id || '');

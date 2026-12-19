@@ -1,0 +1,72 @@
+ALTER PROCEDURE [dbo].[pInsertRecordInPaymentMaster] 
+@BookingId varchar(50) =null,
+@InstrumentId varchar(50) = null,
+@CandidateName varchar(100) = null,
+@Amount varchar(50)=null,
+@Type varchar(50)=null,
+@EmailId varchar(50)=null,
+@MobileNo varchar(100) = null,
+@FacultyCode varchar(100) = null,
+@CreatedBy varchar(100) = null
+AS
+BEGIN
+	if Not Exists (select BookingId from CifPaymentMaster where BookingId= @BookingId and UserEmailId = @EmailId and InstrumentId = @InstrumentId )
+		BEGIN
+		Insert Into CIFPaymentMaster
+		(BookingId ,InstrumentId,CandidateName,Amount,Type,UserEmailId,MobileNo,FacultyCode,RequestDate, CreatedBy, CreatedOn, IsActive) 
+		values
+		(@BookingId ,@InstrumentId,@CandidateName,@Amount,@Type,@EmailId,@MobileNo,@FacultyCode,getDate(), @CreatedBy, getDate(),1)  
+
+		 SELECT 'OK' as Msg, SCOPE_IDENTITY() as ReturnId
+		
+		END 
+	Else if Exists (select BookingId from CifPaymentMaster where BookingId= @BookingId and UserEmailId = @EmailId)
+		 BEGIN 
+		 Update CIFPaymentMaster 
+		 SET 
+			CandidateName = @CandidateName , FacultyCode =@FacultyCode , 
+			RequestDate=getDate(), CreatedBy=@CreatedBy, CreatedOn = getDAte(), IsActive=1
+		 where BookingId= @BookingId and UserEmailId = @EmailId and InstrumentId = @InstrumentId 
+	 
+		 SELECT 'OK' as Msg, @BookingId as ReturnId
+	 
+		 END
+END
+
+
+
+=========
+ALTER PROCEDURE [dbo].[pInsertRecordInBookingSlotMaster]
+    @InstrumentId varchar(50) = null,
+    @AnalysisId varchar(50) = null,
+    @UserId varchar(100) = null,
+    @AnalysisCharges varchar(50) = null,
+    @NoOfSamples int = null,
+    @TotalCharges varchar(50) = null,
+    @Remarks varchar(255) = null,
+    @CreatedBy varchar(200) = null,
+    @ExistedUserId varchar(100) = null,
+    @FilePath varchar(500) = null
+AS
+BEGIN
+    --BEGIN TRY
+    --    BEGIN TRANSACTION;
+        Insert Into CIFBookingSlotMaster
+        (InstrumentId, AnalysisId, UserId, AnalysisCharges, NoOfSamples, TotalCharges, Remarks, RequestDate, CreatedBy, FilePath, BookingId, IsActive, createdOn)
+        values
+        (
+            @InstrumentId, @AnalysisId, @UserId, @AnalysisCharges, @NoOfSamples, @TotalCharges, @Remarks, GETDATE(), @CreatedBy, @FilePath,
+            (SELECT ISNULL(MAX(BookingId), 0) + 1 FROM CIFBookingSlotMaster), 1, getdate()
+        );
+        --COMMIT TRANSACTION;
+
+        SELECT 'OK' as Msg, SCOPE_IDENTITY() as ReturnId;
+
+    --END TRY
+    --BEGIN CATCH
+    --    ROLLBACK TRANSACTION;
+    --    SELECT 'Failed' as Msg, 0 as ReturnId;
+    --END CATCH
+END;
+
+

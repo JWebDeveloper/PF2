@@ -1,0 +1,98 @@
+================================================================================
+CIF PAYMENT STATUS MISMATCH - ROOT CAUSE & FIX SUMMARY (19-12-2026)
+================================================================================
+
+1. ROOT CAUSE ANALYSIS
+--------------------------------------------------------------------------------
+Issue:
+  Payments made by users via CIFwebService.MakePaymentforTest (API:
+  api/LpuCIF/MakePaymentNowNew) were being recorded in the payment gateway
+  transaction table (Sheet2) with transactionstatus = 'success'/'failure',
+  but CIFPaymentMaster (Sheet1) retained PaymentStatus = NULL, PaymentDate = NULL,
+  and TransactionNo = NULL for web bookings starting 07-12-2026 11:44 AM
+  (BookingId 605064 through 605195).
+
+Root Cause 1 (Frontend - Primary Cause):
+  - The Angular application uses HashLocationStrategy (useHash: true in
+    src/app/app-routing.module.ts) with a wildcard route redirecting unmatched
+    paths to 'Home'.
+  - Starting 07-12-2026 11:44 AM, ResponseUrl in the payment components was
+    constructed without '/#/' (e.g., https://www.lpu.in/cif/ViewBookings instead
+    of https://www.lpu.in/cif/#/ViewBookings).
+  - When the payment gateway redirected back to ResponseUrl with encrypted query
+    parameters (?id=...&status=...&transactionNo=...), Angular's hash router
+    did not match the path, redirected to #/Home, and dropped all query params.
+  - Consequently, getParams() never received the callback parameters and
+    GetDecodePaymentStatusDetails (api/LpuCIFHeaderFooter/DecodePaymentStatusDetails)
+    was never invoked to update CIFPaymentMaster.
+
+Root Cause 2 (Backend):
+  - In LpuCIFHeaderFooterServices.DecodePaymentStatusDetails, the call to
+    _commonRepo.GetSingle("pUpdateRecordInPaymentMaster", ...) was NOT awaited,
+    allowing the HTTP request/DI scope to complete before the stored procedure
+    finished updating CIFPaymentMaster.
+  - In LpuCIFServices.MakePaymentNowNew, web ResponseUrl values missing '/#/'
+    were passed through as-is, and the default fallback URL was
+    "https://lpu.in/#/cif/" instead of "https://www.lpu.in/cif/#/ViewBookings".
+
+
+2. FRONTEND CHANGES (d:\Projects\CIF-New)
+--------------------------------------------------------------------------------
+File 1: src/app/views/pages/InternalUserDashboard/view-bookings/view-bookings.component.ts
+  - Updated ResponseUrl in LoadPageDetails() to include '/#/':
+      this.ResponseUrl = `${baseUrl}/#/ViewBookings`;
+  - Updated getParams() to return early if id or status query params are missing
+    (avoiding unnecessary DecodePaymentStatusDetails calls on normal page load).
+  - Added this.getBookingDetails() refresh after DecodePaymentStatusDetails
+    completes so the UI immediately reflects the updated payment status.
+
+File 2: src/app/views/pages/InternalUserDashboard/FailedPayments/FailedPayments.component.ts
+  - Updated ResponseUrl in ngOnInit() to include '/#/':
+      this.ResponseUrl = `${baseUrl}/#/FailedPayments`;
+  - Removed the ResponseUrl overwrite in getParams() (window.location.href) so
+    retry attempts always use the clean hash route.
+  - Added guard in getParams() for missing id/status and refreshed
+    this.getBookingDetails() after DecodePaymentStatusDetails completes.
+
+File 3: src/app/views/pages/InternalUserDashboard/search-payments-pending/search-payments-pending.component.ts
+  - Updated responseUrl in initializeUserSession() to include '/#/':
+      this.responseUrl = `${baseUrl}/#/SearchPendingPayments`;
+  - Added guard in getParams() for missing id/status so DecodePaymentStatusDetails
+    is only called when payment callback parameters are present.
+
+
+3. BACKEND CHANGES (d:\Projects\CIF-Web-Api-dot-net-9\Controller.CIF)
+--------------------------------------------------------------------------------
+All backend changes are marked with: // Updated on 19-12-2026
+
+File 1: Services/LpuCIFHeaderFooterServices.cs (DecodePaymentStatusDetails)
+  - Added `await` to `_commonRepo.GetSingle("pUpdateRecordInPaymentMaster", ...)`
+    so CIFPaymentMaster is reliably updated before returning the response.
+  - Added null/whitespace validation for obj, obj.Id, and obj.Status, and safe
+    handling for optional encrypted fields before calling Decrypt().
+
+File 2: Services/LpuCIFServices.cs (MakePaymentNowNew)
+  - Updated default fallback ResponseUrl to:
+      "https://www.lpu.in/cif/#/ViewBookings"
+  - Added normalization for http:// and https:// ResponseUrl values that are
+    missing '/#/' before known Angular routes (/ViewBookings, /FailedPayments,
+    /SearchPendingPayments, /PendingPayments,
+    /View-Bookings-with-RuploadExcelsheet), while leaving custom app schemes
+    (e.g., placementmobile://...) untouched.
+
+Verification:
+  - Ran `dotnet build Controller.CIF.csproj --no-restore` -> 0 Errors.
+
+
+4. DATABASE SYNC SCRIPT
+--------------------------------------------------------------------------------
+Created: d:\Projects\CIF-New\docs\Update-CIFPaymentMaster-From-PaymentGateway.sql
+  - Maps Sheet2 (master payment gateway table) to Sheet1 (CIFPaymentMaster)
+    using BookingId = orderno, CandidateName = name (trimmed, case-insensitive),
+    and Amount = amount (when present) to avoid cross-matching multi-instrument
+    bookings sharing the same BookingId.
+  - Prioritizes 'success' over 'pending'/'failure' and picks the latest record
+    per booking/candidate/amount before updating PaymentStatus, PaymentDate,
+    and TransactionNo in CIFPaymentMaster.
+================================================================================
+
