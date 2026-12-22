@@ -331,9 +331,10 @@ const routes: Routes = [
   {
     path: 'OfflinePaymentPortal',
     loadChildren: () =>
-      import('./views/pages/AdminDashboard/OfflinePaymentPortal/offline-payment-portal.module').then(
-        (m) => m.OfflinePaymentPortalModule,
+      import('./views/pages/AdminDashboard/AdminOfflinePaymentMaster/offline-cif-payment.module').then(
+        (m) => m.OfflineCifPaymentModule,
       ),
+    // import('./views/pages/AdminDashboard/OfflinePaymentPortal/offline-payment-portal.module').then((m) => m.OfflinePaymentPortalModule, ),
   },
   {
     path: 'EventUploads',

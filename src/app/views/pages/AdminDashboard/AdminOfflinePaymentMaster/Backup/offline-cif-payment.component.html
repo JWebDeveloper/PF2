@@ -1,0 +1,149 @@
+<!-- <app-AdminDashboard></app-AdminDashboard>
+
+<div class="page">
+  <h2>Offline CIF Payments</h2>
+
+  <div class="tabs">
+    <button type="button" [class.active]="tab === 'upload'" (click)="tab = 'upload'">Excel Upload</button>
+    <button type="button" [class.active]="tab === 'single'" (click)="tab = 'single'">Single Entry</button>
+  </div>
+
+  <label class="inline">
+    <input type="checkbox" [checked]="updateUnpaid" (change)="updateUnpaid = $any($event.target).checked" />
+    Also mark existing failed or pending payments as paid (otherwise existing records are ignored)
+  </label>
+
+  <ng-container *ngIf="tab === 'upload'; else singleTab">
+    <p><input type="file" accept=".xlsx,.xls" [disabled]="busy" (change)="onExcel($event)" /></p>
+
+    <ng-container *ngIf="rows.length">
+      <div class="filter-bar">
+        <p class="summary">{{ rows.length }} rows read (showing {{ filteredRows.length }}), <b>{{ selected.length }}</b> selected, total {{ total }}</p>
+        <div class="filter-controls">
+          <input
+            type="text"
+            class="filter-input"
+            placeholder="Filter by form no., name, instrument, transaction id, university, email..."
+            [value]="filterText"
+            (input)="filterText = $any($event.target).value" />
+          <button type="button" *ngIf="filterText" (click)="filterText = ''">Clear</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><input type="checkbox" aria-label="Select all" [checked]="allSelected"
+                         (change)="toggleAll($any($event.target).checked)" /></th>
+              <th>Row</th><th>Month</th><th>Form no.</th><th>Instrument</th><th>Samples</th><th>Amount</th>
+              <th>Transaction id</th><th>Name</th><th>University</th><th>Int/Ext</th><th>Paid</th>
+              <th>Candidate email</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of filteredRows; trackBy: trackByRowNo" [class.bad]="rowError(r)" [class.repeat]="repeated.has(r.rowNo)">
+              <td><input type="checkbox" [attr.aria-label]="'Select row ' + r.rowNo" [checked]="r.selected"
+                         [disabled]="!!rowError(r)"
+                         (change)="patchRow(r.rowNo, { selected: $any($event.target).checked })" /></td>
+              <td>{{ r.rowNo }}</td><td>{{ r.month }}</td><td>{{ r.bookingId }}</td>
+              <td>
+                <ng-container *ngIf="r.instrumentId; else selectInstrument">
+                  {{ r.instrumentName }}
+                </ng-container>
+                <ng-template #selectInstrument>
+                  <select (change)="patchRow(r.rowNo, { instrumentId: $any($event.target).value })">
+                    <option value="">{{ r.instrumentName }} (select)</option>
+                    <option *ngFor="let i of instruments; trackBy: trackByInstrumentId" [value]="i.id">{{ i.name }}</option>
+                  </select>
+                </ng-template>
+              </td>
+              <td>{{ r.noOfSamples }}</td><td>{{ r.amount }}</td><td>{{ r.transactionNo }}</td>
+              <td>{{ r.candidateName }}</td><td>{{ r.university }}</td><td>{{ r.userType }}</td>
+              <td>{{ r.paidStatus }}</td>
+              <td><input type="email" placeholder="Auto from booking if blank" [value]="r.userEmailId || ''"
+                         (change)="patchRow(r.rowNo, { userEmailId: $any($event.target).value.trim() })" /></td>
+              <td>
+                <ng-container *ngIf="results.get(r.rowNo) as res; else noResultStatus">
+                  Payment: {{ res.paymentAction }}, Booking: {{ res.bookingAction }} {{ res.message }}
+                </ng-container>
+                <ng-template #noResultStatus>
+                  <ng-container *ngIf="rowError(r); else checkRepeated">
+                    {{ rowError(r) }}
+                  </ng-container>
+                  <ng-template #checkRepeated>
+                    <ng-container *ngIf="repeated.has(r.rowNo)">
+                      Repeated form no. and instrument in this file
+                    </ng-container>
+                  </ng-template>
+                </ng-template>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p><button type="button" class="primary" [disabled]="busy || !selected.length" (click)="submitUpload()">
+        {{ busy ? 'Saving...' : 'Submit selected' }}
+      </button></p>
+    </ng-container>
+  </ng-container>
+
+  <ng-template #singleTab>
+    <form [formGroup]="form" (ngSubmit)="submitSingle()" class="grid">
+      <label>Booking ID *
+        <input formControlName="bookingId" placeholder="Enter valid CIF Booking ID" />
+        <small *ngIf="invalid('bookingId')">Booking ID is required.</small>
+      </label>
+      <label>Instrument Name / ID *
+        <select formControlName="instrumentId">
+          <option value="">Select CIF instrument...</option>
+          <option *ngFor="let i of instruments; trackBy: trackByInstrumentId" [value]="i.id">{{ i.name }} ({{ i.id }})</option>
+        </select>
+        <small *ngIf="invalid('instrumentId')">Select an instrument.</small>
+      </label>
+      <label>Number of Samples *
+        <input type="number" min="1" step="1" formControlName="noOfSamples" />
+        <small *ngIf="invalid('noOfSamples')">Enter a whole number, at least 1.</small>
+      </label>
+      <label>Amount *
+        <input type="number" min="0.01" step="0.01" formControlName="amount" placeholder="e.g. 1500.00" />
+        <small *ngIf="invalid('amount')">Enter an amount above 0.</small>
+      </label>
+      <label>Candidate Email ID *
+        <input type="email" formControlName="userEmailId" placeholder="candidate@institution.edu" />
+        <small *ngIf="invalid('userEmailId')">Enter a valid email (50 characters at most).</small>
+      </label>
+      <label>University / Institution *
+        <input formControlName="university" list="universities" />
+        <datalist id="universities">
+          <option value="LPU"></option><option value="SLIET"></option><option value="NIT Jalandhar"></option>
+          <option value="PAU Ludhiana"></option><option value="HPU Shimla"></option>
+        </datalist>
+        <small *ngIf="invalid('university')">University is required.</small>
+      </label>
+      <fieldset>
+        <legend>User Type *</legend>
+        <label class="inline"><input type="radio" value="Internal" formControlName="userType" /> Yes (Internal)</label>
+        <label class="inline"><input type="radio" value="External" formControlName="userType" /> No (External)</label>
+        <small *ngIf="invalid('userType')">Select the user type.</small>
+      </fieldset>
+      <label>Payment Date *
+        <input type="date" formControlName="paymentDate" [max]="today" />
+        <small *ngIf="invalid('paymentDate')">Payment date is required.</small>
+      </label>
+      <label class="wide">Payment Proof *
+        <input #proofInput type="file" accept=".pdf,.jpg,.jpeg,.png" (change)="onProof($event)" />
+        <span class="hint">PDF, JPG, JPEG, PNG. Max 5 MB.</span>
+        <small *ngIf="proofError">{{ proofError }}</small>
+      </label>
+      <label class="wide">Remarks *
+        <textarea rows="3" maxlength="150" formControlName="remarks"
+                  placeholder="Receipt / UTR / DD number, bank details"></textarea>
+        <small *ngIf="invalid('remarks')">Remarks are required.</small>
+      </label>
+      <div class="wide">
+        <button type="submit" class="primary" [disabled]="busy">{{ busy ? 'Saving...' : 'Submit' }}</button>
+        <button type="button" (click)="resetSingle()">Clear</button>
+      </div>
+    </form>
+  </ng-template>
+</div> -->
