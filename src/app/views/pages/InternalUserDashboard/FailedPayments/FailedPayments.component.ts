@@ -298,16 +298,12 @@ export class FailedPaymentsComponent implements OnInit {
 
 
     this.initializeForm();
-    this.route.queryParamMap.subscribe((params) => {
-      const queryParamLength = params.keys.length;
-      if (queryParamLength > 0) {
-        this.getParams();
-      }
-    });
+    this.getParams();
 
     this.ServerUrl = 'https://files.lpu.in/umsweb/CIFDocuments/';// 'http://172.19.2.52/umsweb/webftp/MOUDocuments/';
     // Updated on 19-12-2026: Include /# for HashLocationStrategy (useHash: true) so payment gateway callback preserves query params
-    const baseUrl = `${window.location.origin}${window.location.pathname.split('/').slice(0, -1).join('/')}`;
+    const basePath = window.location.pathname.replace(/\/index\.html$/i, '').replace(/\/+$/, '');
+    const baseUrl = `${window.location.origin}${basePath}`;
     this.ResponseUrl = `${baseUrl}/#/FailedPayments`;
 
 

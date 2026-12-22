@@ -8,7 +8,8 @@ $border-subtle: #e5e7eb;
 $danger-red: #dc3545;
 
 .feedback-page {
-  min-height: calc(100vh - 80px);
+  // min-height: calc(100vh - 80px);
+
   background: linear-gradient(135deg, #fffdf9 0%, #f5f7fa 55%, #fff5e6 100%);
   padding-bottom: 5rem !important;
 }
@@ -18,7 +19,8 @@ $danger-red: #dc3545;
 }
 
 .feedback-card {
-  max-width: 680px;
+  // max-width: calc(90vw - 60px);;
+  // max-width: 1080px;
   background-color: #ffffff;
   border-radius: 16px;
   overflow: hidden;

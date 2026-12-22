@@ -175,18 +175,15 @@ LoadPageDetails(): void {
 
     // Set response URL
     // Updated on 19-12-2026: Include /# for HashLocationStrategy (useHash: true) so payment gateway callback preserves query params
-    const baseUrl = `${window.location.origin}${window.location.pathname.split('/').slice(0, -1).join('/')}`;
+    const basePath = window.location.pathname.replace(/\/index\.html$/i, '').replace(/\/+$/, '');
+    const baseUrl = `${window.location.origin}${basePath}`;
     this.responseUrl = `${baseUrl}/#/SearchPendingPayments`;
 
     this.fetchPaymentProofDetailsForUser();
   }
 
   private initializeRouteParams(): void {
-    this.route.queryParamMap.subscribe((params) => {
-      if (params.keys.length > 0) {
-        this.getParams();
-      }
-    });
+    this.getParams();
   }
 
 
@@ -701,11 +698,13 @@ LoadPageDetails(): void {
               title: 'Payment Failed',
               icon: 'error'
             });
+            this.getBookingDetails();
           } else if (result?.status === 'success') {
             Swal.fire({
               title: 'Payment Made Successfully',
               icon: 'success'
             });
+            this.getBookingDetails();
           }
         }
       });

@@ -7,17 +7,18 @@ import { NgbModule, NgbNavModule } from '@ng-bootstrap/ng-bootstrap';
 import { PerfectScrollbarModule } from 'ngx-perfect-scrollbar';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { HomePageTopBarModule } from "../HomePage/HomePageTopBar/HomePageTopBar.module";
+import { UpcomingEventsModule } from '../UpcomingEvents/UpcomingEvents.module';
 
 const routes: Routes = [
   {
     path: '',
-    component: InternalUserLoginComponent  
+    component: InternalUserLoginComponent
   }
 ];
 
 @NgModule({
   declarations: [
-    InternalUserLoginComponent  
+    InternalUserLoginComponent
   ],
   imports: [
     CommonModule,
@@ -28,7 +29,8 @@ const routes: Routes = [
     NgbModule,
     PerfectScrollbarModule,
     NgSelectModule,
-    HomePageTopBarModule
+    HomePageTopBarModule,
+    UpcomingEventsModule
 ]
 })
 export class InternalUserLoginModule {}
@@ -65,7 +67,7 @@ export class InternalUserLoginModule {}
 // @NgModule({
 //   declarations: [InternalUserLoginComponent],
 //   imports: [
- 
+
 
 //     CommonModule,
 //     RouterModule.forChild(routes),

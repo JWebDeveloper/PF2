@@ -11,9 +11,9 @@
 <section class="dashboard-page py-4">
   <div class="container-fluid px-3 px-lg-4" *ngIf="BookingData.length > 0; else noDataTemplate">
     <!-- Important Notice Banner -->
-    <div class="notice-banner mb-4" role="alert">
+    <!-- <div class="notice-banner mb-4 d-none" role="alert">
       <i class="bi bi-exclamation-triangle-fill notice-icon"></i>
-      <div>
+      <div class="d-none">
         <h6 class="fw-bold mb-1">Important Note</h6>
         <p class="mb-1">
           Due to a temporary technical issue, please reupload or email your sample Excel sheets for bookings made between
@@ -25,7 +25,7 @@
           <a href="mailto:cif@lpu.co.in" class="fw-semibold text-decoration-underline text-danger">cif@lpu.co.in</a>
         </p>
       </div>
-    </div>
+    </div> -->
 
     <!-- Page Header -->
     <div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
@@ -35,7 +35,7 @@
         </span>
         <h1 class="page-title mb-1">Payment and Booking Details</h1>
         <p class="page-subtitle mb-0">
-          View your instrument bookings, download or reupload sample sheets, pay pending charges, and check sample status.
+          View your instrument bookings, download sample sheets, pay pending charges, and check sample status.
         </p>
       </div>
 
@@ -84,7 +84,7 @@
                   <th class="d-none d-lg-table-cell text-center">Request Sheet</th>
                   <th>Total Charges</th>
                   <th>Payment Status</th>
-                  <th>Upload Receipt</th>
+                  <!-- <th>Upload Receipt</th> -->
                   <th class="text-center">Sample Status</th>
                 </tr>
               </thead>
@@ -115,7 +115,7 @@
                             <i class="bi bi-eye"></i>
                           </button>
 
-                          <button
+                          <!-- <button
                             type="button"
                             class="btn btn-icon-action btn-action-danger"
                             *ngIf="isReuploadAllowed(BookingDataRow.bookingRequestDate)"
@@ -123,7 +123,7 @@
                             title="Reupload Excel Sample Sheet"
                             aria-label="Reupload Excel Sample Sheet">
                             <i class="bi bi-upload"></i>
-                          </button>
+                          </button> -->
                         </div>
                       </ng-container>
 
@@ -133,14 +133,16 @@
                     </td>
                     <td class="fw-bold text-brand">{{ BookingDataRow.totalCharges | currency:'INR':'symbol' }}</td>
                     <td>
-                      <ng-container *ngIf="BookingDataRow.paymentDate?.length > 0; else NoPayment">
+                      <ng-container *ngIf="BookingDataRow.paymentStatus?.toLowerCase() === 'success' || (!BookingDataRow.paymentStatus && BookingDataRow.paymentDate?.length > 0); else NoPayment">
                         <span class="status-pill status-paid">
                           <i class="bi bi-check-circle-fill me-1"></i> Paid {{ BookingDataRow.paymentDate }}
                         </span>
                       </ng-container>
                       <ng-template #NoPayment>
                         <div class="d-flex align-items-center gap-2 flex-wrap">
-                          <span class="status-pill status-pending">Pending</span>
+                          <span class="status-pill" [ngClass]="BookingDataRow.paymentStatus?.toLowerCase() === 'failure' ? 'status-failed' : 'status-pending'">
+                            {{ BookingDataRow.paymentStatus?.toLowerCase() === 'failure' ? 'Failed' : 'Pending' }}
+                          </span>
                           <button
                             type="button"
                             class="btn btn-sm btn-pay-now"
@@ -151,7 +153,7 @@
                         </div>
                       </ng-template>
                     </td>
-                    <td>
+                    <!-- <td>
                       <ng-container *ngIf="hasProofUploaded(BookingDataRow.id); else uploadBtnTemplate">
                         <span class="status-pill status-paid">
                           <i class="bi bi-check-circle-fill me-1"></i> Already Uploaded
@@ -166,7 +168,7 @@
                           <i class="bi bi-upload"></i>
                         </button>
                       </ng-template>
-                    </td>
+                    </td> -->
                     <td class="text-center">
                       <button
                         type="button"
@@ -367,12 +369,12 @@
         </div>
       </div>
 
-      <div class="text-center mt-4">
+      <!-- <div class="text-center mt-4 d-none">
         <button type="submit" class="btn btn-brand px-4" [disabled]="!fileChosen[BookingCase?.bookingId]"
           (click)="UpdateFileDocument(BookingCase?.bookingId, modal)">
           <i class="mdi mdi-upload me-1"></i> Upload Receipt
         </button>
-      </div>
+      </div> -->
     </form>
   </div>
 </ng-template>

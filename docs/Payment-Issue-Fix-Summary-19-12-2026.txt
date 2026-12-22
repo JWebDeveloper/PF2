@@ -38,27 +38,37 @@ Root Cause 2 (Backend):
 
 2. FRONTEND CHANGES (d:\Projects\CIF-New)
 --------------------------------------------------------------------------------
-File 1: src/app/views/pages/InternalUserDashboard/view-bookings/view-bookings.component.ts
-  - Updated ResponseUrl in LoadPageDetails() to include '/#/':
+File 1: src/app/views/pages/InternalUserDashboard/view-bookings/view-bookings.component.ts & .html
+  - Updated ResponseUrl in LoadPageDetails() to include '/#/' and preserve the
+    app base path (handling URLs with or without a trailing slash):
+      const basePath = window.location.pathname.replace(/\/index\.html$/i, '').replace(/\/+$/, '');
+      const baseUrl = `${window.location.origin}${basePath}`;
       this.ResponseUrl = `${baseUrl}/#/ViewBookings`;
   - Updated getParams() to return early if id or status query params are missing
     (avoiding unnecessary DecodePaymentStatusDetails calls on normal page load).
   - Added this.getBookingDetails() refresh after DecodePaymentStatusDetails
     completes so the UI immediately reflects the updated payment status.
+  - Updated view-bookings.component.html payment status badge to check
+    paymentStatus === 'success' (falling back to paymentDate only when
+    paymentStatus is absent) so 'failure' records with a paymentDate still show
+    the Pay button instead of 'Paid'.
 
 File 2: src/app/views/pages/InternalUserDashboard/FailedPayments/FailedPayments.component.ts
-  - Updated ResponseUrl in ngOnInit() to include '/#/':
+  - Updated ResponseUrl in ngOnInit() to include '/#/' and preserve the app
+    base path:
       this.ResponseUrl = `${baseUrl}/#/FailedPayments`;
-  - Removed the ResponseUrl overwrite in getParams() (window.location.href) so
-    retry attempts always use the clean hash route.
+  - Removed the ResponseUrl overwrite in getParams() (window.location.href) and
+    the nested queryParamMap subscription in ngOnInit().
   - Added guard in getParams() for missing id/status and refreshed
     this.getBookingDetails() after DecodePaymentStatusDetails completes.
 
 File 3: src/app/views/pages/InternalUserDashboard/search-payments-pending/search-payments-pending.component.ts
-  - Updated responseUrl in initializeUserSession() to include '/#/':
+  - Updated responseUrl in initializeUserSession() to include '/#/' and preserve
+    the app base path:
       this.responseUrl = `${baseUrl}/#/SearchPendingPayments`;
-  - Added guard in getParams() for missing id/status so DecodePaymentStatusDetails
-    is only called when payment callback parameters are present.
+  - Removed nested queryParamMap subscription in initializeRouteParams().
+  - Added guard in getParams() for missing id/status and refreshed
+    this.getBookingDetails() after DecodePaymentStatusDetails completes.
 
 
 3. BACKEND CHANGES (d:\Projects\CIF-Web-Api-dot-net-9\Controller.CIF)

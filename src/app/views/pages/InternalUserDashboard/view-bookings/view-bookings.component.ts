@@ -390,7 +390,8 @@ export class ViewBookingsComponent implements OnInit {
 
     // Logic to handle internal pathing without window.location.origin conflicts
     // Updated on 19-12-2026: Include /# for HashLocationStrategy (useHash: true) so payment gateway callback preserves query params
-    const baseUrl = `${window.location.origin}${window.location.pathname.split('/').slice(0, -1).join('/')}`;
+    const basePath = window.location.pathname.replace(/\/index\.html$/i, '').replace(/\/+$/, '');
+    const baseUrl = `${window.location.origin}${basePath}`;
     this.ResponseUrl = `${baseUrl}/#/ViewBookings`;
 
     // RE-FETCH ALL DATA FROM API

@@ -18,7 +18,7 @@
         </span>
         <h1 class="page-title mb-1">Payment Failed Details</h1>
         <p class="page-subtitle mb-0">
-          Review failed payment attempts, retry transactions, or upload manual payment receipts.
+          Review failed payment attempts, retry transactions.
         </p>
       </div>
 
@@ -63,7 +63,7 @@
                   <th class="d-none d-lg-table-cell">Request Date</th>
                   <th>Amount</th>
                   <th>Status</th>
-                  <th>Upload Receipt</th>
+                  <!-- <th>Upload Receipt</th> -->
                   <th class="text-center">Print</th>
                 </tr>
               </thead>
@@ -97,7 +97,7 @@
                         </button>
                       </div>
                     </td>
-                    <td>
+                    <!-- <td>
                       <ng-container *ngIf="hasProofUploaded(BookingStatusDataRow.bookingId); else uploadBtn">
                         <div class="d-flex align-items-center gap-2 flex-wrap">
                           <span class="status-pill status-paid">
@@ -115,7 +115,7 @@
                           <i class="bi bi-upload"></i>
                         </button>
                       </ng-template>
-                    </td>
+                    </td> -->
                     <td class="text-center">
                       <button type="button" class="btn btn-sm btn-outline-portal"
                         (click)="paymentReceiptScreen(BookingStatusDataRow)">
