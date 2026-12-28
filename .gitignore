@@ -22,6 +22,10 @@
 /out-tsc
 # Only exists if Bazel was run
 /bazel-out
+/docs
+/bin
+/obj
+/scripts
 
 # dependencies
 /node_modules

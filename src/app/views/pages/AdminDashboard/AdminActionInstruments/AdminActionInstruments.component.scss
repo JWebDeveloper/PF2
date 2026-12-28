@@ -284,9 +284,163 @@ $danger-red: #dc3545;
   }
 }
 
+/* Instrument Image Card Grid (matching HomePage Facilities design) */
+.facilities-grid,
+#instrumentGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+}
+
+.instrument-card {
+  background-color: #ffffff;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover:not(.is-inactive) {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.14);
+
+    .instrument-title {
+      color: $brand-orange;
+    }
+  }
+
+  &.is-inactive {
+    opacity: 0.78;
+  }
+
+  .image-wrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background-color: #f3f4f6;
+    overflow: hidden;
+
+    .instrument-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .inactive-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background-color: rgba(17, 24, 39, 0.85);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+  }
+
+  .card-content {
+    padding: 14px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex-grow: 1;
+    gap: 12px;
+
+    .instrument-title {
+      color: $text-primary;
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      transition: color 0.15s ease;
+    }
+
+    .card-actions {
+      border-top: 1px solid #f3f4f6;
+    }
+  }
+}
+
+.btn-card-action {
+  flex: 1 1 auto;
+  min-width: fit-content;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+
+  &.btn-card-dark {
+    background-color: #f3f4f6;
+    color: $text-primary;
+    border-color: #e5e7eb;
+
+    &:hover:not(:disabled) {
+      background-color: $text-primary;
+      color: #ffffff;
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  }
+
+  &.btn-card-danger {
+    background-color: #fef2f2;
+    color: $danger-red;
+    border-color: #fecaca;
+
+    &:hover {
+      background-color: $danger-red;
+      color: #ffffff;
+    }
+  }
+
+  &.btn-card-brand {
+    background-color: rgba($brand-orange, 0.12);
+    color: $brand-orange;
+    border-color: rgba($brand-orange, 0.25);
+
+    &:hover {
+      background-color: $brand-orange;
+      color: #ffffff;
+    }
+  }
+}
+
+@media (max-width: 1200px) {
+  .facilities-grid,
+  #instrumentGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .facilities-grid,
+  #instrumentGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 @media (max-width: 576px) {
   .dashboard-card .card-inner {
     padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .facilities-grid,
+  #instrumentGrid {
+    grid-template-columns: 1fr;
   }
 }
 

@@ -26,6 +26,10 @@ export function parseRows(rows: unknown[][], instruments: CifInstrument[]): Prev
     paid: col('paid'),
     // optional: add this column to the sheet to avoid typing emails in the grid
     email: headers.findIndex((h) => ['email', 'email id', 'useremailid', 'candidate email'].includes(h)),
+    // optional: if blank/missing, defaults to the logged-in user's UID when submitted
+    scOperator: headers.findIndex((h) =>
+      ['scoperator', 'sc operator', 'sc. operator', 'operator', 'operator name', 'operator id'].includes(h),
+    ),
   };
   const ids = new Map(instruments.map((i) => [loose(i.name), i.id]));
 
@@ -48,6 +52,7 @@ export function parseRows(rows: unknown[][], instruments: CifInstrument[]): Prev
         userType: key(r[c.type]).includes('internal') ? 'Internal' : 'External',
         paidStatus: norm(r[c.paid]),
         userEmailId: c.email < 0 ? '' : norm(r[c.email]),
+        scOperator: c.scOperator < 0 ? null : norm(r[c.scOperator]) || null,
         selected: false,
       };
       return row;
@@ -57,11 +62,15 @@ export function parseRows(rows: unknown[][], instruments: CifInstrument[]): Prev
 /** Blocking problem for a row, or '' when it can be submitted. */
 export function rowError(r: PreviewRow): string {
   if (!r.bookingId) return 'Form no. is blank';
+  // CIFBookingSlotMaster.BookingId is int
+  if (!/^\d{1,9}$/.test(r.bookingId)) return 'Form no. must be a number';
+  if (!/^(jan|feb|mar|apr|ap$|may|jun|jul|aug|sep|oct|nov|dec)/i.test(r.month)) return 'Month must be Jan to Dec';
   if (!r.instrumentId) return 'Select the instrument';
   if (!(r.amount > 0)) return 'Amount must be more than 0';
   if (!Number.isInteger(r.noOfSamples) || r.noOfSamples < 0) return 'Invalid sample count';
   const email = (r.userEmailId ?? '').trim();
-  if (email && (email.length > 50 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) return 'Invalid email';
+  if (!email) return 'Candidate email is required';
+  if (email.length > 50 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return 'Invalid email';
   return '';
 }
 

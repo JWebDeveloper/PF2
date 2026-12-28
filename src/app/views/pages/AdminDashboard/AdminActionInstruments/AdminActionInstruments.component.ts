@@ -33,6 +33,50 @@ import { LpuCIFWebServiceNewService } from 'src/app/_services/lpu-cifweb-new-way
 })
 export class AdminActionInstrumentsComponent implements OnInit {
 
+  instrumentStatus: string = '';
+  isInstrumentActive: boolean = false;
+  // specifications: Specification[] = [];
+  cifInstrumentsDataData: any[] = [];
+  ResultData: any[] = [];
+  tmpscifInstrumentsDataData: any[] = [];
+  InstrumentId: number | null = null;
+  instrumentName: any = '';
+  UserRole: any;
+  UserId: any;
+  uploadEnabled: boolean;
+  Remarks: any;
+  // dataSource: any;
+  ServerUrl: any;
+  Description: any;
+  ImageUrl: any;
+  categoryId: number | null = null;
+  selectedInstrument: any = null;
+  cifInstrumentsCharges: any;
+  tmpscifInstrumentsCharges: any;
+  Name: any;
+  DataItems: any;
+  private readonly imageBaseUrl = 'https://files.lpu.in/umsweb/CIFDocuments/';
+  private readonly fallbackImageUrl =
+    'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="100%" height="100%" fill="%23f3f4f6"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="%239ca3af" font-family="sans-serif" font-size="18">No Image</text></svg>';
+
+  getInstrumentImageUrl(instrument: any): string {
+    const rawUrl = instrument?.imageUrl;
+    if (!rawUrl || typeof rawUrl !== 'string' || !rawUrl.trim()) {
+      return this.fallbackImageUrl;
+    }
+    const trimmed = rawUrl.trim();
+    if (/^(https?:\/\/|data:)/i.test(trimmed)) {
+      return trimmed;
+    }
+    return this.imageBaseUrl + trimmed.replace(/^\/+/, '');
+  }
+
+  onInstrumentImageError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    if (img && img.src !== this.fallbackImageUrl) {
+      img.src = this.fallbackImageUrl;
+    }
+  }
 
   // Download File approach Added on 23-feb-26
 
@@ -43,10 +87,11 @@ export class AdminActionInstrumentsComponent implements OnInit {
 
 
 
-  // logic ended 
+  // logic ended
 
   OpenReplaceModal(a: any) {
     this.BookingCase = a;
+    this.InstrumentId = a?.instrumentId ?? null;
     this.modalService.open(this.viewDescModal2, { size: 'xl' }).result.then(
       (result: string) => {
         console.log("Modal closed" + result);
@@ -274,7 +319,7 @@ export class AdminActionInstrumentsComponent implements OnInit {
   BookingCase: any;
   InstrumentData: any[] = [];
   currentPage = 1;
-  itemsPerPage = 5; // 
+  itemsPerPage = 5; //
 
   // Items per page dropdown options
   itemsPerPageOptions = [
@@ -289,20 +334,19 @@ export class AdminActionInstrumentsComponent implements OnInit {
   isAllSelected = false;
 
   tmpsInstrumentData: any[] = [];
-  InstrumentId: any;
-  UserRole: any;
-  UserId: any;
-  uploadEnabled: boolean;
+
   supervisorName: any;
   departmentName: any;
   candidateName: any;
 
   serverUrl: any; // added on 22-*Nov-25
   constructor(
-    private CIFwebService: LpuCIFWebService,  
+    private CIFwebService: LpuCIFWebService,
     private storageService: StorageService, private CIFwebServiceNew: LpuCIFWebServiceNewService,
     private authService: AuthService,
     private fb: FormBuilder, private cdRef: ChangeDetectorRef,
+
+    private cdr: ChangeDetectorRef,
     @Inject(DOCUMENT) document: Document,
     private modalService: NgbModal,
     private AuthSession: LoginSessionService,
@@ -323,7 +367,7 @@ export class AdminActionInstrumentsComponent implements OnInit {
 
   LoadDetails() {
     this.getSessionDetails();
-  
+
 
     this.serverUrl = 'https://files.lpu.in/umsweb/CIFDocuments/CIFSampleExcelSheets/';
     const GetCookieData = this.cookieService.get('authData');
@@ -658,7 +702,7 @@ export class AdminActionInstrumentsComponent implements OnInit {
 
 
   fileChosen: { [key: number]: boolean } = {};
-  onFileXSelected(event: any, id: number): void {
+  onFileXSelected(event: any, id: any): void {
     this.fileChosen[id] = event.target.files.length > 0;
     const reader = new FileReader();
     const target = event.target as HTMLInputElement;

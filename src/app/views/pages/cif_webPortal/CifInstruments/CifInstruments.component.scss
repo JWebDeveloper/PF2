@@ -267,10 +267,20 @@ $danger-red: #dc3545;
   .specifications {
     list-style: none;
     padding: 0;
+    margin: 0;
 
     .spec-item {
-      padding: 10px 0;
+      padding: 12px 0;
+      margin: 0;
+      padding-left: 0;
+      list-style: none;
       border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+
+      &::before,
+      &::after {
+        content: none !important;
+        display: none !important;
+      }
 
       &:last-child {
         border-bottom: none;
@@ -279,16 +289,19 @@ $danger-red: #dc3545;
 
       .spec-key {
         display: block;
-        font-size: 12px;
+        font-size: 11.5px;
+        font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.03em;
+        letter-spacing: 0.04em;
         color: $brand-yellow;
-        margin-bottom: 2px;
+        margin-bottom: 3px;
       }
 
       .spec-val {
+        display: block;
         font-size: 13.5px;
-        color: rgba(255, 255, 255, 0.94);
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.96);
         line-height: 1.45;
       }
     }

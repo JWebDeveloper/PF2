@@ -24,24 +24,24 @@
           <ul class="dropdown-menu" aria-labelledby="manageUserDropdown">
             <li><a class="dropdown-item" (click)="goto('PendingPaymentsA')">All Payments</a></li>
             <li><a class="dropdown-item" (click)="goto('UserDetail')">All User</a></li>
-            <!-- <li><a class="dropdown-item" (click)="goto('OfflinePaymentPortal')">Offline Payment Portal</a></li> -->
+            <!-- <li><a class="dropdown-item text-danger fw-bold" (click)="goto('OfflinePaymentPortal')">Offline Payment(s)</a></li> -->
             <!-- <li><a class="dropdown-item" (click)="goto('AUploadProof')">All Uploaded Proof</a></li> -->
           </ul>
         </li>
-        <li class="nav-item dropdown ">
+        <!-- <li class="nav-item dropdown ">
           <a class="nav-link dropdown-toggle" id="manageUserDropdown" data-bs-toggle="dropdown" aria-expanded="false">
             Instruments
           </a>
           <ul class="dropdown-menu" aria-labelledby="manageUserDropdown">
-            <a class="dropdown-item" (click)="goto('AdminInstrumentAction')">Manage Sample Excel </a>
+            <a class="dropdown-item" (click)="goto('AdminInstrumentAction')">Manage Sample Excel </a> -->
             <!-- <a class="dropdown-item" (click)="goto('AdminUploadImage')">Upload Image</a> on 4-May-26  disabled as per jatin sir guidelines -->
 
             <!-- <a class="dropdown-item" (click)="goto('NewInstrumentWizard')">Create New Instrument</a> -->
             <!-- <a class="dropdown-item" (click)="goto('AdminInstrumentPrice')">Update Price(s)</a> -->
             <!-- <li><a class="nav-link" >Edit Details</a></li>  -->
             <!-- (click)="goto('#')" -->
-          </ul>
-        </li>
+          <!-- </ul>
+        </li> -->
         <li class="nav-item dropdown ">
           <a class="nav-link dropdown-toggle" id="manageUserDropdown" data-bs-toggle="dropdown" aria-expanded="false">
             Sample & Feedback
@@ -51,19 +51,35 @@
             <a class="dropdown-item" (click)="goto('UserFeedbackdetails')">User Feedbacks</a>
           </ul>
         </li>
-        <li class="nav-item dropdown ">
+        <!-- <li class="nav-item dropdown ">
           <a class="nav-link dropdown-toggle" id="manageUserDropdown" data-bs-toggle="dropdown" aria-expanded="false">
             CIF Events
           </a>
-          <ul class="dropdown-menu" aria-labelledby="manageUserDropdown">
+          <ul class="dropdown-menu" aria-labelledby="manageUserDropdown"> -->
             <!-- <a class="dropdown-item" (click)="goto('AllCIFEvents')">All Events</a> -->
             <!-- <a class="dropdown-item" (click)="goto('EventUploads')">Add New</a> -->
-            <a class="dropdown-item" (click)="goto('EventCrud')">Manage Events</a>
+            <!-- <a class="dropdown-item" (click)="goto('EventUploads')">Add New</a> -->
+            <!-- <a class="dropdown-item" (click)="goto('EventCrud')">Manage Events</a>
+          </ul>
+        </li> -->
+        <!-- <li class="nav-item  ">
+          <a class="nav-link" (click)="goto('CifMouCrud')">Manage Cif Mous</a>
+        </li> -->
+
+
+        <li class="nav-item dropdown ">
+          <a class="nav-link dropdown-toggle" id="manageUserDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+           Advance Option(s)
+          </a>
+          <ul class="dropdown-menu" aria-labelledby="manageUserDropdown">
+            <a class="dropdown-item text-danger fw-bold" (click)="goto('OfflinePaymentPortal')">Offline Payment(s)</a>
+            <a class="dropdown-item" (click)="goto('AdminInstrumentAction')">Manage Instrument(s)</a>
+            <a class="dropdown-item" (click)="goto('CifMouCrud')">Manage Mou(s)</a>
+            <a class="dropdown-item" (click)="goto('EventCrud')">Manage Event(s)</a>
           </ul>
         </li>
-        <li class="nav-item  ">
-          <a class="nav-link" (click)="goto('CifMouCrud')">Manage Cif Mous</a>
-        </li>
+
+
         <!-- <li class="nav-item  ">
           <a class="nav-link" (click)="goto('CifAnalysisCrud')"> Cif Analysis</a>
         </li> -->

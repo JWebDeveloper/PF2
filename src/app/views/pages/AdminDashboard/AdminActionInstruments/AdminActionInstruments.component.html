@@ -9,7 +9,7 @@
 </div>
 
 <section class="dashboard-page py-4" *ngIf="!loadingIndicator">
-  <div class="container-fluid px-3 px-lg-4" *ngIf="InstrumentData.length > 0; else NoData">
+  <div class="container px-3 px-lg-4" *ngIf="InstrumentData.length > 0; else NoData">
     <!-- Page Header -->
     <div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
       <div>
@@ -27,11 +27,62 @@
       </button>
     </div>
 
+    <!-- Instrument Card Grid (matches HomePage card design, without fetchSpecifications or view details link) -->
+    <div class="facilities-grid mb-4" id="instrumentGrid" *ngIf="tmpsInstrumentData.length > 0">
+      <div
+        class="instrument-card"
+        *ngFor="let instrument of tmpsInstrumentData"
+        [class.is-inactive]="instrument.isActive === false">
+        <div class="image-wrapper">
+          <img
+            [src]="getInstrumentImageUrl(instrument)"
+            [alt]="instrument.instrumentName"
+            class="instrument-img"
+            loading="lazy"
+            (error)="onInstrumentImageError($event)" />
+          <span *ngIf="instrument.isActive === false" class="inactive-badge">Disabled</span>
+        </div>
+
+        <div class="card-content">
+          <div class="instrument-title">
+            {{ instrument.instrumentName }}
+          </div>
+
+          <div class="card-actions d-flex flex-wrap align-items-center gap-2 pt-2">
+            <button
+              type="button"
+              class="btn btn-card-action btn-card-dark"
+              (click)="onDownloadFile(instrument.sampleExcelSheetUrl)"
+              [disabled]="!instrument.sampleExcelSheetUrl"
+              title="Download Excel Sheet"
+              aria-label="Download Excel Sheet">
+              <i class="bi bi-download me-1"></i>Download
+            </button>
+            <button
+              type="button"
+              class="btn btn-card-action btn-card-danger"
+              (click)="OpenModalWindow(instrument)"
+              [title]="instrument.isActive === false ? 'Enable Instrument' : 'Disable Instrument'"
+              [attr.aria-label]="instrument.isActive === false ? 'Enable Instrument' : 'Disable Instrument'">
+              <i class="bi me-1" [ngClass]="instrument.isActive === false ? 'bi-check-circle' : 'bi-slash-circle'"></i>{{ instrument.isActive === false ? 'Enable' : 'Disable' }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-card-action btn-card-brand"
+              (click)="OpenReplaceModal(instrument)"
+              title="Replace Excel Sheet"
+              aria-label="Replace Excel Sheet">
+              <i class="bi bi-upload me-1"></i>Replace
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
     <!-- Main Card -->
-    <div class="dashboard-card shadow-lg">
+    <div class="dashboard-card shadow-lg d-none" >
       <div class="card-accent-bar"></div>
 
-      <div class="card-inner">
+      <div class="card-inner d-none">
         <!-- Toolbar -->
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
           <div class="input-group search-group">
@@ -240,7 +291,6 @@
       </button>
     </div>
 
-    <!-- Uploaded Excel Validation Preview -->
     <div *ngIf="uploadedDataForDisplay && uploadedDataForDisplay.length > 0" class="table-responsive table-card">
       <table class="table align-middle mb-0">
         <thead>

@@ -199,8 +199,10 @@ export class LpuCIFWebService {
       .set('Authorization', 'Bearer ' + token)
       .set('Content-Type', 'application/json');
     return this.http
-      .get(AUTH_API + 'api/LpuCIF/GetAllPaymentDetails', { headers })
-      .pipe(catchError(this.handleError('GetAllPaymentDetails', [])));
+      .get(AUTH_API + 'api/LpuCIF/GetAllBookingTests', { headers })
+      .pipe(catchError(this.handleError('GetAllBookingTests', [])));
+    // .get(AUTH_API + 'api/LpuCIF/GetAllPaymentDetails', { headers })
+    // .pipe(catchError(this.handleError('GetAllPaymentDetails', [])));
   }
 
   CIFResultsUploads(dataSoft: FormData): Observable<any> {
@@ -248,7 +250,11 @@ export class LpuCIFWebService {
     if (!value || /^(null|undefined|na|n\/a)$/i.test(value)) {
       return '';
     }
-    if (/^(https?:)?\/\//i.test(value) || value.startsWith('blob:') || value.startsWith('data:')) {
+    if (
+      /^(https?:)?\/\//i.test(value) ||
+      value.startsWith('blob:') ||
+      value.startsWith('data:')
+    ) {
       return value;
     }
     const cleanRelative = value.replace(/^\/+/, '');
@@ -274,7 +280,9 @@ export class LpuCIFWebService {
    */
   private openOrDownloadBlob(blob: Blob, cleanFileName: string): void {
     const blobUrl = window.URL.createObjectURL(blob);
-    const isInlineViewable = /\.(pdf|png|jpe?g|gif|webp|txt)$/i.test(cleanFileName);
+    const isInlineViewable = /\.(pdf|png|jpe?g|gif|webp|txt)$/i.test(
+      cleanFileName,
+    );
 
     if (isInlineViewable) {
       const viewerWindow = window.open('', '_blank');
@@ -389,7 +397,8 @@ export class LpuCIFWebService {
           return;
         }
 
-        const cleanFileName = url.split('?')[0].split('/').pop() || 'Document.pdf';
+        const cleanFileName =
+          url.split('?')[0].split('/').pop() || 'Document.pdf';
         Swal.close();
         this.openOrDownloadBlob(blob, cleanFileName);
       },
@@ -1036,6 +1045,7 @@ export class LpuCIFWebService {
     return this.http
       .post<any>(
         AUTH_API + 'api/LpuCIF/EventsCrudOperation',
+        // AUTH_API + 'api/LpuCIFHeaderFooter/EventsCrudOperation',
         // `${this.baseUrl}${this.eventsEndpoint}`,
         data,
         { headers },
@@ -1065,9 +1075,16 @@ export class LpuCIFWebService {
     // 2. Prepare FormData with Action='View'
     const formData = this.prepareFormData(viewEventModel, 'View');
 
-    return this.http
-      .post(AUTH_API + 'api/LpuCIF/EventsCrudOperation', formData, { headers })
-      .pipe(catchError(this.handleError('getEvents', [])));
+    return (
+      this.http
+        // .post(AUTH_API + 'api/LpuCIF/EventsCrudOperation', formData, { headers })
+        .post(
+          AUTH_API + 'api/LpuCIFHeaderFooter/EventsCrudOperation',
+          formData,
+          { headers },
+        )
+        .pipe(catchError(this.handleError('getEvents', [])))
+    );
   }
 
   createEvent(event: EventModel): Observable<any> {
@@ -1075,16 +1092,23 @@ export class LpuCIFWebService {
     let headers = new HttpHeaders().set('Authorization', 'Bearer ' + authToken);
     // .set('Authorization', 'Bearer ' + this.authToken)
     const formData = this.prepareFormData(event, 'Insert');
-    return this.http
-      .post(AUTH_API + 'api/LpuCIF/EventsCrudOperation', formData, { headers })
-      .pipe(
-        catchError(
-          this.handleError('createEvent', {
-            success: false,
-            message: 'Event creation failed',
-          }),
-        ),
-      );
+    return (
+      this.http
+        // .post(AUTH_API + 'api/LpuCIF/EventsCrudOperation', formData, { headers })
+        .post(
+          AUTH_API + 'api/LpuCIFHeaderFooter/EventsCrudOperation',
+          formData,
+          { headers },
+        )
+        .pipe(
+          catchError(
+            this.handleError('createEvent', {
+              success: false,
+              message: 'Event creation failed',
+            }),
+          ),
+        )
+    );
   }
 
   updateEvent(event: EventModel): Observable<any> {
@@ -1093,16 +1117,23 @@ export class LpuCIFWebService {
     // .set('Authorization', 'Bearer ' + this.authToken)
 
     const formData = this.prepareFormData(event, 'Update');
-    return this.http
-      .post(AUTH_API + 'api/LpuCIF/EventsCrudOperation', formData, { headers })
-      .pipe(
-        catchError(
-          this.handleError('updateEvent', {
-            success: false,
-            message: 'Event update failed',
-          }),
-        ),
-      );
+    return (
+      this.http
+        // .post(AUTH_API + 'api/LpuCIF/EventsCrudOperation', formData, { headers })
+        .post(
+          AUTH_API + 'api/LpuCIFHeaderFooter/EventsCrudOperation',
+          formData,
+          { headers },
+        )
+        .pipe(
+          catchError(
+            this.handleError('updateEvent', {
+              success: false,
+              message: 'Event update failed',
+            }),
+          ),
+        )
+    );
   }
 
   deleteEvent(eventId: number): Observable<any> {
@@ -1118,16 +1149,23 @@ export class LpuCIFWebService {
       imageUrl: '',
     };
     const formData = this.prepareFormData(deleteEventModel, 'Delete');
-    return this.http
-      .post(AUTH_API + 'api/LpuCIF/EventsCrudOperation', formData, { headers })
-      .pipe(
-        catchError(
-          this.handleError('deleteEvent', {
-            success: false,
-            message: 'Event deletion failed',
-          }),
-        ),
-      );
+    return (
+      this.http
+        .post(
+          AUTH_API + 'api/LpuCIFHeaderFooter/EventsCrudOperation',
+          formData,
+          { headers },
+        )
+        // .post(AUTH_API + 'api/LpuCIF/EventsCrudOperation', formData, { headers })
+        .pipe(
+          catchError(
+            this.handleError('deleteEvent', {
+              success: false,
+              message: 'Event deletion failed',
+            }),
+          ),
+        )
+    );
   }
 
   UploadPaymentReceipt(PaymentReceipt: FormData): Observable<any> {
@@ -1196,14 +1234,15 @@ export class LpuCIFWebService {
     action: 'Insert' | 'Update' | 'Delete' | 'View',
   ): Observable<any> {
     const authToken = this.storageService.getUser();
-    const headers = new HttpHeaders().set('Authorization', 'Bearer ' + authToken);
+    const headers = new HttpHeaders().set(
+      'Authorization',
+      'Bearer ' + authToken,
+    );
 
     return this.http
-      .post<any>(
-        AUTH_API + 'api/LpuCIF/OfflinePaymentCrudOperation',
-        data,
-        { headers },
-      )
+      .post<any>(AUTH_API + 'api/LpuCIF/OfflinePaymentCrudOperation', data, {
+        headers,
+      })
       .pipe(
         catchError(
           this.handleError('OfflinePaymentCrudOperation', {

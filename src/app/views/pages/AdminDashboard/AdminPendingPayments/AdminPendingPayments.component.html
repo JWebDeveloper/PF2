@@ -41,17 +41,17 @@
               </span>
               <input
                 [(ngModel)]="searchQuery"
-                (keyup)="search()"
+                (input)="search()"
                 id="search"
                 type="text"
                 class="form-control search-input"
                 placeholder="Search payments..."
                 aria-label="Search"
-                [disabled]="tmpsAllPaymentData.length === 0" />
+                [disabled]="AllPaymentData.length === 0" />
             </div>
           </div>
 
-          <div class="col-12 col-md-4">
+          <div class="col-12 col-md-5 d-flex align-items-center gap-2">
             <select
               [(ngModel)]="selectedStatus"
               (change)="filterData()"
@@ -69,9 +69,18 @@
                 }}
               </option>
             </select>
+
+            <button
+              *ngIf="hasActiveFilters"
+              type="button"
+              class="btn btn-outline-portal text-nowrap flex-shrink-0"
+              (click)="resetFilters()"
+              aria-label="Reset filters">
+              <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
+            </button>
           </div>
 
-          <div class="col-12 col-md-4 d-flex justify-content-md-end">
+          <div class="col-12 col-md-3 d-flex justify-content-md-end">
             <div class="record-count-pill">
               Records: <strong>{{ getTotalRecords() }}</strong>
             </div>

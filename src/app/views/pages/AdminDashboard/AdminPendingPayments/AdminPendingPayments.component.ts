@@ -1,13 +1,27 @@
 import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Inject, Input, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  Inject,
+  Input,
+  OnInit,
+  TemplateRef,
+  ViewChild,
+} from '@angular/core';
 import { CookieService } from 'ngx-cookie-service';
 import { NgbDateStruct, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { Router, ActivatedRoute } from '@angular/router';
-import { DataTable } from "simple-datatables";
+import { DataTable } from 'simple-datatables';
 import { AuthService } from 'src/app/_services/auth.service';
 import { StorageService } from 'src/app/_services/storage.service';
 import * as XLSX from 'xlsx';
-import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
+import {
+  UntypedFormGroup,
+  UntypedFormBuilder,
+  Validators,
+} from '@angular/forms';
 import swal from 'sweetalert2';
 import { LpuCIFWebService } from 'src/app/_services/lpu-cifweb.service';
 import Swal from 'sweetalert2';
@@ -27,17 +41,17 @@ import { DOCUMENT } from '@angular/common';
 @Component({
   selector: 'app-AdminPendingPayments',
   templateUrl: './AdminPendingPayments.component.html',
-  styleUrls: ['./AdminPendingPayments.component.scss']
+  styleUrls: ['./AdminPendingPayments.component.scss'],
 })
 export class AdminPendingPaymentsComponent implements OnInit {
   @ViewChild('ngSelectComponent') ngSelectComponent: NgSelectComponent;
-  @ViewChild('ngSelectComponentStream') ngSelectComponentStream: NgSelectComponent;
+  @ViewChild('ngSelectComponentStream')
+  ngSelectComponentStream: NgSelectComponent;
   @ViewChild('verticalCenteredModal') verticalCenteredModal: TemplateRef<any>;
   @ViewChild('viewDescModal') viewDescModal: TemplateRef<any>;
   @ViewChild('PendingPaymentsA') viewDescModal2: TemplateRef<any>;
   @ViewChild('PendingPaymentModal') PendingPaymentModal: TemplateRef<any>;
   dataSource: MatTableDataSource<any>;
-
 
   selectedId: number;
   ColumnMode = ColumnMode;
@@ -45,27 +59,32 @@ export class AdminPendingPaymentsComponent implements OnInit {
   loadingIndicator = false;
   headHtmlData: any[] = [];
   p: any = 1;
-  perPage: any = 5;
+  perPage: any = 10;
   @ViewChild('table') table: ElementRef;
   displayedColumns: string[] = [
-    'instrumentName', 'analysisType', 'analysisCharges', 'noOfSamples',
-    'totalCharges', 'remarks', 'bookingRequestDate', //'bookingrequestDate'
+    'instrumentName',
+    'analysisType',
+    'analysisCharges',
+    'noOfSamples',
+    'totalCharges',
+    'remarks',
+    'bookingRequestDate', //'bookingrequestDate'
   ];
   BookingCase: any;
   AllPaymentData: any[] = [];
 
   currentPage = 1;
   itemsPerPage = 10; //
-  
+
   // Items per page dropdown options
   itemsPerPageOptions = [
     { label: '5', value: 5 },
     { label: '10', value: 10 },
     { label: '15', value: 15 },
     { label: '20', value: 20 },
-    { label: 'All', value: 'all' }
+    // { label: 'All', value: 'all' }
   ];
-  
+
   // Track if 'all' is selected
   isAllSelected = false;
   tmpsAllPaymentData: any;
@@ -77,18 +96,21 @@ export class AdminPendingPaymentsComponent implements OnInit {
     private CIFwebService: LpuCIFWebService,
     private storageService: StorageService,
     private authService: AuthService,
-    private fb: FormBuilder, private cdRef: ChangeDetectorRef,
+    private fb: FormBuilder,
+    private cdRef: ChangeDetectorRef,
     @Inject(DOCUMENT) document: Document,
     private modalService: NgbModal,
     private AuthSession: LoginSessionService,
-    private router: Router, private route: ActivatedRoute,
-    private cookieService: CookieService) { }
+    private router: Router,
+    private route: ActivatedRoute,
+    private cookieService: CookieService,
+  ) {}
   user_Email: any;
   sessionData: any[] = [];
   getSessionDetails() {
     this.sessionData = this.AuthSession.getSession();
     for (const session of this.sessionData) {
-      this.user_Email = session[0]['userEmail']
+      this.user_Email = session[0]['userEmail'];
     }
   }
   ngOnInit(): void {
@@ -96,7 +118,7 @@ export class AdminPendingPaymentsComponent implements OnInit {
     const retrievedCookies = JSON.parse(GetCookieData);
     this.UserRole = retrievedCookies.UserRole;
     this.user_Email = retrievedCookies.EmailId;
-    this.getAllPaymentDetails()
+    this.getAllPaymentDetails();
   }
 
   searchQuery: string = ''; // Property to store the search query
@@ -109,31 +131,37 @@ export class AdminPendingPaymentsComponent implements OnInit {
 
     // Otherwise, filter data based on search query
     const searchTerm = this.searchQuery.toLowerCase();
-    return this.AllPaymentData.filter((booking: { instrumentName: string; analysisType: string; }) =>
-      booking.instrumentName.toLowerCase().includes(searchTerm) || booking.analysisType.toLowerCase().includes(searchTerm)
-
+    return this.AllPaymentData.filter(
+      (booking: { instrumentName: string; analysisType: string }) =>
+        booking.instrumentName.toLowerCase().includes(searchTerm) ||
+        booking.analysisType.toLowerCase().includes(searchTerm),
     );
   }
   getAllPaymentDetails() {
     this.loadingIndicator = true;
     const startTime = new Date().getTime();
     this.CIFwebService.GetAllPaymentDetails().subscribe({
-      next: response => {
+      next: (response) => {
         if (response.item1 && response.item1.length > 0) {
           this.AllPaymentData = response.item1;
           this.dataSource = response.item1;
-          // console.log(JSON.stringify(this.dataSource))
-          this.originalData = [...this.AllPaymentData];  
-          this.tmpsAllPaymentData = [...this.AllPaymentData];  
-          this.filteredData = [...this.AllPaymentData];  
+          // console.table(this.dataSource);
+          this.originalData = [...this.AllPaymentData];
+          this.tmpsAllPaymentData = [...this.AllPaymentData];
+          this.filteredData = [...this.AllPaymentData];
 
           this.headHtmlData = this.tmpsAllPaymentData[0];
           this.columns = Object.keys(this.tmpsAllPaymentData[0]);
-          this.columns = this.columns.filter((item: any) => item !== 'bookingRequestDate' && item !== 'instrumentId' && item !== 'id' && item !== 'analysisId');
+          this.columns = this.columns.filter(
+            (item: any) =>
+              item !== 'bookingRequestDate' &&
+              item !== 'instrumentId' &&
+              item !== 'id' &&
+              item !== 'analysisId',
+          );
           //// debugger
-          this.columns.push()
-        }
-        else {
+          this.columns.push();
+        } else {
           this.AllPaymentData = [];
         }
         const elapsed = new Date().getTime() - startTime;
@@ -143,22 +171,46 @@ export class AdminPendingPaymentsComponent implements OnInit {
           this.loadingIndicator = false;
         }, remainingDelay);
       },
-      error: err => {
-        console.log(err)
-      }
+      error: (err) => {
+        console.log(err);
+      },
     });
   }
 
   search() {
-    const query = this.searchQuery.toLowerCase();
-    this.tmpsAllPaymentData = this.AllPaymentData.filter(item => {
-      return Object.values(item).some(val =>
-        String(val).toLowerCase().includes(query)
-      );
-    });
+    this.applyCombinedFilters();
   }
 
-    getTotalRecords(): number {
+  private applyCombinedFilters(): void {
+    const query = (this.searchQuery || '').trim().toLowerCase();
+
+    this.tmpsAllPaymentData = (this.originalData || []).filter((item) => {
+      const matchesStatus =
+        this.selectedStatus === ''
+          ? true
+          : this.selectedStatus === 'null'
+            ? !item?.paymentStatus || item.paymentStatus === 'null'
+            : item?.paymentStatus === this.selectedStatus;
+
+      if (!matchesStatus) {
+        return false;
+      }
+
+      if (!query) {
+        return true;
+      }
+
+      return Object.values(item).some((val) =>
+        val !== null && val !== undefined
+          ? String(val).toLowerCase().includes(query)
+          : false,
+      );
+    });
+
+    this.currentPage = 1;
+  }
+
+  getTotalRecords(): number {
     return this.tmpsAllPaymentData ? this.tmpsAllPaymentData.length : 0;
   }
   getTotalPages() {
@@ -199,26 +251,43 @@ export class AdminPendingPaymentsComponent implements OnInit {
   }
   exportToExcel(): void {
     const fileName = 'Booking_Details_report.xlsx';
-    const exportedData = this.AllPaymentData.map(item => ({
- 
-         CandidateName :item.candidateName,
-         UserEmailId :item.userEmailId,
-         UserRole :item.userRole,
-         OrganisationName :item.organisationName,
-         InstrumentName :item.instrumentName,
-         BookingId :item.bookingId,
-         NoOfSamples :item.noOfSamples,
-         RequestDate  :item.requestDate ,
-         PaymentAmount  :item.amount ,
-         PaymentStatus:item.paymentStatus === 'success' ? 'Success' : item?.paymentStatus === 'failure' ? 'Failed' : 'Pending',
-         MobileNo:item.mobileNo,
-
+    const exportedData = this.AllPaymentData.map((item) => ({
+      CandidateName: item.candidateName,
+      UserEmailId: item.userEmailId,
+      UserRole: item.userRole,
+      OrganisationName: item.organisationName,
+      InstrumentName: item.instrumentName,
+      BookingId: item.bookingId,
+      NoOfSamples: item.noOfSamples,
+      RequestDate: item.requestDate,
+      PaymentAmount: item.amount,
+      PaymentStatus:
+        item.paymentStatus === 'success'
+          ? 'Success'
+          : item?.paymentStatus === 'failure'
+            ? 'Failed'
+            : 'Pending',
+      MobileNo: item.mobileNo,
     }));
 
     const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(exportedData);
 
     const wscols = [
-      { wpx: 180 }, { wpx: 180 }, { wpx: 180 }, { wpx: 180 }, { wpx: 180 }, { wpx: 180 }, { wpx: 180 }, { wpx: 180 }, { wpx: 180 }, { wpx: 180 }, { wpx: 180 }, { wpx: 180 }, { wpx: 180 }, { wpx: 180 }, { wpx: 180 }
+      { wpx: 180 },
+      { wpx: 180 },
+      { wpx: 180 },
+      { wpx: 180 },
+      { wpx: 180 },
+      { wpx: 180 },
+      { wpx: 180 },
+      { wpx: 180 },
+      { wpx: 180 },
+      { wpx: 180 },
+      { wpx: 180 },
+      { wpx: 180 },
+      { wpx: 180 },
+      { wpx: 180 },
+      { wpx: 180 },
     ];
     ws['!cols'] = wscols;
 
@@ -226,7 +295,9 @@ export class AdminPendingPaymentsComponent implements OnInit {
     XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
     const blobData = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
     const link = document.createElement('a');
-    link.href = URL.createObjectURL(new Blob([blobData], { type: 'application/octet-stream' }));
+    link.href = URL.createObjectURL(
+      new Blob([blobData], { type: 'application/octet-stream' }),
+    );
     link.download = fileName;
     link.click();
   }
@@ -235,39 +306,36 @@ export class AdminPendingPaymentsComponent implements OnInit {
     this.dataSource.filter = filterValue.trim().toLowerCase();
   }
 
-
   openPaymentModal(a: any) {
     this.BookingCase = a;
-    this.modalService.open(this.viewDescModal2, { size: 'sm' }).result.then(
-      (result: string) => {
-        console.log("Modal closed" + result);
-      }
-    ).catch((res: any) => { });
-
+    this.modalService
+      .open(this.viewDescModal2, { size: 'sm' })
+      .result.then((result: string) => {
+        console.log('Modal closed' + result);
+      })
+      .catch((res: any) => {});
   }
-
 
   VerifyData() {
     swal.fire({
       title: 'Processing Wait..',
       text: 'Payment Gateway Error!',
       icon: 'warning',
-    })
+    });
   }
-
 
   paymentReceiptScreen(data: any) {
     this.PaymentReceipt = data;
-    this.modalService.open(this.viewDescModal2, { size: 'sm' }).result.then(
-      (result: string) => {
-        console.log("Modal closed" + result);
-      }
-    ).catch((res: any) => { });
+    this.modalService
+      .open(this.viewDescModal2, { size: 'sm' })
+      .result.then((result: string) => {
+        console.log('Modal closed' + result);
+      })
+      .catch((res: any) => {});
   }
 
-
   printReceipt(): void {
-    const modalContent = document.getElementById("ReceiptData");  // Get the modal content by its ID
+    const modalContent = document.getElementById('ReceiptData'); // Get the modal content by its ID
 
     if (modalContent) {
       const iframe = document.createElement('iframe');
@@ -284,9 +352,11 @@ export class AdminPendingPaymentsComponent implements OnInit {
         iframeDoc.write('<html><head><title>Payment Receipt</title>');
 
         const styles = Array.from(document.styleSheets)
-          .map(styleSheet => {
+          .map((styleSheet) => {
             try {
-              return Array.from(styleSheet.cssRules).map(rule => rule.cssText).join(' ');
+              return Array.from(styleSheet.cssRules)
+                .map((rule) => rule.cssText)
+                .join(' ');
             } catch (e) {
               return '';
             }
@@ -297,15 +367,14 @@ export class AdminPendingPaymentsComponent implements OnInit {
         iframeDoc.write('</head><body >');
 
         const clonedContent = modalContent.cloneNode(true) as HTMLElement;
-        const printButton = clonedContent.querySelector("button");
+        const printButton = clonedContent.querySelector('button');
         if (printButton) {
-          printButton.style.display = "none";
+          printButton.style.display = 'none';
         }
 
         iframeDoc.write(clonedContent.innerHTML);
         iframeDoc.write('</body></html>');
         iframeDoc.close();
-
 
         iframe.onload = () => {
           iframe.contentWindow?.focus();
@@ -329,23 +398,23 @@ export class AdminPendingPaymentsComponent implements OnInit {
   CurrentrequestDate: any;
   PendingPayment(data: any) {
     var currentUserPaymentData = data;
-    this.CurrentbookingId = currentUserPaymentData['bookingId']
-    this.CurrentinstrumentName = currentUserPaymentData['instrumentName']
-    this.CurrentcandidateName = currentUserPaymentData['candidateName']
-    this.CurrentrequestDate = currentUserPaymentData['requestDate']
+    this.CurrentbookingId = currentUserPaymentData['bookingId'];
+    this.CurrentinstrumentName = currentUserPaymentData['instrumentName'];
+    this.CurrentcandidateName = currentUserPaymentData['candidateName'];
+    this.CurrentrequestDate = currentUserPaymentData['requestDate'];
 
-    this.modalService.open(this.PendingPaymentModal, { size: 'sm' }).result.then(
-      (result: string) => {
-        console.log("Modal closed" + result);
-      }
-    ).catch((res: any) => { });
+    this.modalService
+      .open(this.PendingPaymentModal, { size: 'sm' })
+      .result.then((result: string) => {
+        console.log('Modal closed' + result);
+      })
+      .catch((res: any) => {});
   }
 
   paymentForm = this.fb.group({
     amount: [null, [Validators.required, Validators.min(0)]],
-    remarks: ['', Validators.required]
+    remarks: ['', Validators.required],
   });
-
 
   onUpdatePayment() {
     if (this.paymentForm.valid) {
@@ -355,28 +424,28 @@ export class AdminPendingPaymentsComponent implements OnInit {
     }
   }
 
-
   originalData: any[] = []; // Loaded from API
   filteredData: any[] = [];
   selectedStatus: string = '';
 
+  get hasActiveFilters(): boolean {
+    return (this.searchQuery || '').trim().length > 0 || this.selectedStatus !== '';
+  }
+
+  resetFilters(): void {
+    this.searchQuery = '';
+    this.selectedStatus = '';
+    this.applyCombinedFilters();
+  }
+
   filterData(): void {
-    if (this.selectedStatus === '') {
-      this.tmpsAllPaymentData = [...this.originalData]; // Show all data
-    } else if (this.selectedStatus === 'null') {
-      this.tmpsAllPaymentData = this.originalData.filter(item => item.paymentStatus === null);
-    } else {
-      this.tmpsAllPaymentData = this.originalData.filter(item => item.paymentStatus === this.selectedStatus);
-    }
-    this.currentPage = 1; // Reset to first page after filtering
+    this.applyCombinedFilters();
   }
 
   statusOptions = [
-    { label: 'All', value: '' }, 
+    { label: 'All', value: '' },
     { label: 'Success', value: 'success' },
     { label: 'Failure', value: 'failure' },
-    { label: 'Pending', value: 'null' }
+    { label: 'Pending', value: 'null' },
   ];
-  
-  
 }
