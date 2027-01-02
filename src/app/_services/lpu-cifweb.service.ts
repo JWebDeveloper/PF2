@@ -1044,8 +1044,8 @@ export class LpuCIFWebService {
 
     return this.http
       .post<any>(
-        AUTH_API + 'api/LpuCIF/EventsCrudOperation',
-        // AUTH_API + 'api/LpuCIFHeaderFooter/EventsCrudOperation',
+        // AUTH_API + 'api/LpuCIF/EventsCrudOperation',
+        AUTH_API + 'api/LpuCIFHeaderFooter/EventsCrudOperation',
         // `${this.baseUrl}${this.eventsEndpoint}`,
         data,
         { headers },

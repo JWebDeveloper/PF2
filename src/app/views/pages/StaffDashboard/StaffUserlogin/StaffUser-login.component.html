@@ -18,7 +18,12 @@
              <!-- <p class="text-warning fw-bold fs-4 mt-2 ">Central Instrumentation Facility</p> -->
           </div>
 
-          <div class="alert alert-danger py-2 mb-4" *ngIf="ErrMessage.length > 0">
+          <div class="alert alert-danger py-2 mb-3" *ngIf="isLocked" role="alert">
+            <i class="bi bi-lock-fill me-2"></i>
+            Login is locked due to multiple failed attempts. Please try again in <strong>{{ lockoutRemaining }}</strong>.
+          </div>
+
+          <div class="alert alert-danger py-2 mb-4" *ngIf="!isLocked && ErrMessage.length > 0">
             <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ErrMessage}}
           </div>
 
@@ -58,7 +63,7 @@
 
             <div class="d-grid mt-4">
               <button type="submit" class="btn btn-maroon btn-lg" 
-                      [disabled]="formdata.invalid">
+                      [disabled]="formdata.invalid || isLocked">
                 Submit
               </button>
             </div>

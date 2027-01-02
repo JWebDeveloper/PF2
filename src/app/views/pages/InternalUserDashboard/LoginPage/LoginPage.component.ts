@@ -1,6 +1,6 @@
 import { FormControl, FormGroup } from '@angular/forms';
 
-import { ChangeDetectorRef, Component, ElementRef, Inject, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 
 import { Router, ActivatedRoute } from '@angular/router';
@@ -10,6 +10,7 @@ import { UntypedFormBuilder, Validators } from '@angular/forms';
 import swal from 'sweetalert2';
 import { LpuCIFWebService } from 'src/app/_services/lpu-cifweb.service';
 import { LoginSessionService } from 'src/app/_services/login-session.service';
+import { LoginLockoutService } from 'src/app/_services/login-lockout.service';
 import { CookieService } from 'ngx-cookie-service';
 
 import { LpuCIFWebServiceNewService } from 'src/app/_services/lpu-cifweb-new-way.service';
@@ -19,7 +20,12 @@ import { LpuCIFWebServiceNewService } from 'src/app/_services/lpu-cifweb-new-way
   templateUrl: './LoginPage.component.html',
   styleUrls: ['./LoginPage.component.scss'],
 })
-export class LoginPageNComponent implements OnInit {
+export class LoginPageNComponent implements OnInit, OnDestroy {
+  private readonly lockoutKey = 'lpu_login';
+  private lockoutTimer: ReturnType<typeof setInterval> | null = null;
+  isLocked = false;
+  lockoutRemaining = '00:00';
+  failedAttempts = 0;
 
   @ViewChild('table') table: ElementRef;
   @ViewChild('facilitiesSection') facilitiesSection!: ElementRef;
@@ -48,10 +54,40 @@ export class LoginPageNComponent implements OnInit {
     private AuthSession: LoginSessionService,
     private router: Router, private route: ActivatedRoute,
     private cookieService: CookieService,
+    private lockoutService: LoginLockoutService,
     
   ) { }
 
   ngOnInit(): void {
+    this.syncLockoutState();
+  }
+
+  ngOnDestroy(): void {
+    this.stopLockoutTimer();
+  }
+
+  private stopLockoutTimer(): void {
+    if (this.lockoutTimer !== null) {
+      clearInterval(this.lockoutTimer);
+      this.lockoutTimer = null;
+    }
+  }
+
+  private syncLockoutState(): void {
+    const status = this.lockoutService.getStatus(this.lockoutKey);
+    this.isLocked = status.isLocked;
+    this.failedAttempts = status.failedAttempts;
+    this.lockoutRemaining = status.remainingFormatted;
+
+    if (status.isLocked) {
+      this.formdata.disable({ emitEvent: false });
+      if (this.lockoutTimer === null) {
+        this.lockoutTimer = setInterval(() => this.syncLockoutState(), 1000);
+      }
+    } else {
+      this.stopLockoutTimer();
+      this.formdata.enable({ emitEvent: false });
+    }
   }
 
 
@@ -68,6 +104,16 @@ export class LoginPageNComponent implements OnInit {
   }
 
   OnSubmit() {
+    this.syncLockoutState();
+    if (this.isLocked) {
+      swal.fire({
+        title: 'Login Locked',
+        text: `Too many failed attempts. Please try again in ${this.lockoutRemaining}.`,
+        icon: 'error',
+      });
+      return;
+    }
+
     var DataX = this.formdata.value;
     var uid = DataX.Email;
     this.SecretKey = DataX.password;
@@ -122,11 +168,25 @@ export class LoginPageNComponent implements OnInit {
   }
   LoginFailed(_NewError: any) {
     this.isLoginFailed = true;
-    swal.fire({
-      title: 'Login Failed',
-      text: 'Login details are Invalid!',
-      icon: 'warning',
-    })
+    const status = this.lockoutService.recordFailure(this.lockoutKey);
+    this.isLocked = status.isLocked;
+    this.failedAttempts = status.failedAttempts;
+    this.lockoutRemaining = status.remainingFormatted;
+
+    if (status.isLocked) {
+      this.syncLockoutState();
+      swal.fire({
+        title: 'Login Locked',
+        text: `You have failed to login more than ${this.lockoutService.MAX_FAILED_ATTEMPTS} times in a row. Please try again after 30 minutes.`,
+        icon: 'error',
+      });
+    } else {
+      swal.fire({
+        title: 'Login Failed',
+        text: `Login details are Invalid! You have ${status.remainingAttempts} attempt(s) remaining before a 30-minute lockout.`,
+        icon: 'warning',
+      });
+    }
     this.formdata.reset();
   }
 
@@ -134,6 +194,10 @@ export class LoginPageNComponent implements OnInit {
     this.CIFwebService.getStudentById(regNo).subscribe({
       next: response => {
         if (response.item1 && response.item1.length > 0) {
+          this.lockoutService.reset(this.lockoutKey);
+          this.isLocked = false;
+          this.failedAttempts = 0;
+          this.stopLockoutTimer();
           const student = response.item1[0];
           this.EmployeeDetails = response.item1;
           this.CandidateName = this.EmployeeName = student.studentName;
@@ -240,6 +304,10 @@ export class LoginPageNComponent implements OnInit {
     // this.mouDocumentsService.GetEmployeeDetails().subscribe({
       next: response => {
         if (response.item1.length > 0) {
+          this.lockoutService.reset(this.lockoutKey);
+          this.isLocked = false;
+          this.failedAttempts = 0;
+          this.stopLockoutTimer();
           this.EmployeeDetails = response.item1;
           this.CandidateName = this.EmployeeName = response.item1[0].employeeName;
           this.UserId = this.EmployeeCode = response.item1[0].employeeCode;

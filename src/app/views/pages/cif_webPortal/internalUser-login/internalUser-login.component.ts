@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, Inject, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, AbstractControl } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import swal from 'sweetalert2';
@@ -7,6 +7,7 @@ import { AuthService } from 'src/app/_services/auth.service';
 import { StorageService } from 'src/app/_services/storage.service';
 import { LpuCIFWebService } from 'src/app/_services/lpu-cifweb.service';
 import { LoginSessionService } from 'src/app/_services/login-session.service';
+import { LoginLockoutService } from 'src/app/_services/login-lockout.service';
 import { CookieService } from 'ngx-cookie-service';
 
 import { LpuCIFWebServiceNewService } from 'src/app/_services/lpu-cifweb-new-way.service';
@@ -16,7 +17,12 @@ import { LpuCIFWebServiceNewService } from 'src/app/_services/lpu-cifweb-new-way
   templateUrl: './internalUser-login.component.html',
   styleUrls: ['./internalUser-login.component.scss']
 })
-export class InternalUserLoginComponent implements OnInit {
+export class InternalUserLoginComponent implements OnInit, OnDestroy {
+  private readonly lockoutKey = 'admin_login';
+  private lockoutTimer: ReturnType<typeof setInterval> | null = null;
+  isLocked = false;
+  lockoutRemaining = '00:00';
+  failedAttempts = 0;
   @ViewChild('table') table: ElementRef;
   @ViewChild('facilitiesSection') facilitiesSection!: ElementRef;
   gotoFacilities() {
@@ -57,12 +63,43 @@ export class InternalUserLoginComponent implements OnInit {
     private router: Router,
     private route: ActivatedRoute,
     private cookieService: CookieService,
+    private lockoutService: LoginLockoutService,
     
   ) { }
 
   ngOnInit(): void {
     this.AuthSession.clearSession(); // Keep session clear on entry, not cookie
     this.loadForm();
+    this.syncLockoutState();
+  }
+
+  ngOnDestroy(): void {
+    this.stopLockoutTimer();
+  }
+
+  private stopLockoutTimer(): void {
+    if (this.lockoutTimer !== null) {
+      clearInterval(this.lockoutTimer);
+      this.lockoutTimer = null;
+    }
+  }
+
+  private syncLockoutState(): void {
+    const status = this.lockoutService.getStatus(this.lockoutKey);
+    this.isLocked = status.isLocked;
+    this.failedAttempts = status.failedAttempts;
+    this.lockoutRemaining = status.remainingFormatted;
+
+    if (status.isLocked) {
+      this.loginError = `Too many failed login attempts. This page is locked for ${status.remainingFormatted}.`;
+      this.formdata?.disable({ emitEvent: false });
+      if (this.lockoutTimer === null) {
+        this.lockoutTimer = setInterval(() => this.syncLockoutState(), 1000);
+      }
+    } else {
+      this.stopLockoutTimer();
+      this.formdata?.enable({ emitEvent: false });
+    }
   }
 
   loadForm(): void {
@@ -87,6 +124,16 @@ export class InternalUserLoginComponent implements OnInit {
   }
 
   OnSubmit(): void {
+    this.syncLockoutState();
+    if (this.isLocked) {
+      swal.fire({
+        title: 'Login Locked',
+        text: `Too many failed attempts. Please try again in ${this.lockoutRemaining}.`,
+        icon: 'error',
+      });
+      return;
+    }
+
     if (this.formdata.invalid) return;
 
     const { Email, password } = this.formdata.value;
@@ -142,6 +189,10 @@ export class InternalUserLoginComponent implements OnInit {
           }
           else
           {
+          this.lockoutService.reset(this.lockoutKey);
+          this.isLocked = false;
+          this.failedAttempts = 0;
+          this.stopLockoutTimer();
           const userCookiesData = {
             CandidateName: this.CandidateName,
             UserId: this.UserId,
@@ -197,11 +248,26 @@ export class InternalUserLoginComponent implements OnInit {
     this.isLoginFailed = true;
     console.error('Login failed:', error);
 
-    swal.fire({
-      title: 'Login Failed',
-      text: 'Login details are invalid. Please try again.',
-      icon: 'warning',
-    });
+    const status = this.lockoutService.recordFailure(this.lockoutKey);
+    this.isLocked = status.isLocked;
+    this.failedAttempts = status.failedAttempts;
+    this.lockoutRemaining = status.remainingFormatted;
+
+    if (status.isLocked) {
+      this.syncLockoutState();
+      swal.fire({
+        title: 'Login Locked',
+        text: `You have failed to login more than ${this.lockoutService.MAX_FAILED_ATTEMPTS} times in a row. Please try again after 30 minutes.`,
+        icon: 'error',
+      });
+    } else {
+      this.loginError = `Login details are invalid. (${status.remainingAttempts} attempt(s) left before 30-minute lockout)`;
+      swal.fire({
+        title: 'Login Failed',
+        text: `Login details are invalid. You have ${status.remainingAttempts} attempt(s) remaining before a 30-minute lockout.`,
+        icon: 'warning',
+      });
+    }
   }
 
   StoreInternalUserInDataBase(): void {

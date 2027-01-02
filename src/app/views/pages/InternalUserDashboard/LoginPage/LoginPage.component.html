@@ -56,6 +56,11 @@
                 </div>
               </div>
 
+              <div class="alert alert-danger d-flex align-items-center gap-2 py-2 px-3 mb-3" *ngIf="isLocked" role="alert">
+                <i class="bi bi-lock-fill flex-shrink-0"></i>
+                <span>Login is locked due to multiple failed attempts. Please try again in <strong>{{ lockoutRemaining }}</strong>.</span>
+              </div>
+
               <form class="forms-sample" [formGroup]="formdata" (ngSubmit)="OnSubmit()" novalidate>
                 <!-- Login ID -->
                 <div class="form-group mb-3">
@@ -138,7 +143,7 @@
                 </div>
 
                 <!-- Submit -->
-                <button type="submit" class="btn btn-brand w-100 mb-3" [disabled]="formdata.invalid">
+                <button type="submit" class="btn btn-brand w-100 mb-3" [disabled]="formdata.invalid || isLocked">
                   <i class="bi bi-box-arrow-in-right me-2"></i> Login
                 </button>
 

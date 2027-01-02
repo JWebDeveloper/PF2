@@ -3,6 +3,7 @@ import {
   Component,
   ElementRef,
   Inject,
+  OnDestroy,
   OnInit,
   ViewChild,
 } from '@angular/core';
@@ -20,6 +21,7 @@ import { LpuCIFWebService } from 'src/app/_services/lpu-cifweb.service';
 import { AuthService } from 'src/app/_services/auth.service';
 import { StorageService } from 'src/app/_services/storage.service';
 import { LoginSessionService } from 'src/app/_services/login-session.service';
+import { LoginLockoutService } from 'src/app/_services/login-lockout.service';
 
 import { LpuCIFWebServiceNewService } from 'src/app/_services/lpu-cifweb-new-way.service';
 
@@ -29,7 +31,13 @@ import { LpuCIFWebServiceNewService } from 'src/app/_services/lpu-cifweb-new-way
   templateUrl: './CifLoginPage.component.html',
   styleUrls: ['./CifLoginPage.component.scss'],
 })
-export class CifLoginPageComponent implements OnInit {
+export class CifLoginPageComponent implements OnInit, OnDestroy {
+  private readonly lockoutKey = 'cif_login';
+  private lockoutTimer: ReturnType<typeof setInterval> | null = null;
+  isLocked = false;
+  lockoutRemaining = '00:00';
+  failedAttempts = 0;
+
   formdata!: FormGroup;
   submitted = false;
   showPassword = false;
@@ -49,6 +57,7 @@ export class CifLoginPageComponent implements OnInit {
     private AuthSession: LoginSessionService,
     private router: Router,
     private cookieService: CookieService,
+    private lockoutService: LoginLockoutService,
   ) {}
 
   ngOnInit(): void {
@@ -57,6 +66,7 @@ export class CifLoginPageComponent implements OnInit {
     // const startTime = new Date().getTime();
 
     this.loadForm();
+    this.syncLockoutState();
 
     // const elapsed = new Date().getTime() - startTime;
     // const remainingDelay = Math.max(500 - elapsed, 0);
@@ -102,7 +112,70 @@ export class CifLoginPageComponent implements OnInit {
     }
   }
 
+  ngOnDestroy(): void {
+    this.stopLockoutTimer();
+  }
+
+  private stopLockoutTimer(): void {
+    if (this.lockoutTimer !== null) {
+      clearInterval(this.lockoutTimer);
+      this.lockoutTimer = null;
+    }
+  }
+
+  private syncLockoutState(): void {
+    const status = this.lockoutService.getStatus(this.lockoutKey);
+    this.isLocked = status.isLocked;
+    this.failedAttempts = status.failedAttempts;
+    this.lockoutRemaining = status.remainingFormatted;
+
+    if (status.isLocked) {
+      this.loginError = `Too many failed login attempts. This page is locked for ${status.remainingFormatted}.`;
+      this.formdata?.disable({ emitEvent: false });
+      if (this.lockoutTimer === null) {
+        this.lockoutTimer = setInterval(() => this.syncLockoutState(), 1000);
+      }
+    } else {
+      this.stopLockoutTimer();
+      this.formdata?.enable({ emitEvent: false });
+    }
+  }
+
+  private recordFailedAttempt(baseMessage: string): void {
+    const status = this.lockoutService.recordFailure(this.lockoutKey);
+    this.isLocked = status.isLocked;
+    this.failedAttempts = status.failedAttempts;
+    this.lockoutRemaining = status.remainingFormatted;
+    this.isLoginFailed = true;
+
+    if (status.isLocked) {
+      this.syncLockoutState();
+      swal.fire({
+        title: 'Login Locked',
+        text: `You have failed to login more than ${this.lockoutService.MAX_FAILED_ATTEMPTS} times in a row. Please try again after 30 minutes.`,
+        icon: 'error',
+      });
+    } else {
+      this.loginError = `${baseMessage} (${status.remainingAttempts} attempt(s) left before 30-minute lockout).`;
+      swal.fire({
+        title: 'Invalid Login Details',
+        text: `${baseMessage} You have ${status.remainingAttempts} attempt(s) remaining before a 30-minute lockout.`,
+        icon: 'warning',
+      });
+    }
+  }
+
   onSubmit(): void {
+    this.syncLockoutState();
+    if (this.isLocked) {
+      swal.fire({
+        title: 'Login Locked',
+        text: `Too many failed attempts. Please try again in ${this.lockoutRemaining}.`,
+        icon: 'error',
+      });
+      return;
+    }
+
     this.submitted = true;
 
     if (this.formdata.invalid) {
@@ -145,6 +218,10 @@ export class CifLoginPageComponent implements OnInit {
         }
 
         if (response.item1 && response.item1.length > 0) {
+          this.lockoutService.reset(this.lockoutKey);
+          this.isLocked = false;
+          this.failedAttempts = 0;
+          this.stopLockoutTimer();
           this.Email = response.item1[0].email;
           this.UserData = response.item1;
           
@@ -156,16 +233,10 @@ export class CifLoginPageComponent implements OnInit {
           this.loginError = null;
           this.isLoginFailed = false;
         } else {
-          this.loginError = 'Invalid login details. Please try again.';
-          this.isLoginFailed = true;
-          swal.fire({
-            title: 'Invalid Login Details',
-            text: 'Check Details!',
-            icon: 'warning',
-          });
           this.formdata.reset();
           this.formdata.patchValue({ UserRoleS: '' });
           this.submitted = false;
+          this.recordFailedAttempt('Invalid login details. Please try again.');
         }
       },
       error: (err) => {
@@ -174,17 +245,14 @@ export class CifLoginPageComponent implements OnInit {
         this.isLoginFailed = true;
 
         if (err.status === 0) {
+          this.loginError = 'The server is currently unavailable. Please try again later.';
           swal.fire({
             title: 'Server Down',
-            text: 'The server is currently unavailable. Please try again later.',
-            icon: 'error',
-          });
-        } else {
-          swal.fire({
-            title: 'Error',
             text: this.loginError,
             icon: 'error',
           });
+        } else {
+          this.recordFailedAttempt('An error occurred while processing your request.');
         }
 
         this.formdata.reset();
